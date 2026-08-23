@@ -1,1 +1,1 @@
-![Windows Kernel Exploitation](banner.svg)
+![Windows Kernel Exploitation](Assets/banner.svg)
