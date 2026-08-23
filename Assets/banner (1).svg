@@ -1,0 +1,86 @@
+<svg viewBox="0 0 1200 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07080B"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M30 0H0V30" fill="none" stroke="#111318" stroke-width="1"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#FFFFFF" opacity="0.02"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- base -->
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#grid)" opacity="0.6"/>
+
+  <!-- header row -->
+  <circle cx="48" cy="25" r="4" fill="#FF3B3B" filter="url(#glow)"/>
+  <text x="60" y="29" font-family="Consolas, monospace" font-size="11" letter-spacing="2" fill="#8B93A0">LIVE SESSION</text>
+  <text x="1160" y="29" text-anchor="end" font-family="Consolas, monospace" font-size="11" letter-spacing="1" fill="#5A6272">x86/x64 · RING3 → RING0</text>
+
+  <!-- terminal window -->
+  <rect x="40" y="46" width="1120" height="254" fill="#050505" stroke="#2A2C33" stroke-width="1.5"/>
+  <rect x="40" y="46" width="1120" height="28" fill="#121317"/>
+  <line x1="40" y1="74" x2="1160" y2="74" stroke="#2A2C33" stroke-width="1"/>
+
+  <circle cx="58" cy="60" r="4" fill="#FF3B3B" filter="url(#glow)"/>
+  <text x="72" y="65" font-family="Consolas, monospace" font-size="12" fill="#8B93A0">windows_kernel_exploitation.exe — kd.exe</text>
+
+  <line x1="1075" y1="60" x2="1089" y2="60" stroke="#5A6272" stroke-width="1.5"/>
+  <rect x="1099" y="54" width="12" height="10" fill="none" stroke="#5A6272" stroke-width="1.5"/>
+  <line x1="1117" y1="54" x2="1129" y2="66" stroke="#5A6272" stroke-width="1.5"/>
+  <line x1="1129" y1="54" x2="1117" y2="66" stroke="#5A6272" stroke-width="1.5"/>
+
+  <!-- gutter -->
+  <line x1="60" y1="74" x2="60" y2="300" stroke="#1E2028" stroke-width="1"/>
+
+  <!-- scanline texture confined visually within terminal body (drawn under highlights/text) -->
+  <rect x="41" y="75" width="1118" height="224" fill="url(#scan)"/>
+
+  <!-- highlight rows -->
+  <rect x="42" y="188" width="1116" height="24" fill="#3A0F0F" opacity="0.45"/>
+  <rect x="42" y="266" width="1116" height="24" fill="#0F3A22" opacity="0.45"/>
+
+  <!-- line numbers -->
+  <g font-family="Consolas, monospace" font-size="11" fill="#3A4152" text-anchor="end">
+    <text x="54" y="100">01</text>
+    <text x="54" y="126">02</text>
+    <text x="54" y="152">03</text>
+    <text x="54" y="178">04</text>
+    <text x="54" y="204">05</text>
+    <text x="54" y="230">06</text>
+    <text x="54" y="256">07</text>
+    <text x="54" y="282">08</text>
+  </g>
+
+  <!-- transcript -->
+  <g font-family="Consolas, 'Fira Code', monospace">
+    <text x="70" y="100" font-size="14"><tspan fill="#5AA6DE">kd&gt;</tspan><tspan fill="#C8CDD3"> g</tspan></text>
+
+    <text x="70" y="126" font-size="13" fill="#8B93A0">Breakpoint 0 hit</text>
+
+    <text x="70" y="152" font-size="13">
+      <tspan fill="#8B93A0">eax=00000000 ebx=7ffdf000 ecx=</tspan><tspan fill="#FF6A4A" font-weight="700">41414141</tspan><tspan fill="#8B93A0"> edx=</tspan><tspan fill="#FF6A4A" font-weight="700">41414141</tspan>
+    </text>
+
+    <text x="70" y="178" font-size="13">
+      <tspan fill="#8B93A0">esi=</tspan><tspan fill="#FF6A4A" font-weight="700">41414141</tspan><tspan fill="#8B93A0"> edi=</tspan><tspan fill="#FF6A4A" font-weight="700">41414141</tspan><tspan fill="#8B93A0"> eip=</tspan><tspan fill="#FF6A4A" font-weight="700">41414141</tspan><tspan fill="#8B93A0"> esp=0018fa5c</tspan>
+    </text>
+
+    <text x="70" y="204" font-size="15" font-weight="700" fill="#FF6A4A" filter="url(#glow)">41414141 ?? ???</text>
+
+    <text x="70" y="230" font-size="12" fill="#5A6272">; eip overwritten — full control of execution flow</text>
+
+    <text x="70" y="256" font-size="14"><tspan fill="#5AA6DE">C:\Windows\system32&gt;</tspan><tspan fill="#C8CDD3"> whoami</tspan></text>
+
+    <text x="70" y="282" font-size="15" font-weight="700" fill="#6EFFB0" filter="url(#glow)">nt authority\system</text>
+    <rect x="253" y="270" width="8" height="16" fill="#6EFFB0" opacity="0.85"/>
+  </g>
+</svg>
