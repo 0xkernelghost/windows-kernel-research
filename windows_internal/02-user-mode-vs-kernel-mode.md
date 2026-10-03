@@ -108,7 +108,7 @@ sequenceDiagram
     U->>CPU: mov r10, rcx · mov eax, SSN · syscall
     CPU->>K: CPL 3 → 0 · jump to IA32_LSTAR entry
     K->>K: save user RIP/RSP (KTHREAD/KPCR)<br/>switch to the thread's KERNEL STACK
-    K->>K: set KTHREAD.PreviousMode = UserMode<br/>(defines trust for this call — §9 of Security file)
+    K->>K: set KTHREAD.PreviousMode = UserMode<br/>(defines trust for this call — see 10 — Security)
     K->>K: KPTI: swap CR3 to the full kernel table (§5 of Memory file)
     K->>K: dispatch via SSN → KiServiceTable → NtCreateFile
     K->>K: probe/capture user pointers · SeAccessCheck · build IRP

@@ -166,7 +166,7 @@ TLS callbacks run **before the entry point** — on process attach *and* thread 
 ```c
 // The loader walks DataDirectory[9] (TLS) → IMAGE_TLS_DIRECTORY →
 // the NULL-terminated callback array, calling each with DLL_PROCESS_ATTACH first.
-#pragma comment(linker, "/INCLUDE:_tls_used")
+#pragma comment(linker, "/INCLUDE:__tls_used")   // x64 decorated name (x86: _tls_used)
 #pragma section(".CRT$XLB", long, read)
 extern "C" __declspec(allocate(".CRT$XLB"))
 PIMAGE_TLS_CALLBACK g_tlsCallback = TlsCallback;

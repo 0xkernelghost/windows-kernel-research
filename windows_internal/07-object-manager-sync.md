@@ -94,7 +94,7 @@ flowchart LR
 
 - **`PointerCount`** = kernel+user references; **`HandleCount`** = open handles. An object dies when both reach zero (and no outstanding fast refs).
 - In **Windows 10+**, `TypeIndex` is **obfuscated**: the stored byte is XOR-encoded with a global cookie combined with the header's address — the plaintext type index no longer sits in memory.
-- **`InfoMask`** is a bitmask advertising which **optional headers** precede/follow the mandatory header — creator info, name info (if named), handle info, quota info, process info (creator process), and handle-trace info (leak tracing). The `ObjectCreateInfo` and `SecurityDescriptor` slots are fixed fields of the mandatory header on x64, not InfoMask-gated. The OB reaches optional headers by walking the header chain — knowing this layout is how researchers find an object's name from just the body address.
+- **`InfoMask`** is a bitmask advertising which **optional headers** sit before the mandatory header (at negative offsets) — creator info, name info (if named), handle info, quota info, process info (creator process), and handle-trace info (leak tracing). The `ObjectCreateInfo` and `SecurityDescriptor` slots are fixed fields of the mandatory header on x64, not InfoMask-gated. The OB reaches optional headers by walking the header chain — knowing this layout is how researchers find an object's name from just the body address.
 
 ## 7.3 Handle Tables
 
@@ -128,7 +128,8 @@ flowchart TB
 // The entire lifetime protocol of a kernel object, in three moves:
 
 PKEVENT ev;                                    // 1. ACQUIRE: increments PointerCount
-ObReferenceObjectByPointer(eventBody, 0, NULL, KernelMode, (PVOID*)&ev);
+ObReferenceObjectByPointer(eventBody, 0, NULL, KernelMode);   // returns NTSTATUS
+ev = (PKEVENT)eventBody;                       // usable while the reference is held
 
 // ... use the object — it cannot die while you hold a reference ...
 
@@ -268,7 +269,7 @@ On x64 the `Interlocked*` family maps to **`LOCK`-prefixed instructions** — at
 
 ```c
 // What each intrinsic compiles to (x64):
-InterlockedIncrement(&c);                    // lock inc  [mem]
+InterlockedIncrement(&c);                    // lock xadd [mem] (returns the new value)
 InterlockedExchange(&v, n);                  // xchg      [mem], reg (implicit lock)
 InterlockedCompareExchange(&v, new, old);    // lock cmpxchg [mem], reg
 InterlockedExchangeAdd(&c, 1);               // lock xadd [mem], reg

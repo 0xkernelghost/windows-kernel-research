@@ -317,7 +317,8 @@ PVOID view = MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS, 0, 0, 0x10000);
 | **XFG** | Compiler | CFG with per-signature hashes (finer-grained; experimental lineage) | Build flag |
 | **CET / Shadow Stacks** | CPU (hardware) | Return-address shadow stack; hardware detects ROP-style ret mismatches | Modern CPUs + OS support |
 | **ACG** (Arbitrary Code Guard) | Process policy | Prohibits new executable pages / RWX (dynamic code) | `SetProcessMitigationPolicy` |
-| **CIG** (Child-process guard) | Process policy | Blocks creating child processes | `SetProcessMitigationPolicy` |
+| **CIG** (Code Integrity Guard) | Process policy | Only Microsoft-signed images may load | `SetProcessMitigationPolicy` |
+| **Child-process policy** | Process policy | Blocks creating child processes | `SetProcessMitigationPolicy` |
 | **PatchGuard (KPP)** | Kernel | Periodic validation of core kernel structures; tamper → bugcheck | x64 always-on |
 | **kCFG / HVCI** | Kernel + VTL1 | Kernel indirect-call checks / W^X for kernel pages | VBS systems (see [01 — Architecture](01-architecture-foundations.md)) |
 

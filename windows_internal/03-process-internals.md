@@ -235,14 +235,16 @@ Every process carries a **primary token** (`EPROCESS.Token`) answering "who am I
 
 | Signer (high nibble) | Meaning |
 |:---:|---------|
-| 3 | Windows |
-| 5 | WinTcb |
-| 6 | WindowsTcb |
-| 7 | Lsa |
-| 8 | Antimalware |
-| 11 | WinSystem |
+| 3 | Antimalware |
+| 4 | Lsa |
+| 5 | Windows |
+| 6 | WinTcb |
+| 7 | WinSystem |
+| 8 | App |
 
-Example: `0x61` = signer `6` (WindowsTcb) + type `1` (Light) — a high-trust PPL process. Protection is **signer-based dominance** (who may open whom), not merely DACLs — even `SeDebugPrivilege` does not cross certain PP boundaries. This is why credential guards (LSA as PPL) and AV (PPL Antimalware) resist handle-opening attacks.
+(0 = none, 1 = Authenticode, 2 = CodeGen.)
+
+Example: `0x61` = signer `6` (WinTcb) + type `1` (Light) — a high-trust PPL process (csrss, services); `0x31` = Antimalware + Light — how protected AV services run. Protection is **signer-based dominance** (who may open whom), not merely DACLs — even `SeDebugPrivilege` does not cross certain PP boundaries. This is why credential guards (LSA as PPL) and AV (PPL Antimalware) resist handle-opening attacks.
 
 ## 3.8 Jobs, Silos & Containers
 

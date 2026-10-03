@@ -166,11 +166,15 @@ flowchart LR
     W -- "signaled / timeout" --> R
     W -- "kernel stack paged out" --> TR
     TR --> R
+    DR["🟪 DeferredReady<br/>(parked on a deferred-ready queue)"]:::dr
+    R -- "dispatcher parks the pick" --> DR
+    DR -- "flushed at DISPATCH_LEVEL" --> S
     RUN --> X
     W --> X
 
     classDef i   fill:#566573,stroke:#d5d8dc,color:#ffffff
     classDef r   fill:#2471a3,stroke:#aed6f1,color:#ffffff
+    classDef dr  fill:#6c3483,stroke:#d2b4de,color:#ffffff
     classDef s   fill:#b7950b,stroke:#f7dc6f,color:#ffffff
     classDef run fill:#1e8449,stroke:#a9dfbf,color:#ffffff
     classDef w   fill:#7b241c,stroke:#f1948a,color:#ffffff
@@ -178,7 +182,7 @@ flowchart LR
     classDef x   fill:#212f3d,stroke:#85929e,color:#ffffff
 ```
 
-Seven states total: `Initialized, Ready, Running, Standby, Waiting, Transition, Terminated`. The **Transition** state exists because a thread's *kernel stack* is itself pageable (non-paged while running, but trimmable while waiting).
+**Eight states** in the modern scheduler: `Initialized, Ready, DeferredReady, Standby, Running, Waiting, Transition, Terminated`. **DeferredReady** is the dispatcher's staging state — a thread that just became runnable can be parked on a processor's *deferred-ready queue* and processed in the same `DISPATCH_LEVEL` pass, instead of doing a full scheduling decision immediately. The **Transition** state exists because a thread's *kernel stack* is itself pageable (non-paged while running, but trimmable while waiting).
 
 ## 4.4 Priorities & Classes
 
@@ -188,7 +192,7 @@ Windows uses 32 priority levels. The **dispatcher** runs the highest-priority re
 |-------------------------------------|:---:|
 | `IDLE_PRIORITY_CLASS` | 4 |
 | `BELOW_NORMAL_PRIORITY_CLASS` | 6 |
-| `NORMAL_PRIORITY_CLASS` | 8 (foreground windows get 9–10) |
+| `NORMAL_PRIORITY_CLASS` | 8 (foreground-process threads get a *quantum* boost on client SKUs plus temporary win32k wake boosts — the base priority itself stays 8) |
 | `ABOVE_NORMAL_PRIORITY_CLASS` | 10 |
 | `HIGH_PRIORITY_CLASS` | 13 |
 | `REALTIME_PRIORITY_CLASS` | 24 |
@@ -244,7 +248,7 @@ SwitchToFiber(f);                                   // cooperative switch — no
 
 ## 4.9 UMS (User-Mode Scheduling — Historical)
 
-UMS (Windows 7, x64) let user code own blocking: a thread that blocks returns control to a user scheduler with its full context, without kernel mediation. It extended the fiber idea (which predates it by over a decade) with kernel support for user-owned scheduling, and is **deprecated/removed on current Windows** — know it exists (it explains some legacy loader/runtime behavior), don't build on it.
+UMS (Windows 7, x64) let user code own blocking: a thread that blocks returns control to a user scheduler with its full context, without kernel mediation. It extended the fiber idea (which predates it by over a decade) with kernel support for user-owned scheduling, and is **deprecated — being removed in recent Windows 11 builds**. Know it exists (it explains some legacy loader/runtime behavior), don't build on it.
 
 ## 4.10 APCs (Asynchronous Procedure Calls)
 
@@ -310,10 +314,10 @@ Interrupt Request Level is the kernel's throttle: **at any instant, a processor 
 
 ```mermaid
 flowchart TB
-    H15["15 — HIGH / POWER<br/>emergency, halt-class"]:::l15
-    H14["14 — IPI_LEVEL<br/>inter-processor interrupts"]:::l14
+    H15["15 — HIGH · PROFILE<br/>emergency, halt-class"]:::l15
+    H14["14 — IPI · POWER · DRS<br/>inter-processor & power"]:::l14
     H13["13 — CLOCK_LEVEL<br/>timer/clock interrupt"]:::l13
-    DIRQL["3–11 — DIRQL<br/>device interrupt service"]:::ldq
+    DIRQL["3–12 — DIRQL<br/>device interrupt service"]:::ldq
     CMCI5["5 — CMCI (x64, corrected-machine-check)"]:::lcm
     D2["2 — DISPATCH_LEVEL<br/>DPCs · scheduler · pool/pageable rules ON"]:::d2
     A1["1 — APC_LEVEL<br/>APC delivery blocked"]:::a1
@@ -332,6 +336,8 @@ flowchart TB
     classDef a1  fill:#117864,stroke:#a3e4d7,color:#ffffff
     classDef p0  fill:#1a5276,stroke:#aed6f1,color:#ffffff
 ```
+
+> 📌 **x64 exact values (wdm.h):** `IPI_LEVEL`, `DRS_LEVEL` and `POWER_LEVEL` are all **14**; `PROFILE_LEVEL` and `HIGH_LEVEL` sit at **15**. (On x86 the top of the ladder differs: Clock 28, IPI 29, Power 30, High 31.)
 
 The two rules that define everything above level 2:
 

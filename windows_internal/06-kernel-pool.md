@@ -80,8 +80,8 @@ Facts that matter for research:
 flowchart LR
     W7["Windows 7<br/>executable non-paged pool<br/>plain headers"]:::w7 --> W8
     W8["Windows 8<br/>NX non-paged pool by default<br/>tags/headers encoded"]:::w8 --> W10
-    W10["Windows 10<br/>POOL_NX_OPTIN, zeroing APIs<br/>pool zero on free options"]:::w10 --> W11
-    W11["Windows 11<br/>pool header reworked & obfuscated,<br/>stricter fail-fast checks"]:::w11
+    W10["Windows 10<br/>POOL_NX_OPTIN + zeroing APIs<br/>type-index encoded (1607)"]:::w10 --> W11
+    W11["Windows 11<br/>pool header layout reworked,<br/>stricter fail-fast checks"]:::w11
 
     classDef w7  fill:#616a6b,stroke:#d5d8dc,color:#ffffff
     classDef w8  fill:#117864,stroke:#a3e4d7,color:#ffffff

@@ -71,9 +71,9 @@ typedef LONG (NTAPI *PFN_NtAllocateVirtualMemory)(
     HANDLE      ProcessHandle,
     PVOID      *BaseAddress,
     ULONG_PTR   ZeroBits,
-    PSIZE_T     RegionSize,
-    PULONG      AllocationType,     // note: PULONG, not ULONG — capture semantics
-    PULONG      Protect);
+    PSIZE_T     RegionSize,         // only BaseAddress & RegionSize are pointers
+    ULONG       AllocationType,
+    ULONG       Protect);
 ```
 
 ```asm
