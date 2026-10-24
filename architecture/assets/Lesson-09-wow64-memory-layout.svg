@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" font-family="Consolas, monospace">
+  <rect width="1000" height="580" fill="#0d1117"/>
+
+  <text x="500" y="30" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">WoW64 Process Memory Layout — Dual PEB, Dual TEB, Dual ntdll</text>
+  <text x="500" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Every WoW64 process has two complete sets of process/thread environment blocks</text>
+
+  <!-- Process address space box -->
+  <rect x="30" y="60" width="940" height="500" rx="8" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="50" y="78" fill="#8b949e" font-size="10">WoW64 Process Virtual Address Space</text>
+
+  <!-- PEB64 -->
+  <rect x="50" y="90" width="200" height="100" rx="5" fill="#1a1a2e" stroke="#da3633" stroke-width="2"/>
+  <text x="150" y="112" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">PEB64</text>
+  <text x="150" y="128" text-anchor="middle" fill="#f85149" font-size="9">gs:[0x60] (64-bit side)</text>
+  <text x="150" y="143" text-anchor="middle" fill="#7d8590" font-size="8">EPROCESS→Peb</text>
+  <text x="150" y="158" text-anchor="middle" fill="#3fb950" font-size="8">THE "REAL" PEB</text>
+  <text x="150" y="173" text-anchor="middle" fill="#3fb950" font-size="8">kernel uses this one</text>
+  <text x="150" y="185" text-anchor="middle" fill="#7d8590" font-size="7">0x00007FF.....</text>
+
+  <!-- PEB32 -->
+  <rect x="280" y="90" width="200" height="100" rx="5" fill="#1a2332" stroke="#388bfd" stroke-width="2"/>
+  <text x="380" y="112" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">PEB32</text>
+  <text x="380" y="128" text-anchor="middle" fill="#58a6ff" font-size="9">fs:[0x30] (32-bit side)</text>
+  <text x="380" y="143" text-anchor="middle" fill="#7d8590" font-size="8">EPROCESS→Wow64Process→Peb</text>
+  <text x="380" y="158" text-anchor="middle" fill="#f0883e" font-size="8">MIRROR PEB (wow64.dll maintains)</text>
+  <text x="380" y="173" text-anchor="middle" fill="#f0883e" font-size="8">32-bit code sees this</text>
+  <text x="380" y="185" text-anchor="middle" fill="#7d8590" font-size="7">0x00....7FFF....</text>
+
+  <!-- Arrow showing mirror -->
+  <line x1="250" y1="140" x2="278" y2="140" stroke="#f0883e" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="264" y="134" fill="#f0883e" font-size="7">mirror</text>
+
+  <!-- TEB64 -->
+  <rect x="510" y="90" width="200" height="100" rx="5" fill="#1a1a2e" stroke="#da3633" stroke-width="2"/>
+  <text x="610" y="112" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">TEB64</text>
+  <text x="610" y="128" text-anchor="middle" fill="#f85149" font-size="9">gs:[0x30] (64-bit side)</text>
+  <text x="610" y="143" text-anchor="middle" fill="#7d8590" font-size="8">Holds WowTebOffset</text>
+  <text x="610" y="158" text-anchor="middle" fill="#7d8590" font-size="8">→ points back at TEB32</text>
+  <text x="610" y="173" text-anchor="middle" fill="#f85149" font-size="8">One per thread (64-bit)</text>
+
+  <!-- TEB32 -->
+  <rect x="740" y="90" width="210" height="100" rx="5" fill="#1a2332" stroke="#388bfd" stroke-width="2"/>
+  <text x="845" y="112" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">TEB32</text>
+  <text x="845" y="128" text-anchor="middle" fill="#58a6ff" font-size="9">fs:[0x18] (32-bit side)</text>
+  <text x="845" y="143" text-anchor="middle" fill="#7d8590" font-size="8">First 4 KiB carved from TEB64</text>
+  <text x="845" y="158" text-anchor="middle" fill="#f0883e" font-size="8">fs:[0xC0] = WOW32Reserved</text>
+  <text x="845" y="173" text-anchor="middle" fill="#f0883e" font-size="8">→ wow64cpu!KiFastSystemCall</text>
+
+  <!-- Arrow TEB64 → TEB32 -->
+  <line x1="710" y1="145" x2="738" y2="145" stroke="#f0883e" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="724" y="138" fill="#f0883e" font-size="7">offset</text>
+
+  <!-- DLL Mappings -->
+  <text x="50" y="215" fill="#e6edf3" font-size="11" font-weight="bold">Mapped DLLs:</text>
+
+  <!-- 64-bit ntdll -->
+  <rect x="50" y="228" width="420" height="45" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1.5"/>
+  <text x="260" y="248" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">ntdll.dll (64-bit)</text>
+  <text x="260" y="264" text-anchor="middle" fill="#7d8590" font-size="9">\KnownDlls\ntdll.dll — %SystemRoot%\System32\ntdll.dll</text>
+
+  <!-- 32-bit ntdll -->
+  <rect x="50" y="280" width="420" height="45" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="260" y="300" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">ntdll.dll (32-bit)</text>
+  <text x="260" y="316" text-anchor="middle" fill="#7d8590" font-size="9">\KnownDlls32\ntdll.dll — %SystemRoot%\SysWOW64\ntdll.dll</text>
+
+  <!-- wow64 DLLs -->
+  <rect x="50" y="332" width="135" height="40" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1"/>
+  <text x="117" y="348" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">wow64.dll</text>
+  <text x="117" y="362" text-anchor="middle" fill="#7d8590" font-size="8">thunks</text>
+
+  <rect x="195" y="332" width="135" height="40" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1"/>
+  <text x="262" y="348" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">wow64cpu.dll</text>
+  <text x="262" y="362" text-anchor="middle" fill="#7d8590" font-size="8">CS transitions</text>
+
+  <rect x="340" y="332" width="135" height="40" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1"/>
+  <text x="407" y="348" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">wow64win.dll</text>
+  <text x="407" y="362" text-anchor="middle" fill="#7d8590" font-size="8">win32k thunks</text>
+
+  <!-- 32-bit app DLLs -->
+  <rect x="50" y="380" width="420" height="35" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="260" y="402" text-anchor="middle" fill="#58a6ff" font-size="9">32-bit app DLLs: kernel32, kernelbase, user32, advapi32... (from SysWOW64\)</text>
+
+  <!-- Filesystem paths -->
+  <rect x="500" y="228" width="460" height="190" rx="6" fill="#1a1a2e" stroke="#8b949e" stroke-width="1.5"/>
+  <text x="730" y="248" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="bold">Filesystem Redirection Map</text>
+
+  <text x="520" y="270" fill="#f85149" font-size="10" font-weight="bold">Real paths (64-bit):</text>
+  <text x="520" y="286" fill="#7d8590" font-size="9">C:\Windows\System32\      → 64-bit DLLs</text>
+  <text x="520" y="300" fill="#7d8590" font-size="9">C:\Windows\SysWOW64\      → 32-bit DLLs</text>
+
+  <text x="520" y="324" fill="#58a6ff" font-size="10" font-weight="bold">32-bit app sees:</text>
+  <text x="520" y="340" fill="#7d8590" font-size="9">C:\Windows\System32\      → actually SysWOW64 (32-bit!)</text>
+  <text x="520" y="354" fill="#7d8590" font-size="9">C:\Windows\SysWOW64\      → unchanged</text>
+
+  <text x="520" y="378" fill="#3fb950" font-size="10" font-weight="bold">Bypass (from 32-bit):</text>
+  <text x="520" y="394" fill="#3fb950" font-size="9">C:\Windows\Sysnative\     → real System32 (64-bit)</text>
+  <text x="520" y="408" fill="#3fb950" font-size="9">Wow64DisableWow64FsRedirection (per-thread!)</text>
+
+  <!-- Registry box -->
+  <rect x="500" y="425" width="460" height="80" rx="6" fill="#1a1a2e" stroke="#8b949e" stroke-width="1.5"/>
+  <text x="730" y="445" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="bold">Registry Redirection</text>
+  <text x="520" y="465" fill="#7d8590" font-size="9">HKLM\Software\            → HKLM\Software\Wow6432Node\ (32-bit)</text>
+  <text x="520" y="480" fill="#7d8590" font-size="9">HKCR\                     → HKCR\Wow6432Node\ (32-bit)</text>
+  <text x="520" y="495" fill="#f0883e" font-size="9">HKCU\Software\ is NOT redirected! (common gotcha)</text>
+
+  <!-- Naming confusion box -->
+  <rect x="50" y="430" width="420" height="80" rx="6" fill="#1c0f0f" stroke="#f85149" stroke-width="2"/>
+  <text x="260" y="452" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">NAMING CONFUSION — BURN THIS IN</text>
+  <text x="260" y="472" text-anchor="middle" fill="#e6edf3" font-size="10">SysWOW64 = 32-bit DLLs (despite "64" in name)</text>
+  <text x="260" y="490" text-anchor="middle" fill="#e6edf3" font-size="10">System32  = 64-bit DLLs (despite "32" in name)</text>
+  <text x="260" y="505" text-anchor="middle" fill="#7d8590" font-size="8">Historical naming. Bitness = PE header Machine, NOT folder name.</text>
+
+  <!-- WinDbg commands -->
+  <rect x="50" y="520" width="900" height="35" rx="4" fill="#0b2d13" stroke="#238636" stroke-width="1"/>
+  <text x="500" y="543" text-anchor="middle" fill="#3fb950" font-size="9">kd> !peb  (both PEBs)  |  dt nt!_EPROCESS Wow64Process  |  lm m ntdll*  (shows both ntdlls)  |  !teb  (both TEBs)</text>
+</svg>

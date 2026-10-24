@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" font-family="Consolas, monospace">
+  <defs>
+    <marker id="arrBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#58a6ff"/>
+    </marker>
+    <marker id="arrRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#f85149"/>
+    </marker>
+    <marker id="arrPurple" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#a371f7"/>
+    </marker>
+    <marker id="arrOrange" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#f0883e"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#3fb950"/>
+    </marker>
+    <filter id="glow09">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="780" fill="#0d1117"/>
+
+  <!-- Title -->
+  <text x="500" y="32" text-anchor="middle" fill="#e6edf3" font-size="17" font-weight="bold">Lesson 09 — WoW64 Architecture: 32-bit Process on 64-bit Windows</text>
+  <text x="500" y="52" text-anchor="middle" fill="#7d8590" font-size="11">A single WoW64 process has TWO ntdlls, TWO PEBs, TWO TEBs, and a CS mode-switch layer</text>
+
+  <!-- ═══ USER MODE ═══ -->
+  <rect x="25" y="65" width="950" height="545" rx="8" fill="none" stroke="#388bfd" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="45" y="85" fill="#388bfd" font-size="13" font-weight="bold">Ring 3 — User Mode (WoW64 Process)</text>
+
+  <!-- 32-BIT WORLD (LEFT) -->
+  <rect x="40" y="95" width="420" height="370" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="2"/>
+  <rect x="40" y="95" width="420" height="28" rx="6" fill="#1a2332"/>
+  <text x="250" y="114" text-anchor="middle" fill="#58a6ff" font-size="13" font-weight="bold">32-bit World (CS = 0x23)</text>
+
+  <!-- 32-bit app -->
+  <rect x="60" y="133" width="180" height="50" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="150" y="153" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">app.exe (x86)</text>
+  <text x="150" y="170" text-anchor="middle" fill="#7d8590" font-size="9">IMAGE_FILE_MACHINE_I386</text>
+
+  <rect x="260" y="133" width="180" height="50" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="350" y="153" text-anchor="middle" fill="#58a6ff" font-size="11">legacy_dll.dll</text>
+  <text x="350" y="170" text-anchor="middle" fill="#7d8590" font-size="9">32-bit third-party</text>
+
+  <!-- 32-bit Win32 -->
+  <rect x="60" y="195" width="380" height="35" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="250" y="217" text-anchor="middle" fill="#58a6ff" font-size="10">kernel32.dll (32) → kernelbase.dll (32) — SysWOW64\</text>
+
+  <!-- 32-bit ntdll -->
+  <rect x="60" y="242" width="380" height="50" rx="4" fill="#1c1633" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="250" y="260" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">ntdll.dll (32-bit)</text>
+  <text x="250" y="275" text-anchor="middle" fill="#a371f7" font-size="9">SysWOW64\ntdll.dll — \KnownDlls32\ntdll.dll</text>
+  <text x="250" y="287" text-anchor="middle" fill="#7d8590" font-size="8">fs:[0x30] → PEB32  |  fs:[0x18] → TEB32</text>
+
+  <!-- Syscall stub detail -->
+  <rect x="60" y="302" width="380" height="45" rx="4" fill="#1a1a2e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="250" y="318" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">Syscall Stub (32-bit): NtClose</text>
+  <text x="250" y="332" text-anchor="middle" fill="#f0883e" font-size="8">mov eax, SSN</text>
+  <text x="250" y="343" text-anchor="middle" fill="#f0883e" font-size="8">call dword ptr fs:[0xC0]  → TEB32.WOW32Reserved</text>
+
+  <!-- Filesystem redirection box -->
+  <rect x="60" y="360" width="380" height="55" rx="4" fill="#1a1a2e" stroke="#8b949e" stroke-width="1"/>
+  <text x="250" y="378" text-anchor="middle" fill="#8b949e" font-size="10" font-weight="bold">Filesystem Redirection</text>
+  <text x="250" y="393" text-anchor="middle" fill="#7d8590" font-size="9">System32 → SysWOW64 (32-bit DLLs)</text>
+  <text x="250" y="406" text-anchor="middle" fill="#3fb950" font-size="9">Bypass: \\?\C:\Windows\Sysnative\</text>
+
+  <!-- Registry redirect -->
+  <rect x="60" y="420" width="380" height="35" rx="4" fill="#1a1a2e" stroke="#8b949e" stroke-width="1"/>
+  <text x="250" y="442" text-anchor="middle" fill="#7d8590" font-size="9">Registry: HKLM\Software → HKLM\Software\Wow6432Node</text>
+
+  <!-- ═══ MODE SWITCH LAYER (CENTER) ═══ -->
+  <rect x="478" y="95" width="155" height="370" rx="6" fill="#0d1117" stroke="#f0883e" stroke-width="2.5" filter="url(#glow09)"/>
+  <rect x="478" y="95" width="155" height="28" rx="6" fill="#2d1a0e"/>
+  <text x="555" y="114" text-anchor="middle" fill="#f0883e" font-size="11" font-weight="bold">WoW64 Layer</text>
+
+  <!-- wow64cpu.dll -->
+  <rect x="490" y="135" width="130" height="70" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="555" y="155" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">wow64cpu.dll</text>
+  <text x="555" y="170" text-anchor="middle" fill="#f0883e" font-size="8">KiFastSystemCall</text>
+  <text x="555" y="183" text-anchor="middle" fill="#e6edf3" font-size="8">jmp far 0x33:addr</text>
+  <text x="555" y="196" text-anchor="middle" fill="#7d8590" font-size="7">CS 0x23→0x33 switch</text>
+
+  <!-- wow64.dll -->
+  <rect x="490" y="218" width="130" height="75" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="555" y="238" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">wow64.dll</text>
+  <text x="555" y="253" text-anchor="middle" fill="#f0883e" font-size="8">Wow64SystemServiceEx</text>
+  <text x="555" y="266" text-anchor="middle" fill="#e6edf3" font-size="8">Thunk dispatcher:</text>
+  <text x="555" y="278" text-anchor="middle" fill="#7d8590" font-size="7">widen 32→64 args</text>
+  <text x="555" y="288" text-anchor="middle" fill="#7d8590" font-size="7">HANDLE zero-extend</text>
+
+  <!-- wow64win.dll -->
+  <rect x="490" y="305" width="130" height="45" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="555" y="325" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">wow64win.dll</text>
+  <text x="555" y="340" text-anchor="middle" fill="#7d8590" font-size="8">win32k thunks (GDI/User)</text>
+
+  <!-- Heaven's Gate label -->
+  <rect x="490" y="365" width="130" height="45" rx="4" fill="#1c0f0f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="555" y="383" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">Heaven's Gate</text>
+  <text x="555" y="396" text-anchor="middle" fill="#f85149" font-size="7">push 0x33; retf</text>
+  <text x="555" y="406" text-anchor="middle" fill="#7d8590" font-size="7">Malware bypass vector</text>
+
+  <!-- 64-BIT WORLD (RIGHT) -->
+  <rect x="650" y="95" width="315" height="370" rx="6" fill="#0d1117" stroke="#da3633" stroke-width="2"/>
+  <rect x="650" y="95" width="315" height="28" rx="6" fill="#1a1a2e"/>
+  <text x="807" y="114" text-anchor="middle" fill="#f85149" font-size="13" font-weight="bold">64-bit World (CS = 0x33)</text>
+
+  <!-- 64-bit ntdll -->
+  <rect x="670" y="135" width="280" height="70" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1.5"/>
+  <text x="810" y="155" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">ntdll.dll (64-bit)</text>
+  <text x="810" y="170" text-anchor="middle" fill="#f85149" font-size="9">System32\ntdll.dll — \KnownDlls\ntdll.dll</text>
+  <text x="810" y="185" text-anchor="middle" fill="#7d8590" font-size="8">gs:[0x60] → PEB64  |  gs:[0x30] → TEB64</text>
+  <text x="810" y="198" text-anchor="middle" fill="#3fb950" font-size="8">Real syscall stub: mov r10,rcx; syscall</text>
+
+  <!-- Note about dual PEB -->
+  <rect x="670" y="218" width="280" height="55" rx="4" fill="#0b2d13" stroke="#238636" stroke-width="1.5"/>
+  <text x="810" y="236" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">Dual PEB / Dual TEB</text>
+  <text x="810" y="251" text-anchor="middle" fill="#3fb950" font-size="8">PEB64 (gs:[0x60]) = kernel's real PEB</text>
+  <text x="810" y="263" text-anchor="middle" fill="#3fb950" font-size="8">PEB32 (fs:[0x30]) = WoW64 mirror PEB</text>
+
+  <!-- SSN note -->
+  <rect x="670" y="286" width="280" height="50" rx="4" fill="#1a1a2e" stroke="#8b949e" stroke-width="1"/>
+  <text x="810" y="304" text-anchor="middle" fill="#8b949e" font-size="9" font-weight="bold">SSN Warning</text>
+  <text x="810" y="318" text-anchor="middle" fill="#7d8590" font-size="8">32-bit ntdll SSNs may differ from</text>
+  <text x="810" y="330" text-anchor="middle" fill="#7d8590" font-size="8">64-bit ntdll SSNs on same build!</text>
+
+  <!-- EDR hook surface -->
+  <rect x="670" y="348" width="280" height="55" rx="4" fill="#1c0f0f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="810" y="366" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">EDR Hook Surface</text>
+  <text x="810" y="381" text-anchor="middle" fill="#f85149" font-size="8">Hooks on 64-bit ntdll only?</text>
+  <text x="810" y="393" text-anchor="middle" fill="#f85149" font-size="8">→ Heaven's Gate bypasses them!</text>
+  <text x="810" y="405" text-anchor="middle" fill="#7d8590" font-size="7">EDRs must hook BOTH ntdlls</text>
+
+  <!-- Arrows: 32-bit → WoW64 layer → 64-bit -->
+  <line x1="442" y1="267" x2="486" y2="170" stroke="#f0883e" stroke-width="2" marker-end="url(#arrOrange)"/>
+  <line x1="622" y1="170" x2="668" y2="170" stroke="#f85149" stroke-width="2" marker-end="url(#arrRed)"/>
+
+  <!-- ═══ KERNEL MODE ═══ -->
+  <rect x="25" y="625" width="950" height="140" rx="8" fill="none" stroke="#da3633" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="45" y="647" fill="#f85149" font-size="13" font-weight="bold">Ring 0 — Kernel Mode (always 64-bit)</text>
+
+  <rect x="60" y="660" width="250" height="55" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1.5"/>
+  <text x="185" y="680" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">ntoskrnl.exe (x64)</text>
+  <text x="185" y="695" text-anchor="middle" fill="#7d8590" font-size="9">KiSystemCall64 → Nt* dispatch</text>
+  <text x="185" y="708" text-anchor="middle" fill="#7d8590" font-size="8">Sees unified 64-bit handle table</text>
+
+  <rect x="330" y="660" width="250" height="55" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1"/>
+  <text x="455" y="680" text-anchor="middle" fill="#f85149" font-size="10">EPROCESS→Wow64Process</text>
+  <text x="455" y="695" text-anchor="middle" fill="#7d8590" font-size="9">Non-NULL for WoW64 processes</text>
+  <text x="455" y="708" text-anchor="middle" fill="#7d8590" font-size="8">Points to Wow64 PEB/TEB structs</text>
+
+  <rect x="600" y="660" width="350" height="55" rx="4" fill="#0b2d13" stroke="#238636" stroke-width="1"/>
+  <text x="775" y="680" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">No WoW64 awareness at syscall time</text>
+  <text x="775" y="695" text-anchor="middle" fill="#3fb950" font-size="9">By the time KiSystemCall64 runs,</text>
+  <text x="775" y="708" text-anchor="middle" fill="#3fb950" font-size="9">call looks identical to native x64 syscall</text>
+
+  <!-- Arrow from 64-bit ntdll to kernel -->
+  <line x1="810" y1="465" x2="810" y2="535" stroke="#da3633" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="820" y="505" fill="#da3633" font-size="9">syscall</text>
+  <line x1="810" y1="535" x2="500" y2="620" stroke="#da3633" stroke-width="1.5" marker-end="url(#arrRed)"/>
+
+  <!-- syscall cost label -->
+  <rect x="300" y="475" width="400" height="50" rx="6" fill="#1a1a2e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="500" y="495" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">COST: Each WoW64 syscall pays ~2-5x overhead</text>
+  <text x="500" y="510" text-anchor="middle" fill="#7d8590" font-size="9">32→64 CS switch + thunk widen + real syscall + reverse thunk + 64→32 CS switch</text>
+
+  <!-- Legend -->
+  <rect x="25" y="770" width="8" height="3" fill="#58a6ff"/>
+  <text x="38" y="773" fill="#58a6ff" font-size="8">32-bit</text>
+  <rect x="95" y="770" width="8" height="3" fill="#f85149"/>
+  <text x="108" y="773" fill="#f85149" font-size="8">64-bit</text>
+  <rect x="155" y="770" width="8" height="3" fill="#f0883e"/>
+  <text x="168" y="773" fill="#f0883e" font-size="8">WoW64 layer</text>
+  <rect x="245" y="770" width="8" height="3" fill="#a371f7"/>
+  <text x="258" y="773" fill="#a371f7" font-size="8">ntdll/transition</text>
+  <rect x="345" y="770" width="8" height="3" fill="#3fb950"/>
+  <text x="358" y="773" fill="#3fb950" font-size="8">Key insight</text>
+</svg>

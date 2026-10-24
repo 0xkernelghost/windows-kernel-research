@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" font-family="Consolas, monospace">
+  <defs>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#58a6ff"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#f85149"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#f0883e"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#3fb950"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#a371f7"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1000" height="850" fill="#0d1117"/>
+
+  <!-- Title -->
+  <text x="500" y="30" text-anchor="middle" fill="#e6edf3" font-size="17" font-weight="bold">VTL Call Flow: VTL 0 → Hypervisor → VTL 1 → Return</text>
+  <text x="500" y="50" text-anchor="middle" fill="#7d8590" font-size="11">NtAllocateVirtualMemory requesting HVCI-approved executable page</text>
+
+  <!-- Column headers -->
+  <rect x="40" y="65" width="280" height="30" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="180" y="85" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">VTL 0 — Normal Kernel</text>
+
+  <rect x="360" y="65" width="280" height="30" rx="4" fill="#1a1a2e" stroke="#f0883e" stroke-width="1"/>
+  <text x="500" y="85" text-anchor="middle" fill="#f0883e" font-size="12" font-weight="bold">Hypervisor (hvix64)</text>
+
+  <rect x="680" y="65" width="280" height="30" rx="4" fill="#1c1633" stroke="#a371f7" stroke-width="1"/>
+  <text x="820" y="85" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="bold">VTL 1 — Secure Kernel</text>
+
+  <!-- Vertical swim lanes -->
+  <line x1="180" y1="100" x2="180" y2="820" stroke="#1f6feb" stroke-width="1" stroke-dasharray="3,6" opacity="0.4"/>
+  <line x1="500" y1="100" x2="500" y2="820" stroke="#f0883e" stroke-width="1" stroke-dasharray="3,6" opacity="0.4"/>
+  <line x1="820" y1="100" x2="820" y2="820" stroke="#a371f7" stroke-width="1" stroke-dasharray="3,6" opacity="0.4"/>
+
+  <!-- Step 1: User syscall -->
+  <rect x="60" y="110" width="240" height="40" rx="5" fill="#1a2332" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="180" y="127" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">1. User calls NtAllocateVirtualMemory</text>
+  <text x="180" y="142" text-anchor="middle" fill="#7d8590" font-size="9">Ring 3 → syscall → Ring 0</text>
+
+  <!-- Arrow down -->
+  <line x1="180" y1="152" x2="180" y2="170" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 2: MiAllocate -->
+  <rect x="60" y="172" width="240" height="40" rx="5" fill="#1a2332" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="180" y="189" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">2. nt!MiAllocateVirtualMemory</text>
+  <text x="180" y="204" text-anchor="middle" fill="#7d8590" font-size="9">→ MiCommitVadCfgBits (CFG bitmap)</text>
+
+  <line x1="180" y1="214" x2="180" y2="232" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 3: SkmiCommitPages -->
+  <rect x="60" y="234" width="240" height="45" rx="5" fill="#1a2332" stroke="#f0883e" stroke-width="2"/>
+  <text x="180" y="251" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">3. nt!SkmiCommitPages</text>
+  <text x="180" y="265" text-anchor="middle" fill="#f0883e" font-size="9">HVCI detected: page needs RX</text>
+  <text x="180" y="275" text-anchor="middle" fill="#7d8590" font-size="8">Must ask Secure Kernel for approval</text>
+
+  <line x1="180" y1="281" x2="180" y2="299" stroke="#f0883e" stroke-width="1.5" marker-end="url(#arrowOrange)"/>
+
+  <!-- Step 4: HvlInvokeHypercall -->
+  <rect x="60" y="301" width="240" height="40" rx="5" fill="#1a2332" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="180" y="318" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">4. nt!HvlInvokeHypercall</text>
+  <text x="180" y="333" text-anchor="middle" fill="#7d8590" font-size="9">→ HvlpCallSecureKernel dispatcher</text>
+
+  <!-- Arrow to Hypervisor -->
+  <line x1="300" y1="321" x2="395" y2="370" stroke="#f0883e" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <text x="340" y="340" fill="#f0883e" font-size="10" font-weight="bold">vmcall</text>
+  <text x="323" y="355" fill="#7d8590" font-size="8">HvCallVtlCall</text>
+  <text x="327" y="368" fill="#7d8590" font-size="8">(code 0x0011)</text>
+
+  <!-- Step 5: Hypervisor VTL switch -->
+  <rect x="380" y="370" width="240" height="55" rx="5" fill="#1a1a2e" stroke="#f0883e" stroke-width="2"/>
+  <text x="500" y="387" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">5. hv!HvVtlCallHandler</text>
+  <text x="500" y="402" text-anchor="middle" fill="#f0883e" font-size="9">→ hv!HvpSwitchVtl</text>
+  <text x="500" y="417" text-anchor="middle" fill="#7d8590" font-size="8">Save VTL0 state, load VTL1 state</text>
+
+  <!-- Arrow to VTL1 -->
+  <line x1="620" y1="397" x2="696" y2="445" stroke="#a371f7" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <text x="670" y="418" fill="#a371f7" font-size="9">LP switches</text>
+  <text x="670" y="430" fill="#a371f7" font-size="9">to VTL 1</text>
+
+  <!-- Step 6: Secure Kernel entry -->
+  <rect x="700" y="445" width="260" height="40" rx="5" fill="#1c1633" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="830" y="462" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">6. sk!SkCallNormalMode</text>
+  <text x="830" y="477" text-anchor="middle" fill="#7d8590" font-size="9">VTL crossing entry point</text>
+
+  <line x1="830" y1="487" x2="830" y2="502" stroke="#a371f7" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+
+  <!-- Step 7: Verify -->
+  <rect x="700" y="504" width="260" height="50" rx="5" fill="#1c1633" stroke="#3fb950" stroke-width="2"/>
+  <text x="830" y="521" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">7. sk!SkmiVerifyMapping</text>
+  <text x="830" y="536" text-anchor="middle" fill="#3fb950" font-size="9">→ sk!CiVerifyImageHash (skci.dll)</text>
+  <text x="830" y="549" text-anchor="middle" fill="#7d8590" font-size="8">Check signature + measurement</text>
+
+  <line x1="830" y1="556" x2="830" y2="571" stroke="#3fb950" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+
+  <!-- Step 8: Apply SLAT -->
+  <rect x="700" y="573" width="260" height="45" rx="5" fill="#1c1633" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="830" y="590" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">8. sk!SkmiCommitPages</text>
+  <text x="830" y="605" text-anchor="middle" fill="#3fb950" font-size="9">→ sk!SkSetMemoryAttributes</text>
+  <text x="830" y="615" text-anchor="middle" fill="#7d8590" font-size="8">Tag VTL0 SLAT entry as RX</text>
+
+  <!-- Arrow back to Hypervisor (return) -->
+  <line x1="700" y1="615" x2="617" y2="660" stroke="#a371f7" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <text x="630" y="648" fill="#a371f7" font-size="9">vmcall</text>
+  <text x="623" y="660" fill="#7d8590" font-size="8">HvCallVtlReturn</text>
+
+  <!-- Step 9: Hypervisor return -->
+  <rect x="380" y="650" width="240" height="50" rx="5" fill="#1a1a2e" stroke="#f0883e" stroke-width="2"/>
+  <text x="500" y="667" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">9. hv!HvVtlReturnHandler</text>
+  <text x="500" y="682" text-anchor="middle" fill="#f0883e" font-size="9">→ hv!HvpSwitchVtl (reverse)</text>
+  <text x="500" y="695" text-anchor="middle" fill="#7d8590" font-size="8">Load VTL0 state, resume VTL0</text>
+
+  <!-- Arrow back to VTL0 -->
+  <line x1="380" y1="675" x2="305" y2="720" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="325" y="705" fill="#58a6ff" font-size="9">Resume</text>
+
+  <!-- Step 10: VTL0 continuation -->
+  <rect x="60" y="715" width="240" height="40" rx="5" fill="#1a2332" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="180" y="732" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">10. nt!HvlpVtlReturnContinuation</text>
+  <text x="180" y="747" text-anchor="middle" fill="#7d8590" font-size="9">Propagate result up call stack</text>
+
+  <line x1="180" y1="757" x2="180" y2="775" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 11: Return to user -->
+  <rect x="60" y="777" width="240" height="35" rx="5" fill="#1a2332" stroke="#3fb950" stroke-width="2"/>
+  <text x="180" y="798" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">11. NtAllocateVirtualMemory returns</text>
+
+  <!-- Key insight box -->
+  <rect x="520" y="740" width="440" height="75" rx="6" fill="#1a1a2e" stroke="#f85149" stroke-width="1.5"/>
+  <text x="540" y="760" fill="#f85149" font-size="11" font-weight="bold">KEY INSIGHT:</text>
+  <text x="540" y="776" fill="#e6edf3" font-size="9">SkmiVerifyMapping is THE critical function.</text>
+  <text x="540" y="790" fill="#e6edf3" font-size="9">Every VTL0 page→RX request MUST pass through VTL1 code</text>
+  <text x="540" y="804" fill="#e6edf3" font-size="9">integrity check that VTL0 attacker CANNOT patch.</text>
+
+  <!-- WinDbg breakpoints -->
+  <text x="60" y="840" fill="#3fb950" font-size="9">kd> bp nt!SkmiCommitPages  |  bp nt!HvlInvokeHypercall  |  dx nt!HvlpVsmIum</text>
+</svg>
