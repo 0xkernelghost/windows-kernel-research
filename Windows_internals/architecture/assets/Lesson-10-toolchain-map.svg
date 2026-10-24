@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 820" font-family="Consolas, monospace">
+  <rect width="1050" height="820" fill="#0d1117"/>
+
+  <text x="525" y="32" text-anchor="middle" fill="#e6edf3" font-size="17" font-weight="bold">Lesson 10 — Windows Internals Toolchain Map</text>
+  <text x="525" y="50" text-anchor="middle" fill="#7d8590" font-size="11">Which tool for which job — organized by investigation phase</text>
+
+  <!-- ═══ LIVE DEBUGGING ═══ -->
+  <rect x="20" y="65" width="495" height="200" rx="6" fill="none" stroke="#f85149" stroke-width="2"/>
+  <rect x="20" y="65" width="495" height="25" rx="6" fill="#1c0f0f"/>
+  <text x="267" y="83" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">LIVE DEBUGGING &amp; KERNEL INSPECTION</text>
+
+  <rect x="35" y="100" width="145" height="60" rx="4" fill="#1a1a2e" stroke="#f85149" stroke-width="1.5"/>
+  <text x="107" y="118" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">WinDbg Preview</text>
+  <text x="107" y="133" text-anchor="middle" fill="#7d8590" font-size="8">Kernel/user debug</text>
+  <text x="107" y="146" text-anchor="middle" fill="#7d8590" font-size="8">Crash dumps, TTD</text>
+  <text x="107" y="155" text-anchor="middle" fill="#3fb950" font-size="7">THE #1 TOOL</text>
+
+  <rect x="190" y="100" width="145" height="60" rx="4" fill="#1a1a2e" stroke="#f85149" stroke-width="1"/>
+  <text x="262" y="118" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">x64dbg</text>
+  <text x="262" y="133" text-anchor="middle" fill="#7d8590" font-size="8">User-mode stepping</text>
+  <text x="262" y="146" text-anchor="middle" fill="#7d8590" font-size="8">ScyllaHide, xAnalyzer</text>
+
+  <rect x="345" y="100" width="160" height="60" rx="4" fill="#1a1a2e" stroke="#f85149" stroke-width="1"/>
+  <text x="425" y="118" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">livekd / Local KD</text>
+  <text x="425" y="133" text-anchor="middle" fill="#7d8590" font-size="8">Live kernel read</text>
+  <text x="425" y="146" text-anchor="middle" fill="#7d8590" font-size="8">(no breakpoints)</text>
+
+  <rect x="35" y="170" width="145" height="50" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1"/>
+  <text x="107" y="188" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">TTD</text>
+  <text x="107" y="202" text-anchor="middle" fill="#7d8590" font-size="8">Record + rewind execution</text>
+  <text x="107" y="214" text-anchor="middle" fill="#7d8590" font-size="7">WinDbg Preview built-in</text>
+
+  <rect x="190" y="170" width="145" height="50" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1"/>
+  <text x="262" y="188" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">kdnet</text>
+  <text x="262" y="202" text-anchor="middle" fill="#7d8590" font-size="8">Network kernel debug</text>
+  <text x="262" y="214" text-anchor="middle" fill="#7d8590" font-size="7">VM → Host over net</text>
+
+  <rect x="345" y="170" width="160" height="50" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1"/>
+  <text x="425" y="188" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">API Monitor</text>
+  <text x="425" y="202" text-anchor="middle" fill="#7d8590" font-size="8">Capture every API call</text>
+  <text x="425" y="214" text-anchor="middle" fill="#7d8590" font-size="7">Win32 + Native with args</text>
+
+  <!-- ═══ PROCESS INSPECTION ═══ -->
+  <rect x="530" y="65" width="500" height="200" rx="6" fill="none" stroke="#388bfd" stroke-width="2"/>
+  <rect x="530" y="65" width="500" height="25" rx="6" fill="#1a2332"/>
+  <text x="780" y="83" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">PROCESS &amp; RUNTIME INSPECTION</text>
+
+  <rect x="545" y="100" width="150" height="60" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="620" y="118" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">Process Explorer</text>
+  <text x="620" y="133" text-anchor="middle" fill="#7d8590" font-size="8">Tree, handles, tokens</text>
+  <text x="620" y="146" text-anchor="middle" fill="#7d8590" font-size="8">Integrity, PPL, signers</text>
+  <text x="620" y="155" text-anchor="middle" fill="#3fb950" font-size="7">Replace Task Manager</text>
+
+  <rect x="705" y="100" width="150" height="60" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="780" y="118" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">Process Monitor</text>
+  <text x="780" y="133" text-anchor="middle" fill="#7d8590" font-size="8">File/reg/net/proc events</text>
+  <text x="780" y="146" text-anchor="middle" fill="#7d8590" font-size="8">Real-time + filtering</text>
+
+  <rect x="865" y="100" width="150" height="60" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="940" y="118" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">VMMap</text>
+  <text x="940" y="133" text-anchor="middle" fill="#7d8590" font-size="8">Per-process VAS layout</text>
+  <text x="940" y="146" text-anchor="middle" fill="#7d8590" font-size="8">Heap, stack, images</text>
+
+  <rect x="545" y="170" width="150" height="50" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="620" y="188" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">Handle.exe</text>
+  <text x="620" y="202" text-anchor="middle" fill="#7d8590" font-size="8">Who has handle to file X</text>
+
+  <rect x="705" y="170" width="150" height="50" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="780" y="188" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">ListDLLs</text>
+  <text x="780" y="202" text-anchor="middle" fill="#7d8590" font-size="8">Per-process DLL inventory</text>
+
+  <rect x="865" y="170" width="150" height="50" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="940" y="188" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">RAMMap</text>
+  <text x="940" y="202" text-anchor="middle" fill="#7d8590" font-size="8">System-wide phys memory</text>
+
+  <!-- ═══ STATIC ANALYSIS ═══ -->
+  <rect x="20" y="280" width="335" height="170" rx="6" fill="none" stroke="#a371f7" stroke-width="2"/>
+  <rect x="20" y="280" width="335" height="25" rx="6" fill="#1c1633"/>
+  <text x="187" y="298" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="bold">STATIC ANALYSIS / RE</text>
+
+  <rect x="35" y="315" width="145" height="55" rx="4" fill="#1c1633" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="107" y="333" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">IDA Pro / Free</text>
+  <text x="107" y="348" text-anchor="middle" fill="#7d8590" font-size="8">De-facto standard</text>
+  <text x="107" y="360" text-anchor="middle" fill="#7d8590" font-size="8">Decompiler (Pro only)</text>
+
+  <rect x="195" y="315" width="145" height="55" rx="4" fill="#1c1633" stroke="#a371f7" stroke-width="1"/>
+  <text x="267" y="333" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">Ghidra (NSA)</text>
+  <text x="267" y="348" text-anchor="middle" fill="#7d8590" font-size="8">Free, decompiler incl.</text>
+  <text x="267" y="360" text-anchor="middle" fill="#7d8590" font-size="8">Rapid improvements</text>
+
+  <rect x="35" y="380" width="145" height="45" rx="4" fill="#1c1633" stroke="#a371f7" stroke-width="1"/>
+  <text x="107" y="398" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">Binary Ninja</text>
+  <text x="107" y="414" text-anchor="middle" fill="#7d8590" font-size="8">Scriptable, commercial</text>
+
+  <rect x="195" y="380" width="145" height="45" rx="4" fill="#1c1633" stroke="#a371f7" stroke-width="1"/>
+  <text x="267" y="398" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">PE-bear / DIE</text>
+  <text x="267" y="414" text-anchor="middle" fill="#7d8590" font-size="8">PE inspection/editing</text>
+
+  <!-- ═══ TELEMETRY & ETW ═══ -->
+  <rect x="370" y="280" width="325" height="170" rx="6" fill="none" stroke="#3fb950" stroke-width="2"/>
+  <rect x="370" y="280" width="325" height="25" rx="6" fill="#0b2d13"/>
+  <text x="532" y="298" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">TELEMETRY &amp; ETW</text>
+
+  <rect x="385" y="315" width="140" height="55" rx="4" fill="#0b2d13" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="455" y="333" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">Sysmon</text>
+  <text x="455" y="348" text-anchor="middle" fill="#7d8590" font-size="8">Persistent ETW collector</text>
+  <text x="455" y="360" text-anchor="middle" fill="#7d8590" font-size="8">26+ event IDs</text>
+
+  <rect x="540" y="315" width="140" height="55" rx="4" fill="#0b2d13" stroke="#3fb950" stroke-width="1"/>
+  <text x="610" y="333" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">PerfView</text>
+  <text x="610" y="348" text-anchor="middle" fill="#7d8590" font-size="8">ETW capture + analyze</text>
+  <text x="610" y="360" text-anchor="middle" fill="#7d8590" font-size="8">Microsoft, GUI</text>
+
+  <rect x="385" y="380" width="140" height="45" rx="4" fill="#0b2d13" stroke="#3fb950" stroke-width="1"/>
+  <text x="455" y="398" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">wpr.exe / WPA</text>
+  <text x="455" y="414" text-anchor="middle" fill="#7d8590" font-size="8">Perf Recorder/Analyzer</text>
+
+  <rect x="540" y="380" width="140" height="45" rx="4" fill="#0b2d13" stroke="#3fb950" stroke-width="1"/>
+  <text x="610" y="398" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">xperf / logman</text>
+  <text x="610" y="414" text-anchor="middle" fill="#7d8590" font-size="8">CLI ETW control</text>
+
+  <!-- ═══ SECURITY & FORENSICS ═══ -->
+  <rect x="710" y="280" width="320" height="170" rx="6" fill="none" stroke="#f0883e" stroke-width="2"/>
+  <rect x="710" y="280" width="320" height="25" rx="6" fill="#2d1a0e"/>
+  <text x="870" y="298" text-anchor="middle" fill="#f0883e" font-size="12" font-weight="bold">SECURITY &amp; FORENSICS</text>
+
+  <rect x="725" y="315" width="140" height="55" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="795" y="333" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">Autoruns</text>
+  <text x="795" y="348" text-anchor="middle" fill="#7d8590" font-size="8">All persistence points</text>
+  <text x="795" y="360" text-anchor="middle" fill="#7d8590" font-size="8">VirusTotal integration</text>
+
+  <rect x="875" y="315" width="140" height="55" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1"/>
+  <text x="945" y="333" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">Volatility 3</text>
+  <text x="945" y="348" text-anchor="middle" fill="#7d8590" font-size="8">Offline RAM analysis</text>
+  <text x="945" y="360" text-anchor="middle" fill="#7d8590" font-size="8">pslist, malfind, handles</text>
+
+  <rect x="725" y="380" width="140" height="45" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1"/>
+  <text x="795" y="398" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">AccessChk</text>
+  <text x="795" y="414" text-anchor="middle" fill="#7d8590" font-size="8">DACL audit (file/reg/svc)</text>
+
+  <rect x="875" y="380" width="140" height="45" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1"/>
+  <text x="945" y="398" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">EZ Tools</text>
+  <text x="945" y="414" text-anchor="middle" fill="#7d8590" font-size="8">MFTECmd, RECmd, PECmd</text>
+
+  <!-- ═══ OBJECT & SYSTEM ═══ -->
+  <rect x="20" y="465" width="505" height="115" rx="6" fill="none" stroke="#8b949e" stroke-width="1.5"/>
+  <rect x="20" y="465" width="505" height="25" rx="6" fill="#161b22"/>
+  <text x="272" y="483" text-anchor="middle" fill="#8b949e" font-size="12" font-weight="bold">OBJECT MANAGER &amp; SYSTEM</text>
+
+  <rect x="35" y="500" width="115" height="50" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+  <text x="92" y="518" text-anchor="middle" fill="#8b949e" font-size="10" font-weight="bold">WinObj</text>
+  <text x="92" y="533" text-anchor="middle" fill="#7d8590" font-size="8">ObjMgr namespace</text>
+  <text x="92" y="545" text-anchor="middle" fill="#7d8590" font-size="7">\Device, \Driver, etc.</text>
+
+  <rect x="160" y="500" width="115" height="50" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+  <text x="217" y="518" text-anchor="middle" fill="#8b949e" font-size="10" font-weight="bold">Strings</text>
+  <text x="217" y="533" text-anchor="middle" fill="#7d8590" font-size="8">Extract strings</text>
+  <text x="217" y="545" text-anchor="middle" fill="#7d8590" font-size="7">from any binary</text>
+
+  <rect x="285" y="500" width="115" height="50" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+  <text x="342" y="518" text-anchor="middle" fill="#8b949e" font-size="10" font-weight="bold">signtool</text>
+  <text x="342" y="533" text-anchor="middle" fill="#7d8590" font-size="8">Signature verify</text>
+  <text x="342" y="545" text-anchor="middle" fill="#7d8590" font-size="7">with revocation</text>
+
+  <rect x="410" y="500" width="105" height="50" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+  <text x="462" y="518" text-anchor="middle" fill="#8b949e" font-size="10" font-weight="bold">dumpbin</text>
+  <text x="462" y="533" text-anchor="middle" fill="#7d8590" font-size="8">PE headers</text>
+  <text x="462" y="545" text-anchor="middle" fill="#7d8590" font-size="7">imports/exports</text>
+
+  <!-- ═══ DEVELOPMENT ═══ -->
+  <rect x="540" y="465" width="490" height="115" rx="6" fill="none" stroke="#1f6feb" stroke-width="1.5"/>
+  <rect x="540" y="465" width="490" height="25" rx="6" fill="#0d1a33"/>
+  <text x="785" y="483" text-anchor="middle" fill="#1f6feb" font-size="12" font-weight="bold">DRIVER DEVELOPMENT &amp; BUILD</text>
+
+  <rect x="555" y="500" width="150" height="50" rx="4" fill="#0d1a33" stroke="#1f6feb" stroke-width="1"/>
+  <text x="630" y="518" text-anchor="middle" fill="#1f6feb" font-size="10" font-weight="bold">VS 2022 + WDK</text>
+  <text x="630" y="533" text-anchor="middle" fill="#7d8590" font-size="8">KMDF/UMDF templates</text>
+  <text x="630" y="545" text-anchor="middle" fill="#7d8590" font-size="7">F5 deploy + debug</text>
+
+  <rect x="715" y="500" width="150" height="50" rx="4" fill="#0d1a33" stroke="#1f6feb" stroke-width="1"/>
+  <text x="790" y="518" text-anchor="middle" fill="#1f6feb" font-size="10" font-weight="bold">EWDK</text>
+  <text x="790" y="533" text-anchor="middle" fill="#7d8590" font-size="8">Standalone WDK+MSVC</text>
+  <text x="790" y="545" text-anchor="middle" fill="#7d8590" font-size="7">CI builds, no VS needed</text>
+
+  <rect x="875" y="500" width="140" height="50" rx="4" fill="#0d1a33" stroke="#1f6feb" stroke-width="1"/>
+  <text x="945" y="518" text-anchor="middle" fill="#1f6feb" font-size="10" font-weight="bold">Test Signing</text>
+  <text x="945" y="533" text-anchor="middle" fill="#7d8590" font-size="8">bcdedit /set</text>
+  <text x="945" y="545" text-anchor="middle" fill="#7d8590" font-size="7">testsigning on</text>
+
+  <!-- ═══ DECISION FLOWCHART ═══ -->
+  <rect x="20" y="595" width="1010" height="210" rx="8" fill="#161b22" stroke="#e6edf3" stroke-width="1.5"/>
+  <text x="525" y="618" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="bold">QUICK DECISION: What Should I Use?</text>
+
+  <rect x="40" y="635" width="220" height="35" rx="4" fill="#1c0f0f" stroke="#f85149" stroke-width="1"/>
+  <text x="150" y="657" text-anchor="middle" fill="#f85149" font-size="9">"What struct layout is this?" → WinDbg dt</text>
+
+  <rect x="270" y="635" width="230" height="35" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="385" y="657" text-anchor="middle" fill="#58a6ff" font-size="9">"What process is doing this?" → ProcMon filter</text>
+
+  <rect x="510" y="635" width="250" height="35" rx="4" fill="#0b2d13" stroke="#3fb950" stroke-width="1"/>
+  <text x="635" y="657" text-anchor="middle" fill="#3fb950" font-size="9">"What happened over time?" → Sysmon + Event Log</text>
+
+  <rect x="770" y="635" width="245" height="35" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1"/>
+  <text x="892" y="657" text-anchor="middle" fill="#f0883e" font-size="9">"What persists at boot?" → Autoruns (check signers)</text>
+
+  <rect x="40" y="680" width="220" height="35" rx="4" fill="#1c1633" stroke="#a371f7" stroke-width="1"/>
+  <text x="150" y="702" text-anchor="middle" fill="#d2a8ff" font-size="9">"What does this binary do?" → IDA/Ghidra static</text>
+
+  <rect x="270" y="680" width="230" height="35" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1"/>
+  <text x="385" y="702" text-anchor="middle" fill="#f85149" font-size="9">"Step through this code" → x64dbg (user) / WinDbg (kernel)</text>
+
+  <rect x="510" y="680" width="250" height="35" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="635" y="702" text-anchor="middle" fill="#58a6ff" font-size="9">"Who holds this file handle?" → Handle.exe / ProcExp</text>
+
+  <rect x="770" y="680" width="245" height="35" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1"/>
+  <text x="892" y="702" text-anchor="middle" fill="#8b949e" font-size="9">"What's in Object Manager?" → WinObj GUI</text>
+
+  <rect x="40" y="725" width="220" height="35" rx="4" fill="#0b2d13" stroke="#3fb950" stroke-width="1"/>
+  <text x="150" y="747" text-anchor="middle" fill="#3fb950" font-size="9">"Perf problem in kernel?" → wpr + WPA (ETW trace)</text>
+
+  <rect x="270" y="725" width="230" height="35" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1"/>
+  <text x="385" y="747" text-anchor="middle" fill="#f0883e" font-size="9">"Offline RAM dump?" → Volatility 3</text>
+
+  <rect x="510" y="725" width="250" height="35" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="635" y="747" text-anchor="middle" fill="#58a6ff" font-size="9">"Memory layout of process?" → VMMap visualization</text>
+
+  <rect x="770" y="725" width="245" height="35" rx="4" fill="#1c0f0f" stroke="#f85149" stroke-width="1"/>
+  <text x="892" y="747" text-anchor="middle" fill="#f85149" font-size="9">"BSOD post-mortem?" → WinDbg !analyze -v</text>
+
+  <!-- Mandatory setup -->
+  <text x="525" y="790" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">MANDATORY: setx _NT_SYMBOL_PATH "srv*C:\symbols*https://msdl.microsoft.com/download/symbols"</text>
+  <text x="525" y="808" text-anchor="middle" fill="#7d8590" font-size="9">All debuggers, Volatility, PerfView — everything depends on symbols. Set this FIRST.</text>
+</svg>

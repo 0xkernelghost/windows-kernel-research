@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 920" font-family="Consolas, monospace">
+  <defs>
+    <marker id="ab" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#58a6ff"/>
+    </marker>
+    <marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#f85149"/>
+    </marker>
+    <marker id="ao" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#f0883e"/>
+    </marker>
+    <marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#3fb950"/>
+    </marker>
+    <marker id="ap" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#a371f7"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="920" fill="#0d1117"/>
+
+  <text x="500" y="30" text-anchor="middle" fill="#e6edf3" font-size="17" font-weight="bold">WoW64 Syscall Flow: 32-bit NtClose → Kernel → Return</text>
+  <text x="500" y="50" text-anchor="middle" fill="#7d8590" font-size="11">Two CS transitions per syscall: 0x23→0x33 (32→64) and 0x33→0x23 (64→32)</text>
+
+  <!-- Column headers -->
+  <rect x="30" y="62" width="220" height="40" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="140" y="78" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">32-bit Code</text>
+  <text x="140" y="93" text-anchor="middle" fill="#58a6ff" font-size="9">CS = 0x23</text>
+
+  <rect x="280" y="62" width="200" height="40" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="380" y="78" text-anchor="middle" fill="#f0883e" font-size="11" font-weight="bold">WoW64 Bridge</text>
+  <text x="380" y="93" text-anchor="middle" fill="#f0883e" font-size="9">CS switch layer</text>
+
+  <rect x="510" y="62" width="220" height="40" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1.5"/>
+  <text x="620" y="78" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">64-bit Code</text>
+  <text x="620" y="93" text-anchor="middle" fill="#f85149" font-size="9">CS = 0x33</text>
+
+  <rect x="760" y="62" width="210" height="40" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1.5"/>
+  <text x="865" y="85" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">Ring 0 Kernel</text>
+
+  <!-- Swim lanes -->
+  <line x1="140" y1="107" x2="140" y2="890" stroke="#388bfd" stroke-width="0.5" stroke-dasharray="3,6" opacity="0.3"/>
+  <line x1="380" y1="107" x2="380" y2="890" stroke="#f0883e" stroke-width="0.5" stroke-dasharray="3,6" opacity="0.3"/>
+  <line x1="620" y1="107" x2="620" y2="890" stroke="#da3633" stroke-width="0.5" stroke-dasharray="3,6" opacity="0.3"/>
+  <line x1="865" y1="107" x2="865" y2="890" stroke="#da3633" stroke-width="0.5" stroke-dasharray="3,6" opacity="0.3"/>
+
+  <!-- Step 1 -->
+  <rect x="40" y="118" width="200" height="35" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="140" y="140" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">1. app.exe!main</text>
+
+  <line x1="140" y1="155" x2="140" y2="168" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+
+  <!-- Step 2 -->
+  <rect x="40" y="170" width="200" height="35" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="140" y="192" text-anchor="middle" fill="#58a6ff" font-size="10">2. kernel32!CloseHandle</text>
+
+  <line x1="140" y1="207" x2="140" y2="220" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+
+  <!-- Step 3 -->
+  <rect x="40" y="222" width="200" height="35" rx="4" fill="#1a2332" stroke="#388bfd" stroke-width="1"/>
+  <text x="140" y="244" text-anchor="middle" fill="#58a6ff" font-size="10">3. kernelbase!CloseHandle</text>
+
+  <line x1="140" y1="259" x2="140" y2="272" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+
+  <!-- Step 4: ntdll32 stub -->
+  <rect x="40" y="274" width="200" height="55" rx="4" fill="#1c1633" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="140" y="294" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">4. ntdll32!NtClose</text>
+  <text x="140" y="308" text-anchor="middle" fill="#a371f7" font-size="8">mov eax, SSN</text>
+  <text x="140" y="320" text-anchor="middle" fill="#a371f7" font-size="8">call fs:[0xC0]</text>
+
+  <!-- Arrow to WoW64 -->
+  <line x1="242" y1="301" x2="293" y2="348" stroke="#f0883e" stroke-width="2" marker-end="url(#ao)"/>
+  <text x="250" y="333" fill="#f0883e" font-size="8">TEB32.WOW32Reserved</text>
+
+  <!-- Step 5: wow64cpu -->
+  <rect x="295" y="340" width="170" height="55" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="2"/>
+  <text x="380" y="358" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">5. wow64cpu.dll</text>
+  <text x="380" y="372" text-anchor="middle" fill="#f0883e" font-size="8">KiFastSystemCall</text>
+  <text x="380" y="386" text-anchor="middle" fill="#e6edf3" font-size="9" font-weight="bold">jmp far 0x33:addr</text>
+
+  <!-- CS SWITCH INDICATOR -->
+  <rect x="302" y="400" width="156" height="22" rx="3" fill="#f0883e" opacity="0.2"/>
+  <text x="380" y="416" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">CS: 0x23 → 0x33</text>
+
+  <!-- Arrow to 64-bit -->
+  <line x1="467" y1="367" x2="516" y2="440" stroke="#f0883e" stroke-width="2" marker-end="url(#ao)"/>
+
+  <!-- Step 6: wow64 thunk -->
+  <rect x="520" y="432" width="200" height="60" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="620" y="450" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">6. wow64!ServiceEx</text>
+  <text x="620" y="464" text-anchor="middle" fill="#f0883e" font-size="8">Wow64SystemServiceEx</text>
+  <text x="620" y="478" text-anchor="middle" fill="#7d8590" font-size="8">Thunk: widen HANDLE</text>
+  <text x="620" y="488" text-anchor="middle" fill="#7d8590" font-size="7">(zero-extend 32→64 bits)</text>
+
+  <line x1="620" y1="494" x2="620" y2="510" stroke="#f85149" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- Step 7: 64-bit ntdll -->
+  <rect x="520" y="512" width="200" height="50" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1.5"/>
+  <text x="620" y="532" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">7. ntdll64!NtClose</text>
+  <text x="620" y="546" text-anchor="middle" fill="#f85149" font-size="8">mov r10,rcx; mov eax,0xF</text>
+  <text x="620" y="558" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">syscall</text>
+
+  <!-- Arrow to kernel -->
+  <line x1="722" y1="537" x2="770" y2="590" stroke="#da3633" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="750" y="558" fill="#da3633" font-size="9">syscall</text>
+
+  <!-- Step 8: Kernel -->
+  <rect x="770" y="582" width="200" height="45" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="2"/>
+  <text x="870" y="600" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">8. nt!KiSystemCall64</text>
+  <text x="870" y="615" text-anchor="middle" fill="#7d8590" font-size="8">→ KiSystemServiceStart</text>
+
+  <line x1="870" y1="629" x2="870" y2="645" stroke="#da3633" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- Step 9 -->
+  <rect x="770" y="647" width="200" height="45" rx="4" fill="#1a1a2e" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="870" y="665" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">9. nt!NtClose</text>
+  <text x="870" y="680" text-anchor="middle" fill="#7d8590" font-size="8">ObpCloseHandle → ExDestroyHandle</text>
+
+  <!-- sysret -->
+  <line x1="770" y1="680" x2="720" y2="718" stroke="#3fb950" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="740" y="705" fill="#3fb950" font-size="9">sysret</text>
+
+  <!-- Step 10: return 64-bit -->
+  <rect x="520" y="710" width="200" height="40" rx="4" fill="#1a1a2e" stroke="#da3633" stroke-width="1"/>
+  <text x="620" y="734" text-anchor="middle" fill="#f85149" font-size="10">10. Reverse thunk (narrow)</text>
+
+  <line x1="520" y1="730" x2="467" y2="760" stroke="#f0883e" stroke-width="2" marker-end="url(#ao)"/>
+
+  <!-- CS SWITCH BACK -->
+  <rect x="302" y="755" width="156" height="22" rx="3" fill="#f0883e" opacity="0.2"/>
+  <text x="380" y="771" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">CS: 0x33 → 0x23</text>
+
+  <!-- Step 11 -->
+  <rect x="295" y="782" width="170" height="40" rx="4" fill="#2d1a0e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="380" y="800" text-anchor="middle" fill="#f0883e" font-size="9">11. KiFastSystemCallRet</text>
+  <text x="380" y="814" text-anchor="middle" fill="#f0883e" font-size="8">jmp far 0x23:ret_addr</text>
+
+  <line x1="295" y1="802" x2="242" y2="840" stroke="#58a6ff" stroke-width="2" marker-end="url(#ab)"/>
+
+  <!-- Step 12: back to 32-bit -->
+  <rect x="40" y="835" width="200" height="35" rx="4" fill="#1a2332" stroke="#3fb950" stroke-width="2"/>
+  <text x="140" y="857" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">12. ntdll32!NtClose returns</text>
+
+  <!-- Key insights box -->
+  <rect x="520" y="790" width="450" height="110" rx="6" fill="#1a1a2e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="540" y="810" fill="#f0883e" font-size="10" font-weight="bold">KEY OBSERVATIONS:</text>
+  <text x="540" y="828" fill="#e6edf3" font-size="9">1. Two CS transitions per syscall (32→64→32)</text>
+  <text x="540" y="844" fill="#e6edf3" font-size="9">2. Kernel sees IDENTICAL call as native x64 syscall</text>
+  <text x="540" y="860" fill="#e6edf3" font-size="9">3. Handle table is unified — wow64 just zero-extends</text>
+  <text x="540" y="876" fill="#f85149" font-size="9">4. Heaven's Gate: skip steps 5-6, jump straight to 7</text>
+  <text x="540" y="892" fill="#f85149" font-size="8">   → bypasses all 32-bit ntdll hooks!</text>
+
+  <!-- WinDbg -->
+  <text x="40" y="905" fill="#3fb950" font-size="9">kd> bp wow64!Wow64SystemServiceEx  |  bp ntdll!NtClose  |  !peb (shows both PEB32 and PEB64)</text>
+</svg>
