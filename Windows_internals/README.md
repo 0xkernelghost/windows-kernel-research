@@ -1,5 +1,5 @@
 # Windows Internals Deep Dive 
-# If seriously learn windows internal please check this stuff 
+# If you  seriously learn windows internal please check this stuff 
 
 
 
