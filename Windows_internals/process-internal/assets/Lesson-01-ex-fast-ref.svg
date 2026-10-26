@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 560" font-family="Consolas, monospace">
+  <rect width="1050" height="560" fill="#0d1117"/>
+
+  <text x="525" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">EX_FAST_REF — Lock-Free Cached Reference Counting</text>
+  <text x="525" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Used by EPROCESS.Token to avoid LOCK XADD on every SeAccessCheck (thousands/sec on busy systems)</text>
+
+  <!-- 64-bit layout -->
+  <text x="40" y="80" fill="#58a6ff" font-size="11" font-weight="bold">64-bit Layout of EX_FAST_REF (x64)</text>
+
+  <!-- Bit field visualization -->
+  <rect x="40" y="92" width="700" height="40" rx="3" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <!-- Pointer bits -->
+  <rect x="40" y="92" width="660" height="40" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+  <text x="370" y="117" text-anchor="middle" fill="#7ee787" font-size="10" font-weight="bold">Object Pointer (bits 63..4) — the actual _TOKEN*</text>
+  <!-- RefCnt bits -->
+  <rect x="700" y="92" width="40" height="40" rx="3" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="720" y="117" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">3:0</text>
+
+  <text x="760" y="107" fill="#f85149" font-size="9">&#x2190; RefCnt (3 bits)</text>
+  <text x="760" y="122" fill="#7d8590" font-size="8">Cached refs: 0..7</text>
+
+  <text x="40" y="155" fill="#7d8590" font-size="9">To get the real pointer: mask = Value &amp; ~0xF  (clear low 4 bits)</text>
+  <text x="40" y="172" fill="#f85149" font-size="9" font-weight="bold">ARM64 WARNING: also strip PAC bits from top byte! Value &amp; 0x00FFFFFFFFFFFFFF &amp; ~0xF</text>
+
+  <!-- State machine -->
+  <text x="40" y="205" fill="#58a6ff" font-size="11" font-weight="bold">Fast Acquire Path (ExfReferenceFastReferenceCached)</text>
+
+  <rect x="40" y="218" width="200" height="50" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="140" y="238" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">1. Load Value</text>
+  <text x="140" y="253" text-anchor="middle" fill="#7d8590" font-size="8">atomic read of 8 bytes</text>
+
+  <rect x="280" y="218" width="200" height="50" rx="5" fill="#1a2332" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="380" y="238" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">2. Check (Value &amp; 7)</text>
+  <text x="380" y="253" text-anchor="middle" fill="#7d8590" font-size="8">cached refs remaining?</text>
+
+  <rect x="520" y="195" width="220" height="42" rx="5" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="630" y="212" text-anchor="middle" fill="#3fb950" font-size="9" font-weight="bold">3a. LOCK CMPXCHG (Value-1)</text>
+  <text x="630" y="226" text-anchor="middle" fill="#7d8590" font-size="8">Borrow 1 cached ref (fast!)</text>
+
+  <rect x="520" y="248" width="220" height="42" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="630" y="265" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">3b. Fallback: ObReferenceObject</text>
+  <text x="630" y="279" text-anchor="middle" fill="#7d8590" font-size="8">Cache empty, real LOCK XADD</text>
+
+  <!-- Arrows -->
+  <line x1="240" y1="243" x2="278" y2="243" stroke="#e6edf3" stroke-width="1" marker-end="url(#wa)"/>
+  <line x1="480" y1="233" x2="518" y2="216" stroke="#3fb950" stroke-width="1" marker-end="url(#ga)"/>
+  <line x1="480" y1="253" x2="518" y2="269" stroke="#f85149" stroke-width="1" marker-end="url(#ra)"/>
+  <text x="495" y="222" fill="#3fb950" font-size="7">&gt; 0</text>
+  <text x="495" y="272" fill="#f85149" font-size="7">== 0</text>
+
+  <rect x="780" y="195" width="230" height="95" rx="5" fill="#161b22" stroke="#7d8590" stroke-width="1"/>
+  <text x="895" y="215" text-anchor="middle" fill="#e6edf3" font-size="9" font-weight="bold">Performance Impact</text>
+  <text x="795" y="235" fill="#3fb950" font-size="8">Fast path: ~5 cycles (CMPXCHG)</text>
+  <text x="795" y="252" fill="#f85149" font-size="8">Slow path: ~50 cycles (LOCK XADD</text>
+  <text x="795" y="265" fill="#f85149" font-size="8">  on object header, cache-line bounce)</text>
+  <text x="795" y="282" fill="#7d8590" font-size="8">SeAccessCheck = thousands/sec</text>
+
+  <defs>
+    <marker id="wa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker>
+    <marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+    <marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+  </defs>
+
+  <!-- Release path -->
+  <text x="40" y="320" fill="#58a6ff" font-size="11" font-weight="bold">Fast Release Path (ExfDereferenceFastReferenceCached)</text>
+
+  <rect x="40" y="335" width="460" height="65" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1"/>
+  <text x="270" y="355" text-anchor="middle" fill="#e6edf3" font-size="9">1. LOCK CMPXCHG to increment (Value &amp; 7) by 1</text>
+  <text x="270" y="372" text-anchor="middle" fill="#e6edf3" font-size="9">2. If cache full (== 7): push surplus ref via ObDereferenceObject</text>
+  <text x="270" y="389" text-anchor="middle" fill="#7d8590" font-size="8">Net effect: refs flow between cache and object header seamlessly</text>
+
+  <!-- Security implications -->
+  <rect x="520" y="320" width="500" height="80" rx="5" fill="#1c0f0f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="770" y="340" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">Token Swap Attack via EX_FAST_REF</text>
+  <text x="535" y="358" fill="#e6edf3" font-size="8">Rootkit overwrites EPROCESS.Token with SYSTEM process token</text>
+  <text x="535" y="373" fill="#e6edf3" font-size="8">Must set RefCnt bits correctly (usually 7) or kernel crashes</text>
+  <text x="535" y="388" fill="#f0883e" font-size="8">Instant SYSTEM privileges for the target process (LPE)</text>
+
+  <!-- Code examples -->
+  <rect x="40" y="415" width="490" height="125" rx="6" fill="#161b22" stroke="#3fb950" stroke-width="1"/>
+  <text x="285" y="435" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">Correct Pointer Extraction (x64)</text>
+  <text x="55" y="455" fill="#7ee787" font-size="9">PTOKEN tok = (PTOKEN)</text>
+  <text x="55" y="472" fill="#7ee787" font-size="9">  (eprocess-&gt;Token.Value &amp; ~0xFULL);</text>
+  <text x="55" y="495" fill="#7d8590" font-size="9">// WinDbg equivalent:</text>
+  <text x="55" y="512" fill="#7ee787" font-size="9">dt nt!_EX_FAST_REF poi(eproc+0x4C8)</text>
+  <text x="55" y="529" fill="#7ee787" font-size="9">? poi(eproc+0x4C8) &amp; -10   ; mask low 4</text>
+
+  <rect x="550" y="415" width="470" height="125" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1"/>
+  <text x="785" y="435" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">ARM64 Pointer Extraction</text>
+  <text x="565" y="455" fill="#7ee787" font-size="9">ULONG_PTR raw = eprocess-&gt;Token.Value;</text>
+  <text x="565" y="472" fill="#7ee787" font-size="9">raw &amp;= ~0xFULL;              // count bits</text>
+  <text x="565" y="489" fill="#7ee787" font-size="9">raw &amp;= 0x00FFFFFFFFFFFFFFULL; // PAC bits</text>
+  <text x="565" y="506" fill="#7ee787" font-size="9">PTOKEN tok = (PTOKEN)raw;</text>
+  <text x="565" y="529" fill="#f85149" font-size="8">Lifting x64 snippet to ARM64 without PAC</text>
+  <text x="565" y="542" fill="#f85149" font-size="8">stripping = silent corruption, not a crash</text>
+</svg>

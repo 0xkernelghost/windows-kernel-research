@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" font-family="Consolas, monospace">
+  <rect width="1100" height="650" fill="#0d1117"/>
+  <text x="550" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">PP / PPL Dominance Lattice</text>
+  <text x="550" y="48" text-anchor="middle" fill="#7d8590" font-size="10">DominanceScore = Type * 16 + Signer | Caller.Score >= Target.Score → access granted</text>
+
+  <defs>
+    <marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+    <marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+  </defs>
+
+  <!-- Score axis label -->
+  <text x="30" y="85" fill="#7d8590" font-size="9" font-weight="bold">Score</text>
+
+  <!-- PP column -->
+  <rect x="150" y="70" width="400" height="30" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="350" y="90" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">PP (Type=2) — Full Protected</text>
+
+  <!-- PPL column -->
+  <rect x="600" y="70" width="400" height="30" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="800" y="90" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">PPL (Type=1) — Protected Light</text>
+
+  <!-- PP entries (descending score) -->
+  <rect x="150" y="115" width="400" height="32" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="30" y="136" fill="#f85149" font-size="10" font-weight="bold">39</text>
+  <text x="165" y="136" fill="#e6edf3" font-size="9">PP-WinSystem (7)  — System process (PID 4)</text>
+
+  <rect x="150" y="155" width="400" height="32" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="30" y="176" fill="#f85149" font-size="10" font-weight="bold">38</text>
+  <text x="165" y="176" fill="#e6edf3" font-size="9">PP-WinTcb (6)</text>
+
+  <rect x="150" y="195" width="400" height="32" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="30" y="216" fill="#f85149" font-size="10" font-weight="bold">37</text>
+  <text x="165" y="216" fill="#e6edf3" font-size="9">PP-Windows (5)</text>
+
+  <rect x="150" y="235" width="400" height="32" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="30" y="256" fill="#f85149" font-size="10" font-weight="bold">36</text>
+  <text x="165" y="256" fill="#e6edf3" font-size="9">PP-Lsa (4)</text>
+
+  <rect x="150" y="275" width="400" height="32" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="30" y="296" fill="#f85149" font-size="10" font-weight="bold">35</text>
+  <text x="165" y="296" fill="#e6edf3" font-size="9">PP-Antimalware (3)</text>
+
+  <rect x="150" y="315" width="400" height="32" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="30" y="336" fill="#f85149" font-size="10" font-weight="bold">33</text>
+  <text x="165" y="336" fill="#e6edf3" font-size="9">PP-Authenticode (1)  — EDR trick: run as this</text>
+
+  <!-- PPL entries -->
+  <rect x="600" y="115" width="400" height="32" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="80" y="136" fill="#3fb950" font-size="10">|</text>
+  <text x="615" y="136" fill="#e6edf3" font-size="9">PPL-WinSystem (23)</text>
+
+  <rect x="600" y="155" width="400" height="32" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="30" y="176" fill="#3fb950" font-size="10">22</text>
+  <text x="615" y="176" fill="#e6edf3" font-size="9">PPL-WinTcb (22)  — csrss.exe, smss.exe</text>
+
+  <rect x="600" y="195" width="400" height="32" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="615" y="216" fill="#e6edf3" font-size="9">PPL-Windows (21)  — services.exe, wininit.exe</text>
+
+  <rect x="600" y="235" width="400" height="32" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="615" y="256" fill="#e6edf3" font-size="9">PPL-Lsa (20)  — lsass.exe (RunAsPPL)</text>
+
+  <rect x="600" y="275" width="400" height="32" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="615" y="296" fill="#e6edf3" font-size="9">PPL-Antimalware (19)  — MsMpEng.exe (Defender)</text>
+
+  <rect x="600" y="315" width="400" height="32" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="615" y="336" fill="#e6edf3" font-size="9">PPL-Authenticode (17)</text>
+
+  <!-- Key insight arrow: PP-Auth (33) dominates PPL-WinTcb (22) -->
+  <line x1="550" y1="331" x2="595" y2="176" stroke="#f0883e" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#ga)"/>
+  <text x="555" y="260" fill="#f0883e" font-size="8" transform="rotate(-50 555 260)">PP-Auth(33) &gt; PPL-WinTcb(22)</text>
+
+  <!-- Unprotected zone -->
+  <rect x="150" y="370" width="850" height="40" rx="4" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+  <text x="30" y="395" fill="#7d8590" font-size="10" font-weight="bold">0</text>
+  <text x="165" y="395" fill="#7d8590" font-size="9">Unprotected (Type=0)  — notepad, cmd, chrome renderer, any standard process</text>
+
+  <!-- Access examples -->
+  <rect x="30" y="430" width="1040" height="200" rx="8" fill="#1c0f0f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="550" y="455" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">Access Check Examples — PspCheckForInvalidAccessByProtection</text>
+  <line x1="40" y1="462" x2="1060" y2="462" stroke="#f85149" stroke-width="0.5"/>
+
+  <text x="50" y="482" fill="#58a6ff" font-size="9" font-weight="bold">Caller</text>
+  <text x="350" y="482" fill="#58a6ff" font-size="9" font-weight="bold">Target</text>
+  <text x="650" y="482" fill="#58a6ff" font-size="9" font-weight="bold">Result</text>
+
+  <text x="50" y="502" fill="#7d8590" font-size="8">Unprotected (0)</text>
+  <text x="350" y="502" fill="#7d8590" font-size="8">PPL-Lsa (20)</text>
+  <text x="650" y="502" fill="#f85149" font-size="8">Stripped → QUERY_LIMITED + SYNCHRONIZE only</text>
+
+  <text x="50" y="520" fill="#3fb950" font-size="8">PPL-Antimalware (19)</text>
+  <text x="350" y="520" fill="#3fb950" font-size="8">PPL-Authenticode (17)</text>
+  <text x="650" y="520" fill="#3fb950" font-size="8">GRANTED (19 &gt;= 17)</text>
+
+  <text x="50" y="538" fill="#f85149" font-size="8">PPL-Antimalware (19)</text>
+  <text x="350" y="538" fill="#f85149" font-size="8">PPL-Lsa (20)</text>
+  <text x="650" y="538" fill="#f85149" font-size="8">DENIED (19 &lt; 20) — AV cannot read LSASS</text>
+
+  <text x="50" y="556" fill="#3fb950" font-size="8">PPL-WinTcb (22)</text>
+  <text x="350" y="556" fill="#3fb950" font-size="8">PPL-Lsa (20)</text>
+  <text x="650" y="556" fill="#3fb950" font-size="8">GRANTED (22 &gt;= 20)</text>
+
+  <text x="50" y="574" fill="#f85149" font-size="8">PPL-WinTcb (22)</text>
+  <text x="350" y="574" fill="#f85149" font-size="8">PP-Authenticode (33)</text>
+  <text x="650" y="574" fill="#f85149" font-size="8">DENIED (22 &lt; 33) — PP always outranks PPL</text>
+
+  <text x="50" y="592" fill="#3fb950" font-size="8">PP-Authenticode (33)</text>
+  <text x="350" y="592" fill="#3fb950" font-size="8">PPL-WinTcb (22)</text>
+  <text x="650" y="592" fill="#3fb950" font-size="8">GRANTED (33 &gt;= 22) — PP dominates any PPL</text>
+
+  <text x="50" y="612" fill="#3fb950" font-size="8">PP-WinSystem (39)</text>
+  <text x="350" y="612" fill="#3fb950" font-size="8">Anything</text>
+  <text x="650" y="612" fill="#3fb950" font-size="8">GRANTED — System is king</text>
+</svg>

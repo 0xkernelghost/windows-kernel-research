@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" font-family="Consolas, monospace">
+  <rect width="1100" height="650" fill="#0d1117"/>
+
+  <text x="550" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">ActiveProcessLinks — Circular List &amp; DKOM Attack/Detection</text>
+  <text x="550" y="48" text-anchor="middle" fill="#7d8590" font-size="10">EPROCESS.ActiveProcessLinks forms the global process list; anchor = nt!PsActiveProcessHead</text>
+
+  <!-- Normal chain -->
+  <text x="40" y="80" fill="#58a6ff" font-size="11" font-weight="bold">Normal State — All Processes Linked</text>
+
+  <!-- PsActiveProcessHead -->
+  <rect x="30" y="95" width="160" height="55" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="110" y="115" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">PsActiveProcessHead</text>
+  <text x="110" y="132" text-anchor="middle" fill="#7d8590" font-size="8">nt! global anchor</text>
+
+  <!-- System PID 4 -->
+  <rect x="230" y="95" width="160" height="55" rx="5" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+  <text x="310" y="112" text-anchor="middle" fill="#7ee787" font-size="9" font-weight="bold">EPROCESS (PID 4)</text>
+  <text x="310" y="128" text-anchor="middle" fill="#e6edf3" font-size="8">System</text>
+  <text x="310" y="142" text-anchor="middle" fill="#7d8590" font-size="7">+0x450 ActiveProcessLinks</text>
+
+  <!-- smss.exe -->
+  <rect x="430" y="95" width="160" height="55" rx="5" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+  <text x="510" y="112" text-anchor="middle" fill="#7ee787" font-size="9" font-weight="bold">EPROCESS (PID 340)</text>
+  <text x="510" y="128" text-anchor="middle" fill="#e6edf3" font-size="8">smss.exe</text>
+  <text x="510" y="142" text-anchor="middle" fill="#7d8590" font-size="7">+0x450 ActiveProcessLinks</text>
+
+  <!-- malware.exe (target) -->
+  <rect x="630" y="95" width="160" height="55" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="2"/>
+  <text x="710" y="112" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">EPROCESS (PID 1337)</text>
+  <text x="710" y="128" text-anchor="middle" fill="#e6edf3" font-size="8">malware.exe</text>
+  <text x="710" y="142" text-anchor="middle" fill="#7d8590" font-size="7">+0x450 ActiveProcessLinks</text>
+
+  <!-- explorer.exe -->
+  <rect x="830" y="95" width="160" height="55" rx="5" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+  <text x="910" y="112" text-anchor="middle" fill="#7ee787" font-size="9" font-weight="bold">EPROCESS (PID 4200)</text>
+  <text x="910" y="128" text-anchor="middle" fill="#e6edf3" font-size="8">explorer.exe</text>
+  <text x="910" y="142" text-anchor="middle" fill="#7d8590" font-size="7">+0x450 ActiveProcessLinks</text>
+
+  <!-- Flink arrows (normal) -->
+  <line x1="190" y1="115" x2="228" y2="115" stroke="#7ee787" stroke-width="1" marker-end="url(#gar)"/>
+  <line x1="390" y1="115" x2="428" y2="115" stroke="#7ee787" stroke-width="1" marker-end="url(#gar)"/>
+  <line x1="590" y1="115" x2="628" y2="115" stroke="#7ee787" stroke-width="1" marker-end="url(#gar)"/>
+  <line x1="790" y1="115" x2="828" y2="115" stroke="#7ee787" stroke-width="1" marker-end="url(#gar)"/>
+
+  <!-- Circular back arrow -->
+  <path d="M990,122 Q1050,122 1050,75 Q1050,30 550,30 Q30,30 30,75 L30,93" stroke="#7d8590" stroke-width="1" fill="none" stroke-dasharray="4,3" marker-end="url(#gar)"/>
+  <text x="1060" y="78" fill="#7d8590" font-size="7" transform="rotate(-90,1060,78)">Blink back</text>
+
+  <defs>
+    <marker id="gar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7ee787"/></marker>
+    <marker id="rar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="bar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+  </defs>
+
+  <!-- DKOM Attack Section -->
+  <line x1="30" y1="175" x2="1070" y2="175" stroke="#f85149" stroke-width="0.5" stroke-dasharray="4,4"/>
+  <text x="40" y="200" fill="#f85149" font-size="11" font-weight="bold">DKOM Attack — Rootkit Unlinks malware.exe</text>
+
+  <!-- Same chain but malware unlinked -->
+  <rect x="30" y="215" width="160" height="55" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="110" y="235" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">PsActiveProcessHead</text>
+
+  <rect x="230" y="215" width="160" height="55" rx="5" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+  <text x="310" y="232" text-anchor="middle" fill="#7ee787" font-size="9">System (PID 4)</text>
+
+  <rect x="430" y="215" width="160" height="55" rx="5" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+  <text x="510" y="232" text-anchor="middle" fill="#7ee787" font-size="9">smss.exe</text>
+
+  <!-- malware pushed down, unlinked -->
+  <rect x="530" y="310" width="160" height="55" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="610" y="330" text-anchor="middle" fill="#f85149" font-size="9">malware.exe</text>
+  <text x="610" y="346" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">UNLINKED!</text>
+  <text x="610" y="360" text-anchor="middle" fill="#7d8590" font-size="7">Still in memory, still running</text>
+
+  <rect x="630" y="215" width="160" height="55" rx="5" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+  <text x="710" y="232" text-anchor="middle" fill="#7ee787" font-size="9">explorer.exe</text>
+
+  <!-- Bypass arrows: smss→explorer directly -->
+  <line x1="190" y1="235" x2="228" y2="235" stroke="#7ee787" stroke-width="1" marker-end="url(#gar)"/>
+  <line x1="390" y1="235" x2="428" y2="235" stroke="#7ee787" stroke-width="1" marker-end="url(#gar)"/>
+  <path d="M590,240 Q610,240 628,240" stroke="#f85149" stroke-width="2" marker-end="url(#rar)"/>
+  <text x="610" y="255" text-anchor="middle" fill="#f85149" font-size="7" font-weight="bold">Flink patched to skip</text>
+
+  <!-- Crossed out old links -->
+  <line x1="590" y1="240" x2="530" y2="310" stroke="#f85149" stroke-width="0.8" stroke-dasharray="3,3"/>
+  <line x1="690" y1="310" x2="630" y2="260" stroke="#f85149" stroke-width="0.8" stroke-dasharray="3,3"/>
+
+  <!-- Detection Section -->
+  <line x1="30" y1="390" x2="1070" y2="390" stroke="#3fb950" stroke-width="0.5" stroke-dasharray="4,4"/>
+  <text x="40" y="415" fill="#3fb950" font-size="11" font-weight="bold">Detection Methods — Finding Hidden Processes</text>
+
+  <!-- Method 1: PspCidTable -->
+  <rect x="30" y="430" width="330" height="105" rx="6" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="195" y="450" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">1. PspCidTable Cross-Validation</text>
+  <text x="45" y="470" fill="#e6edf3" font-size="8">PspCidTable maps PID &#x2192; EPROCESS directly</text>
+  <text x="45" y="485" fill="#e6edf3" font-size="8">Independent of ActiveProcessLinks</text>
+  <text x="45" y="505" fill="#7ee787" font-size="8">PsLookupProcessByProcessId(PID, &amp;proc)</text>
+  <text x="45" y="520" fill="#f0883e" font-size="8">Brute-force PIDs 0-65535 step 4, compare</text>
+  <text x="45" y="535" fill="#f0883e" font-size="8">against ActiveProcessLinks walk &#x2192; delta = hidden</text>
+
+  <!-- Method 2: Pool Tag Scan -->
+  <rect x="385" y="430" width="330" height="105" rx="6" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="550" y="450" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">2. Pool Tag Scan (&#x201C;Proc&#x201D;)</text>
+  <text x="400" y="470" fill="#e6edf3" font-size="8">Kernel pool headers carry tags</text>
+  <text x="400" y="485" fill="#e6edf3" font-size="8">EPROCESS allocated with tag 0x636F7250</text>
+  <text x="400" y="505" fill="#7ee787" font-size="8">Scan non-paged pool for 'Proc' tag</text>
+  <text x="400" y="520" fill="#f0883e" font-size="8">Every EPROCESS found regardless of linking</text>
+  <text x="400" y="535" fill="#f0883e" font-size="8">Tools: Volatility psscan, Rekall pslist</text>
+
+  <!-- Method 3: VAD/Handle cross-ref -->
+  <rect x="740" y="430" width="330" height="105" rx="6" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="905" y="450" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">3. VAD / Handle Cross-Reference</text>
+  <text x="755" y="470" fill="#e6edf3" font-size="8">Hidden process still has open handles</text>
+  <text x="755" y="485" fill="#e6edf3" font-size="8">Its VadRoot tree still tracks memory</text>
+  <text x="755" y="505" fill="#7ee787" font-size="8">NtQuerySystemInformation(ExtHandleInfo)</text>
+  <text x="755" y="520" fill="#f0883e" font-size="8">Handles referencing unknown PIDs = hidden</text>
+  <text x="755" y="535" fill="#f0883e" font-size="8">!vad on orphaned EPROCESS reveals mappings</text>
+
+  <!-- WinDbg commands -->
+  <rect x="30" y="555" width="1040" height="75" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1"/>
+  <text x="550" y="575" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">WinDbg Commands for DKOM Detection</text>
+  <text x="45" y="595" fill="#7ee787" font-size="9">!process 0 0                    ; walk ActiveProcessLinks (misses unlinked)</text>
+  <text x="45" y="612" fill="#7ee787" font-size="9">!object \Device                  ; cross-ref device objects for orphaned drivers</text>
+  <text x="550" y="595" fill="#7ee787" font-size="9">!poolfind Proc                  ; scan pool for EPROCESS allocations</text>
+  <text x="550" y="612" fill="#7ee787" font-size="9">dx @$cursession.Processes       ; dx enumeration (uses different path)</text>
+</svg>

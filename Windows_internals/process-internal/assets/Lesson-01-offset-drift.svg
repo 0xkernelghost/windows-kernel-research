@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" font-family="Consolas, monospace">
+  <rect width="1100" height="520" fill="#0d1117"/>
+
+  <text x="550" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">_EPROCESS Offset Drift Across Windows Builds</text>
+  <text x="550" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Hard-coding offsets = guaranteed BSOD on the wrong build. Always resolve dynamically.</text>
+
+  <!-- Table header -->
+  <rect x="20" y="65" width="1060" height="28" rx="3" fill="#1a2332"/>
+  <text x="35" y="83" fill="#58a6ff" font-size="9" font-weight="bold">Field</text>
+  <text x="260" y="83" fill="#58a6ff" font-size="9" font-weight="bold">RS5 (17763)</text>
+  <text x="390" y="83" fill="#58a6ff" font-size="9" font-weight="bold">19H1 (18362)</text>
+  <text x="520" y="83" fill="#58a6ff" font-size="9" font-weight="bold">21H2 (19044)</text>
+  <text x="650" y="83" fill="#58a6ff" font-size="9" font-weight="bold">22H2 (22621)</text>
+  <text x="780" y="83" fill="#58a6ff" font-size="9" font-weight="bold">23H2 (26100)</text>
+  <text x="910" y="83" fill="#58a6ff" font-size="9" font-weight="bold">Srv 2025</text>
+
+  <!-- Row backgrounds alternating -->
+  <rect x="20" y="95" width="1060" height="24" rx="0" fill="#161b22"/>
+  <rect x="20" y="119" width="1060" height="24" rx="0" fill="#0d1117"/>
+  <rect x="20" y="143" width="1060" height="24" rx="0" fill="#161b22"/>
+  <rect x="20" y="167" width="1060" height="24" rx="0" fill="#0d1117"/>
+  <rect x="20" y="191" width="1060" height="24" rx="0" fill="#161b22"/>
+  <rect x="20" y="215" width="1060" height="24" rx="0" fill="#0d1117"/>
+  <rect x="20" y="239" width="1060" height="24" rx="0" fill="#161b22"/>
+  <rect x="20" y="263" width="1060" height="24" rx="0" fill="#0d1117"/>
+  <rect x="20" y="287" width="1060" height="24" rx="0" fill="#161b22"/>
+  <rect x="20" y="311" width="1060" height="24" rx="0" fill="#0d1117"/>
+
+  <!-- UniqueProcessId -->
+  <text x="35" y="112" fill="#7ee787" font-size="9">UniqueProcessId</text>
+  <text x="280" y="112" fill="#e6edf3" font-size="9" text-anchor="middle">0x2E8</text>
+  <text x="420" y="112" fill="#e6edf3" font-size="9" text-anchor="middle">0x2E8</text>
+  <text x="550" y="112" fill="#f0883e" font-size="9" text-anchor="middle">0x440</text>
+  <text x="680" y="112" fill="#e6edf3" font-size="9" text-anchor="middle">0x440</text>
+  <text x="810" y="112" fill="#f0883e" font-size="9" text-anchor="middle">0x448</text>
+  <text x="940" y="112" fill="#e6edf3" font-size="9" text-anchor="middle">0x448</text>
+
+  <!-- ActiveProcessLinks -->
+  <text x="35" y="136" fill="#7ee787" font-size="9">ActiveProcessLinks</text>
+  <text x="280" y="136" fill="#e6edf3" font-size="9" text-anchor="middle">0x2F0</text>
+  <text x="420" y="136" fill="#e6edf3" font-size="9" text-anchor="middle">0x2F0</text>
+  <text x="550" y="136" fill="#f0883e" font-size="9" text-anchor="middle">0x448</text>
+  <text x="680" y="136" fill="#e6edf3" font-size="9" text-anchor="middle">0x448</text>
+  <text x="810" y="136" fill="#f0883e" font-size="9" text-anchor="middle">0x450</text>
+  <text x="940" y="136" fill="#e6edf3" font-size="9" text-anchor="middle">0x450</text>
+
+  <!-- Token -->
+  <text x="35" y="160" fill="#7ee787" font-size="9">Token (EX_FAST_REF)</text>
+  <text x="280" y="160" fill="#e6edf3" font-size="9" text-anchor="middle">0x358</text>
+  <text x="420" y="160" fill="#f0883e" font-size="9" text-anchor="middle">0x360</text>
+  <text x="550" y="160" fill="#f0883e" font-size="9" text-anchor="middle">0x4B8</text>
+  <text x="680" y="160" fill="#e6edf3" font-size="9" text-anchor="middle">0x4B8</text>
+  <text x="810" y="160" fill="#f0883e" font-size="9" text-anchor="middle">0x4C8</text>
+  <text x="940" y="160" fill="#e6edf3" font-size="9" text-anchor="middle">0x4C8</text>
+
+  <!-- ObjectTable -->
+  <text x="35" y="184" fill="#7ee787" font-size="9">ObjectTable</text>
+  <text x="280" y="184" fill="#e6edf3" font-size="9" text-anchor="middle">0x418</text>
+  <text x="420" y="184" fill="#e6edf3" font-size="9" text-anchor="middle">0x418</text>
+  <text x="550" y="184" fill="#f0883e" font-size="9" text-anchor="middle">0x570</text>
+  <text x="680" y="184" fill="#f0883e" font-size="9" text-anchor="middle">0x578</text>
+  <text x="810" y="184" fill="#f0883e" font-size="9" text-anchor="middle">0x580</text>
+  <text x="940" y="184" fill="#e6edf3" font-size="9" text-anchor="middle">0x580</text>
+
+  <!-- ImageFileName -->
+  <text x="35" y="208" fill="#7ee787" font-size="9">ImageFileName[15]</text>
+  <text x="280" y="208" fill="#e6edf3" font-size="9" text-anchor="middle">0x450</text>
+  <text x="420" y="208" fill="#e6edf3" font-size="9" text-anchor="middle">0x450</text>
+  <text x="550" y="208" fill="#f0883e" font-size="9" text-anchor="middle">0x5A8</text>
+  <text x="680" y="208" fill="#e6edf3" font-size="9" text-anchor="middle">0x5A8</text>
+  <text x="810" y="208" fill="#f0883e" font-size="9" text-anchor="middle">0x5B8</text>
+  <text x="940" y="208" fill="#e6edf3" font-size="9" text-anchor="middle">0x5B8</text>
+
+  <!-- Peb -->
+  <text x="35" y="232" fill="#7ee787" font-size="9">Peb</text>
+  <text x="280" y="232" fill="#e6edf3" font-size="9" text-anchor="middle">0x550</text>
+  <text x="420" y="232" fill="#e6edf3" font-size="9" text-anchor="middle">0x550</text>
+  <text x="550" y="232" fill="#e6edf3" font-size="9" text-anchor="middle">0x550</text>
+  <text x="680" y="232" fill="#f0883e" font-size="9" text-anchor="middle">0x558</text>
+  <text x="810" y="232" fill="#f0883e" font-size="9" text-anchor="middle">0x560</text>
+  <text x="940" y="232" fill="#e6edf3" font-size="9" text-anchor="middle">0x560</text>
+
+  <!-- VadRoot -->
+  <text x="35" y="256" fill="#7ee787" font-size="9">VadRoot</text>
+  <text x="280" y="256" fill="#e6edf3" font-size="9" text-anchor="middle">0x628</text>
+  <text x="420" y="256" fill="#e6edf3" font-size="9" text-anchor="middle">0x628</text>
+  <text x="550" y="256" fill="#f0883e" font-size="9" text-anchor="middle">0x7D8</text>
+  <text x="680" y="256" fill="#e6edf3" font-size="9" text-anchor="middle">0x7D8</text>
+  <text x="810" y="256" fill="#f0883e" font-size="9" text-anchor="middle">0x798</text>
+  <text x="940" y="256" fill="#e6edf3" font-size="9" text-anchor="middle">0x798</text>
+
+  <!-- Protection -->
+  <text x="35" y="280" fill="#f85149" font-size="9" font-weight="bold">Protection (PPL)</text>
+  <text x="280" y="280" fill="#e6edf3" font-size="9" text-anchor="middle">0x6FA</text>
+  <text x="420" y="280" fill="#f0883e" font-size="9" text-anchor="middle">0x87A</text>
+  <text x="550" y="280" fill="#e6edf3" font-size="9" text-anchor="middle">0x87A</text>
+  <text x="680" y="280" fill="#f0883e" font-size="9" text-anchor="middle">0x882</text>
+  <text x="810" y="280" fill="#f0883e" font-size="9" text-anchor="middle">0x912</text>
+  <text x="940" y="280" fill="#e6edf3" font-size="9" text-anchor="middle">0x912</text>
+
+  <!-- MitigationFlags -->
+  <text x="35" y="304" fill="#7ee787" font-size="9">MitigationFlags</text>
+  <text x="280" y="304" fill="#e6edf3" font-size="9" text-anchor="middle">0x820</text>
+  <text x="420" y="304" fill="#f0883e" font-size="9" text-anchor="middle">0x828</text>
+  <text x="550" y="304" fill="#f0883e" font-size="9" text-anchor="middle">0x920</text>
+  <text x="680" y="304" fill="#f0883e" font-size="9" text-anchor="middle">0x934</text>
+  <text x="810" y="304" fill="#f0883e" font-size="9" text-anchor="middle">0x946</text>
+  <text x="940" y="304" fill="#e6edf3" font-size="9" text-anchor="middle">0x946</text>
+
+  <!-- sizeof -->
+  <text x="35" y="328" fill="#7d8590" font-size="9">sizeof(_EPROCESS)</text>
+  <text x="280" y="328" fill="#7d8590" font-size="9" text-anchor="middle">~0xC80</text>
+  <text x="420" y="328" fill="#7d8590" font-size="9" text-anchor="middle">~0xC90</text>
+  <text x="550" y="328" fill="#7d8590" font-size="9" text-anchor="middle">~0xE80</text>
+  <text x="680" y="328" fill="#7d8590" font-size="9" text-anchor="middle">~0xEC0</text>
+  <text x="810" y="328" fill="#7d8590" font-size="9" text-anchor="middle">~0xF00</text>
+  <text x="940" y="328" fill="#7d8590" font-size="9" text-anchor="middle">~0xF40</text>
+
+  <!-- Legend -->
+  <text x="35" y="360" fill="#e6edf3" font-size="9" text-anchor="start">Legend:</text>
+  <rect x="95" y="349" width="12" height="12" fill="#f0883e"/>
+  <text x="112" y="360" fill="#f0883e" font-size="9">= changed from previous build</text>
+
+  <!-- Key insight boxes -->
+  <rect x="20" y="380" width="530" height="120" rx="6" fill="#1c0f0f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="285" y="400" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">Big Jump: 19H1 &#x2192; 21H2</text>
+  <text x="35" y="420" fill="#e6edf3" font-size="9">Microsoft folded _MMSUPPORT_FULL inline into EPROCESS</text>
+  <text x="35" y="438" fill="#e6edf3" font-size="9">This pushed EVERY field after Pcb forward by ~0x150 bytes</text>
+  <text x="35" y="458" fill="#f0883e" font-size="9">Protection jumped from 0x6FA to 0x87A (over 400 bytes!)</text>
+  <text x="35" y="478" fill="#7d8590" font-size="9">Any driver shipping cached RS5 offsets instantly BSODs</text>
+  <text x="35" y="495" fill="#7d8590" font-size="9">on 21H2+ with CRITICAL_STRUCTURE_CORRUPTION (0x109)</text>
+
+  <rect x="570" y="380" width="510" height="120" rx="6" fill="#1a2332" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="825" y="400" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">Safe Offset Resolution Pattern</text>
+  <text x="585" y="420" fill="#7ee787" font-size="9">1. RtlGetVersion() &#x2192; build number</text>
+  <text x="585" y="438" fill="#7ee787" font-size="9">2. Switch on build &#x2192; per-build offset table</text>
+  <text x="585" y="456" fill="#7ee787" font-size="9">3. Fallback: parse PDB at runtime</text>
+  <text x="585" y="476" fill="#7d8590" font-size="9">ARM64 offsets differ from x64 (PAC state in KPROCESS)</text>
+  <text x="585" y="495" fill="#7d8590" font-size="9">Never hard-code. Never assume. Always dt nt!_EPROCESS.</text>
+</svg>

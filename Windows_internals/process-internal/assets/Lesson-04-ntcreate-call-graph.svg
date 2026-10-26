@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" font-family="Consolas, monospace">
+  <rect width="1100" height="700" fill="#0d1117"/>
+  <text x="550" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">NtCreateUserProcess — Full Kernel Call Graph</text>
+  <text x="550" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Syscall entry → PspBuildCreateProcessContext → PspAllocateProcess → PspInsertProcess → PspCreateThread → return</text>
+
+  <defs>
+    <marker id="ka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff7b72"/></marker>
+    <marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  </defs>
+
+  <!-- Step 1: Entry -->
+  <rect x="30" y="65" width="1040" height="55" rx="5" fill="#3a1f1f" stroke="#ff7b72" stroke-width="1.5"/>
+  <text x="550" y="85" text-anchor="middle" fill="#ff7b72" font-size="11" font-weight="bold">NtCreateUserProcess — Syscall Entry (ntoskrnl)</text>
+  <text x="45" y="105" fill="#e6edf3" font-size="8">ProbeForRead on all user pointers (handles, OA, params, attr-list) → PspAllocateAttributeList (copies into kernel pool)</text>
+
+  <line x1="550" y1="120" x2="550" y2="140" stroke="#ff7b72" stroke-width="1.5" marker-end="url(#ka)"/>
+
+  <!-- Step 2: PspBuildCreateProcessContext -->
+  <rect x="30" y="142" width="500" height="80" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="280" y="162" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">PspBuildCreateProcessContext</text>
+  <text x="45" y="180" fill="#e6edf3" font-size="7">Parse PS_ATTRIBUTE_LIST → Ctx.Properties</text>
+  <text x="45" y="194" fill="#e6edf3" font-size="7">Resolve ParentProcess → PEPROCESS (ObReferenceObjectByHandle)</text>
+  <text x="45" y="208" fill="#f0883e" font-size="7">Validate ProtectionLevel + MitigationOptions vs caller; acquire PspMitigationOptionsLock</text>
+
+  <!-- Step 2b: PspOpenImageFileForExec -->
+  <rect x="560" y="142" width="510" height="80" rx="5" fill="#1a2332" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="815" y="162" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">PspOpenImageFileForExec + NtCreateSection</text>
+  <text x="575" y="180" fill="#e6edf3" font-size="7">IoCreateFileEx(FILE_SHARE_READ|DELETE) → FILE_OBJECT</text>
+  <text x="575" y="194" fill="#e6edf3" font-size="7">NtCreateSection(internal): MiVerifyImageHeader, CFG bitmap, CET</text>
+  <text x="575" y="208" fill="#f0883e" font-size="7">Section = image-mapped, copy-on-write, PAGE_EXECUTE_WRITECOPY</text>
+
+  <line x1="280" y1="222" x2="280" y2="245" stroke="#ff7b72" stroke-width="1.5" marker-end="url(#ka)"/>
+
+  <!-- Step 3: PspAllocateProcess -->
+  <rect x="30" y="247" width="500" height="140" rx="5" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="280" y="267" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">PspAllocateProcess</text>
+  <text x="45" y="287" fill="#7ee787" font-size="8">ObCreateObject(PsProcessType)              → _EPROCESS slab</text>
+  <text x="45" y="303" fill="#7ee787" font-size="8">KeInitializeProcess(&amp;Process-&gt;Pcb)         → KPROCESS init</text>
+  <text x="45" y="319" fill="#7ee787" font-size="8">MmCreateProcessAddressSpace                → new PML4, CR3</text>
+  <text x="45" y="335" fill="#7ee787" font-size="8">MmInitializeProcessAddressSpace             → map ntdll, ApiSet, KUSD, PEB</text>
+  <text x="45" y="351" fill="#7ee787" font-size="8">PspSetupUserProcessAddressSpace             → params → PEB</text>
+  <text x="45" y="367" fill="#7ee787" font-size="8">SeAssignPrimaryToken + PspInheritJobs + PspApplyMitigationOptions</text>
+
+  <!-- Image notify -->
+  <rect x="560" y="247" width="510" height="65" rx="5" fill="#1c0f0f" stroke="#f85149" stroke-width="1"/>
+  <text x="815" y="267" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">PsCallImageNotifyRoutines (primary image)</text>
+  <text x="575" y="287" fill="#e6edf3" font-size="7">Fires for EXE image BEFORE PspInsertProcess</text>
+  <text x="575" y="301" fill="#f0883e" font-size="7">ntdll image-load fires LATER from child's NtMapViewOfSection → bootkit window!</text>
+
+  <line x1="280" y1="387" x2="280" y2="410" stroke="#ff7b72" stroke-width="1.5" marker-end="url(#ka)"/>
+
+  <!-- Step 4: PspInsertProcess -->
+  <rect x="30" y="412" width="500" height="100" rx="5" fill="#3a1f1f" stroke="#ff7b72" stroke-width="1.5"/>
+  <text x="280" y="432" text-anchor="middle" fill="#ff7b72" font-size="10" font-weight="bold">PspInsertProcess</text>
+  <text x="45" y="452" fill="#e6edf3" font-size="8">ExAcquirePushLockExclusive(&amp;PspActiveProcessMutex)</text>
+  <text x="45" y="468" fill="#e6edf3" font-size="8">PspAssignPidAndTid → PspCidTable → InsertTailList(PsActiveProcessHead)</text>
+  <text x="45" y="484" fill="#e6edf3" font-size="8">ExReleasePushLockExclusive → CmProcessCreate</text>
+  <text x="45" y="500" fill="#f0883e" font-size="8" font-weight="bold">PspCallProcessNotifyRoutines(Create=TRUE) — EDR/AV callbacks fire HERE</text>
+
+  <!-- Step 5: PspCreateThread -->
+  <rect x="560" y="412" width="510" height="100" rx="5" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="815" y="432" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">PspCreateThread (initial thread)</text>
+  <text x="575" y="452" fill="#e6edf3" font-size="8">ObCreateObject(PsThreadType) → KeInitThread (KTHREAD, kernel stack)</text>
+  <text x="575" y="468" fill="#e6edf3" font-size="8">KiInitializeContextThread: RIP = LdrInitializeThunk, CS=0x33</text>
+  <text x="575" y="484" fill="#e6edf3" font-size="8">PspInsertThread → EPROCESS->ThreadListHead</text>
+  <text x="575" y="500" fill="#f0883e" font-size="8">PspCallThreadNotifyRoutines(Create=TRUE)</text>
+
+  <line x1="550" y1="512" x2="550" y2="535" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ga)"/>
+
+  <!-- Return -->
+  <rect x="200" y="537" width="700" height="40" rx="5" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="550" y="562" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">Return to user-mode: Process + Thread handles in caller's handle table</text>
+
+  <!-- Locks sidebar -->
+  <rect x="30" y="595" width="520" height="90" rx="5" fill="#161b22" stroke="#f0883e" stroke-width="1"/>
+  <text x="290" y="615" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">Key Locks During Process Creation</text>
+  <text x="45" y="635" fill="#7ee787" font-size="7">PspActiveProcessMutex (EX_PUSH_LOCK) — process list insert</text>
+  <text x="45" y="650" fill="#7ee787" font-size="7">PspCidTable->HandleTableLock (EX_PUSH_LOCK) — PID/TID alloc</text>
+  <text x="45" y="665" fill="#7ee787" font-size="7">MmAddressSpaceMutex (KGUARDED_MUTEX) — VA creation</text>
+  <text x="45" y="680" fill="#7ee787" font-size="7">PspMitigationOptionsLock (EX_PUSH_LOCK) — mitigation baking</text>
+
+  <!-- PROCESS_CREATE_FLAGS sidebar -->
+  <rect x="570" y="595" width="500" height="90" rx="5" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+  <text x="820" y="615" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">Key PROCESS_CREATE_FLAGS_*</text>
+  <text x="585" y="635" fill="#58a6ff" font-size="7">SUSPENDED=0x200  INHERIT_HANDLES=0x004  PROTECTED=0x040</text>
+  <text x="585" y="650" fill="#58a6ff" font-size="7">MINIMAL=0x800 (no ntdll/PEB — MemCompression, WSL1 Pico)</text>
+  <text x="585" y="665" fill="#58a6ff" font-size="7">LARGE_PAGES=0x010 (needs SE_LOCK_MEMORY_PRIVILEGE)</text>
+  <text x="585" y="680" fill="#f85149" font-size="7">FORCE_BREAKAWAY=0x400 (TCB only — dangerous)</text>
+</svg>

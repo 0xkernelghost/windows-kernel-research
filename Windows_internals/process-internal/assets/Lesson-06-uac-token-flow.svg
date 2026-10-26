@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" font-family="Consolas, monospace">
+  <rect width="1100" height="720" fill="#0d1117"/>
+  <text x="550" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">UAC Linked-Token Mechanics</text>
+  <text x="550" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Admin logon → full token + filtered token linked via TrustLinkedToken | Elevation via consent.exe</text>
+
+  <defs>
+    <marker id="ba2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="ra2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ga2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+    <marker id="pa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker>
+    <marker id="oa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker>
+  </defs>
+
+  <!-- PHASE 1: Login -->
+  <rect x="30" y="65" width="1040" height="50" rx="6" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="2"/>
+  <text x="550" y="87" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">Phase 1: Admin Logon (LogonUserExExW → lsass.exe)</text>
+  <text x="550" y="105" text-anchor="middle" fill="#7d8590" font-size="8">User authenticates via NTLM/Kerberos — LSA creates two tokens</text>
+
+  <line x1="300" y1="115" x2="300" y2="140" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#pa2)"/>
+  <line x1="800" y1="115" x2="800" y2="140" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#pa2)"/>
+
+  <!-- Full token (High IL) -->
+  <rect x="120" y="142" width="360" height="110" rx="8" fill="#3a1f1f" stroke="#f85149" stroke-width="2"/>
+  <text x="300" y="165" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">Full Token (Linked)</text>
+  <text x="135" y="185" fill="#e6edf3" font-size="8">IL: High (S-1-16-12288)</text>
+  <text x="135" y="202" fill="#e6edf3" font-size="8">Groups: Administrators = SE_GROUP_ENABLED</text>
+  <text x="135" y="219" fill="#e6edf3" font-size="8">Privileges: SeDebug, SeBackup, SeRestore ...</text>
+  <text x="135" y="236" fill="#f0883e" font-size="8">TokenFlags: TOKEN_HAS_ADMIN_GROUP (0x8)</text>
+  <text x="135" y="248" fill="#7d8590" font-size="7">Kept by LSA — accessed via TokenLinkedToken</text>
+
+  <!-- Filtered token (Medium IL) -->
+  <rect x="620" y="142" width="360" height="110" rx="8" fill="#1f3a2a" stroke="#3fb950" stroke-width="2"/>
+  <text x="800" y="165" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">Filtered Token (Primary)</text>
+  <text x="635" y="185" fill="#e6edf3" font-size="8">IL: Medium (S-1-16-8192)</text>
+  <text x="635" y="202" fill="#e6edf3" font-size="8">Groups: Admins = SE_GROUP_USE_FOR_DENY_ONLY</text>
+  <text x="635" y="219" fill="#e6edf3" font-size="8">Privileges: stripped (SeChangeNotify only)</text>
+  <text x="635" y="236" fill="#f0883e" font-size="8">TokenFlags: TOKEN_IS_FILTERED (0x400)</text>
+  <text x="635" y="248" fill="#7d8590" font-size="7">Assigned to explorer.exe and all children</text>
+
+  <!-- TrustLinkedToken double arrow -->
+  <line x1="480" y1="192" x2="615" y2="192" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#pa2)"/>
+  <line x1="615" y1="205" x2="480" y2="205" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#pa2)"/>
+  <text x="548" y="186" text-anchor="middle" fill="#d2a8ff" font-size="7">TrustLinkedToken</text>
+  <text x="548" y="218" text-anchor="middle" fill="#d2a8ff" font-size="7">TrustLinkedToken</text>
+
+  <!-- NtFilterToken detail -->
+  <rect x="480" y="140" width="130" height="20" rx="3" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="1"/>
+  <text x="545" y="154" text-anchor="middle" fill="#d2a8ff" font-size="7">NtFilterToken</text>
+
+  <!-- Arrow: Filtered → explorer.exe -->
+  <line x1="800" y1="252" x2="800" y2="280" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ga2)"/>
+
+  <!-- explorer.exe -->
+  <rect x="660" y="282" width="280" height="40" rx="6" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="800" y="300" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">explorer.exe (Medium IL)</text>
+  <text x="800" y="316" text-anchor="middle" fill="#7d8590" font-size="7">All child processes inherit filtered token</text>
+
+  <!-- PHASE 2: Elevation -->
+  <rect x="30" y="340" width="1040" height="50" rx="6" fill="#1a2332" stroke="#58a6ff" stroke-width="2"/>
+  <text x="550" y="362" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">Phase 2: Elevation (Right-Click → "Run as administrator")</text>
+  <text x="550" y="380" text-anchor="middle" fill="#7d8590" font-size="8">ShellExecuteEx → AppInfo service → consent.exe → CreateProcessAsUserW with linked token</text>
+
+  <!-- Step-by-step elevation flow -->
+  <!-- Step 1 -->
+  <rect x="30" y="410" width="200" height="55" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="130" y="430" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">1. ShellExecuteEx</text>
+  <text x="130" y="448" text-anchor="middle" fill="#7d8590" font-size="7">SEE_MASK_INVOKEIDLIST</text>
+  <text x="130" y="460" text-anchor="middle" fill="#7d8590" font-size="7">from explorer.exe</text>
+
+  <line x1="230" y1="437" x2="260" y2="437" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ba2)"/>
+
+  <!-- Step 2 -->
+  <rect x="265" y="410" width="200" height="55" rx="5" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="365" y="430" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">2. AppInfo Service</text>
+  <text x="365" y="448" text-anchor="middle" fill="#7d8590" font-size="7">svchost.exe hosting</text>
+  <text x="365" y="460" text-anchor="middle" fill="#7d8590" font-size="7">AppInfo (RPC call)</text>
+
+  <line x1="465" y1="437" x2="495" y2="437" stroke="#f0883e" stroke-width="1.5" marker-end="url(#oa2)"/>
+
+  <!-- Step 3 -->
+  <rect x="500" y="410" width="200" height="55" rx="5" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="600" y="430" text-anchor="middle" fill="#d2a8ff" font-size="9" font-weight="bold">3. consent.exe</text>
+  <text x="600" y="448" text-anchor="middle" fill="#7d8590" font-size="7">Secure Desktop dimmed UI</text>
+  <text x="600" y="460" text-anchor="middle" fill="#7d8590" font-size="7">User clicks "Yes"</text>
+
+  <line x1="700" y1="437" x2="730" y2="437" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#pa2)"/>
+
+  <!-- Step 4 -->
+  <rect x="735" y="410" width="335" height="55" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="902" y="430" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">4. GetTokenInformation(TokenLinkedToken)</text>
+  <text x="902" y="448" text-anchor="middle" fill="#7d8590" font-size="7">AppInfo retrieves the full High-IL token</text>
+  <text x="902" y="460" text-anchor="middle" fill="#7d8590" font-size="7">from the filtered token's linked peer</text>
+
+  <!-- Step 5 arrow -->
+  <line x1="902" y1="465" x2="902" y2="490" stroke="#f85149" stroke-width="1.5" marker-end="url(#ra2)"/>
+
+  <rect x="700" y="492" width="370" height="45" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="885" y="512" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">5. CreateProcessAsUserW(hHighToken, ...)</text>
+  <text x="885" y="530" text-anchor="middle" fill="#7d8590" font-size="7">New process runs with full admin privileges (High IL)</text>
+
+  <!-- Final elevated process -->
+  <line x1="885" y1="537" x2="885" y2="562" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ga2)"/>
+
+  <rect x="730" y="564" width="310" height="40" rx="6" fill="#1f3a2a" stroke="#3fb950" stroke-width="2"/>
+  <text x="885" y="582" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">notepad.exe (High IL, full admin)</text>
+  <text x="885" y="598" text-anchor="middle" fill="#7d8590" font-size="7">EPROCESS.Token = full linked token</text>
+
+  <!-- UAC Bypass note -->
+  <rect x="30" y="620" width="1040" height="85" rx="8" fill="#1c0f0f" stroke="#f85149" stroke-width="1"/>
+  <text x="550" y="642" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">UAC Bypass Research — Targeting the Consent Path</text>
+  <text x="45" y="662" fill="#f0883e" font-size="8">Auto-elevated COM objects bypass consent.exe entirely — no UI prompt appears:</text>
+  <text x="45" y="680" fill="#e6edf3" font-size="8">SilentCleanup (DismHost), Fodhelper (ms-settings), ComputerDefaults, EventViewer (mmc.exe)</text>
+  <text x="45" y="698" fill="#7d8590" font-size="7">These run as High IL because their manifest has &lt;autoElevate&gt;true&lt;/autoElevate&gt; — attacker hijacks DLL search or registry key to inject code into the auto-elevated process</text>
+</svg>

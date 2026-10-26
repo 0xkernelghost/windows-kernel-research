@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" font-family="Consolas, monospace">
+  <rect width="1100" height="650" fill="#0d1117"/>
+  <text x="550" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">Job Nesting, Limits &amp; Sandbox Patterns</text>
+  <text x="550" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Win8+ nested jobs | KILL_ON_JOB_CLOSE | PROC_THREAD_ATTRIBUTE_JOB_LIST (atomic)</text>
+
+  <defs>
+    <marker id="ba9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="ra9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ga9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  </defs>
+
+  <!-- Left: Nested job diagram -->
+  <rect x="30" y="70" width="500" height="340" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="280" y="95" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">Nested Job Hierarchy (Win8+)</text>
+  <line x1="40" y1="103" x2="520" y2="103" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <!-- Root job -->
+  <rect x="60" y="115" width="440" height="280" rx="6" fill="#1f1f3a" stroke="#58a6ff" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="280" y="138" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">Root Job — JobMemoryLimit = 512 MB</text>
+  <text x="70" y="156" fill="#7d8590" font-size="7">_EJOB.ParentJob = NULL | _EJOB.RootJob = self</text>
+
+  <!-- Child job 1 -->
+  <rect x="80" y="170" width="190" height="210" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="175" y="192" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">Child Job A</text>
+  <text x="90" y="210" fill="#7d8590" font-size="7">MemLimit = 256 MB</text>
+  <text x="90" y="224" fill="#7d8590" font-size="7">ActiveProc = 3</text>
+  <text x="90" y="238" fill="#7d8590" font-size="7">KILL_ON_JOB_CLOSE</text>
+
+  <!-- Processes in child A -->
+  <rect x="95" y="250" width="80" height="25" rx="3" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="135" y="267" text-anchor="middle" fill="#f0883e" font-size="8">PID 1234</text>
+  <rect x="95" y="285" width="80" height="25" rx="3" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="135" y="302" text-anchor="middle" fill="#f0883e" font-size="8">PID 1235</text>
+  <rect x="185" y="250" width="75" height="25" rx="3" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="222" y="267" text-anchor="middle" fill="#f0883e" font-size="8">PID 1236</text>
+
+  <!-- X for denied 4th -->
+  <rect x="185" y="285" width="75" height="25" rx="3" fill="#3a1f1f" stroke="#f85149" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="222" y="302" text-anchor="middle" fill="#f85149" font-size="7">4th DENIED</text>
+
+  <text x="175" y="355" text-anchor="middle" fill="#7d8590" font-size="7">ParentJob → Root</text>
+
+  <!-- Child job 2 -->
+  <rect x="290" y="170" width="190" height="210" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="385" y="192" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">Child Job B</text>
+  <text x="300" y="210" fill="#7d8590" font-size="7">MemLimit = 128 MB</text>
+  <text x="300" y="224" fill="#7d8590" font-size="7">(capped by Root's 512)</text>
+  <text x="300" y="238" fill="#7d8590" font-size="7">BREAKAWAY_OK</text>
+
+  <rect x="305" y="250" width="80" height="25" rx="3" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="345" y="267" text-anchor="middle" fill="#f0883e" font-size="8">PID 2001</text>
+  <rect x="395" y="250" width="75" height="25" rx="3" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="432" y="267" text-anchor="middle" fill="#f0883e" font-size="8">PID 2002</text>
+
+  <text x="385" y="355" text-anchor="middle" fill="#7d8590" font-size="7">ParentJob → Root</text>
+
+  <!-- Right: Atomic assignment -->
+  <rect x="570" y="70" width="500" height="220" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="820" y="95" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">Atomic Job Assignment (PROC_THREAD_ATTRIBUTE_JOB_LIST)</text>
+  <line x1="580" y1="103" x2="1060" y2="103" stroke="#3fb950" stroke-width="0.5"/>
+
+  <!-- Race condition (old way) -->
+  <text x="590" y="125" fill="#f85149" font-size="9" font-weight="bold">OLD (RACE):</text>
+  <text x="590" y="145" fill="#7d8590" font-size="8">CreateProcess(SUSPENDED) → child runs briefly → AssignProcessToJobObject</text>
+  <text x="590" y="163" fill="#f85149" font-size="8">Window: child can spawn/escape before assignment!</text>
+
+  <line x1="580" y1="175" x2="1060" y2="175" stroke="#7d8590" stroke-width="0.5" stroke-dasharray="2,2"/>
+
+  <!-- New way -->
+  <text x="590" y="197" fill="#3fb950" font-size="9" font-weight="bold">NEW (ATOMIC):</text>
+  <text x="590" y="217" fill="#e6edf3" font-size="8">InitializeProcThreadAttributeList(attrs, 1, 0, &amp;sz);</text>
+  <text x="590" y="235" fill="#e6edf3" font-size="8">UpdateProcThreadAttribute(attrs, PROC_THREAD_ATTRIBUTE_JOB_LIST, jobs);</text>
+  <text x="590" y="253" fill="#e6edf3" font-size="8">CreateProcessW(..., EXTENDED_STARTUPINFO_PRESENT, ...);</text>
+  <text x="590" y="275" fill="#3fb950" font-size="8">Child is IN the job before its first instruction runs — zero race window</text>
+
+  <!-- Right: KILL_ON_JOB_CLOSE -->
+  <rect x="570" y="310" width="500" height="160" rx="8" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="820" y="335" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">KILL_ON_JOB_CLOSE Mechanics</text>
+  <line x1="580" y1="343" x2="1060" y2="343" stroke="#f85149" stroke-width="0.5"/>
+
+  <text x="590" y="365" fill="#e6edf3" font-size="9">Trigger: when the LAST open handle closes system-wide</text>
+  <text x="590" y="388" fill="#e6edf3" font-size="9">Kernel path: IopProcessRundown → PspExitProcessFromJob</text>
+  <text x="590" y="411" fill="#e6edf3" font-size="9">Kills ALL member processes — including orphaned grandchildren</text>
+
+  <text x="590" y="440" fill="#f0883e" font-size="9" font-weight="bold">Pitfall:</text>
+  <text x="590" y="458" fill="#7d8590" font-size="8">Named job + another process holds handle → your CloseHandle won't trigger kill!</text>
+
+  <!-- Bottom: Comparison table -->
+  <rect x="30" y="490" width="1040" height="145" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="550" y="515" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">Isolation Comparison</text>
+  <line x1="40" y1="523" x2="1060" y2="523" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="60" y="543" fill="#58a6ff" font-size="9" font-weight="bold">Mechanism</text>
+  <text x="280" y="543" fill="#58a6ff" font-size="9" font-weight="bold">Isolation</text>
+  <text x="530" y="543" fill="#58a6ff" font-size="9" font-weight="bold">Kernel</text>
+  <text x="700" y="543" fill="#58a6ff" font-size="9" font-weight="bold">Use Case</text>
+
+  <text x="60" y="565" fill="#58a6ff" font-size="8">Job (no silo)</text>
+  <text x="280" y="565" fill="#7d8590" font-size="8">Resource limits + UI</text>
+  <text x="530" y="565" fill="#7d8590" font-size="8">Shared</text>
+  <text x="700" y="565" fill="#7d8590" font-size="8">Sandbox-lite, app management</text>
+
+  <text x="60" y="585" fill="#3fb950" font-size="8">AppContainer</text>
+  <text x="280" y="585" fill="#7d8590" font-size="8">Token ACL + Low IL</text>
+  <text x="530" y="585" fill="#7d8590" font-size="8">Shared</text>
+  <text x="700" y="585" fill="#7d8590" font-size="8">UWP, Edge, Office sandbox</text>
+
+  <text x="60" y="605" fill="#d2a8ff" font-size="8">Server Silo (Argon)</text>
+  <text x="280" y="605" fill="#7d8590" font-size="8">Namespace isolation</text>
+  <text x="530" y="605" fill="#7d8590" font-size="8">Shared</text>
+  <text x="700" y="605" fill="#7d8590" font-size="8">Windows Containers</text>
+
+  <text x="60" y="625" fill="#f85149" font-size="8">Hyper-V (Xenon)</text>
+  <text x="280" y="625" fill="#7d8590" font-size="8">Full VM boundary</text>
+  <text x="530" y="625" fill="#f85149" font-size="8">Own kernel</text>
+  <text x="700" y="625" fill="#7d8590" font-size="8">Untrusted workloads</text>
+</svg>

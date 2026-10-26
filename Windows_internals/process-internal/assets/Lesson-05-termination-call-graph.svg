@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 750" font-family="Consolas, monospace">
+  <rect width="1100" height="750" fill="#0d1117"/>
+  <text x="550" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">Process Termination — Full Call Graph</text>
+  <text x="550" y="48" text-anchor="middle" fill="#7d8590" font-size="10">ExitProcess → RtlExitUserProcess → LdrShutdownProcess → NtTerminateProcess → PspProcessDelete</text>
+
+  <defs>
+    <marker id="ua" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker>
+    <marker id="ka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  </defs>
+
+  <!-- User-mode: ExitProcess -->
+  <rect x="30" y="65" width="500" height="50" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="280" y="85" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">kernel32!ExitProcess(code)</text>
+  <text x="280" y="102" text-anchor="middle" fill="#7d8590" font-size="8">User-mode wrapper — begins voluntary death</text>
+
+  <!-- Forced path label -->
+  <rect x="580" y="65" width="490" height="50" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="825" y="85" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">kernel32!TerminateProcess(hProc, code)</text>
+  <text x="825" y="102" text-anchor="middle" fill="#7d8590" font-size="8">Forced kill — skips ALL user-mode cleanup</text>
+
+  <line x1="280" y1="115" x2="280" y2="135" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#pa)"/>
+  <line x1="825" y1="115" x2="825" y2="415" stroke="#f85149" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#ka)"/>
+  <text x="840" y="270" fill="#f85149" font-size="8" transform="rotate(90 840 270)">Skips everything — straight to kernel</text>
+
+  <!-- ntdll: RtlExitUserProcess -->
+  <rect x="30" y="137" width="500" height="65" rx="5" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="280" y="157" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">ntdll!RtlExitUserProcess(code)</text>
+  <text x="45" y="175" fill="#e6edf3" font-size="7">Acquire PEB.LoaderLock (critical section)</text>
+  <text x="45" y="190" fill="#e6edf3" font-size="7">Call LdrShutdownProcess</text>
+
+  <line x1="280" y1="202" x2="280" y2="222" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#pa)"/>
+
+  <!-- LdrShutdownProcess -->
+  <rect x="30" y="224" width="500" height="95" rx="5" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="280" y="244" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">ntdll!LdrShutdownProcess</text>
+  <text x="45" y="264" fill="#7ee787" font-size="8">1. Run FLS callbacks for each fiber slot</text>
+  <text x="45" y="280" fill="#7ee787" font-size="8">2. Walk PEB_LDR_DATA.InMemoryOrderModuleList in REVERSE</text>
+  <text x="45" y="296" fill="#f0883e" font-size="8">   └─ DllMain(hMod, DLL_PROCESS_DETACH, lpReserved=1)</text>
+  <text x="45" y="312" fill="#7ee787" font-size="8">3. Release LoaderLock</text>
+
+  <line x1="280" y1="319" x2="280" y2="339" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#pa)"/>
+
+  <!-- CRT cleanup box -->
+  <rect x="560" y="137" width="230" height="95" rx="5" fill="#161b22" stroke="#f0883e" stroke-width="1"/>
+  <text x="675" y="157" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">CRT Teardown (before Ldr)</text>
+  <text x="575" y="175" fill="#e6edf3" font-size="7">1. C++ static destructors (.CRT$XCU)</text>
+  <text x="575" y="190" fill="#e6edf3" font-size="7">2. atexit() handlers (LIFO)</text>
+  <text x="575" y="205" fill="#e6edf3" font-size="7">3. _cexit() → flush stdio</text>
+  <text x="575" y="220" fill="#7d8590" font-size="7">abort() / _exit() skip some/all</text>
+
+  <!-- NtTerminateProcess(self) -->
+  <rect x="30" y="341" width="500" height="50" rx="5" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="280" y="361" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">NtTerminateProcess(NtCurrentProcess(), code)</text>
+  <text x="280" y="378" text-anchor="middle" fill="#7d8590" font-size="8">handle = 0xFFFFFFFFFFFFFFFF — self fast-path</text>
+
+  <line x1="280" y1="391" x2="280" y2="415" stroke="#f85149" stroke-width="1.5" marker-end="url(#ka)"/>
+
+  <!-- KERNEL BOUNDARY -->
+  <line x1="20" y1="408" x2="1080" y2="408" stroke="#f85149" stroke-width="2" stroke-dasharray="4,4"/>
+  <text x="550" y="405" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">━━━ SYSCALL BOUNDARY (User → Kernel) ━━━</text>
+
+  <!-- PsTerminateProcess -->
+  <rect x="30" y="420" width="520" height="130" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="290" y="440" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">PsTerminateProcess / PspTerminateProcess</text>
+  <text x="45" y="460" fill="#e6edf3" font-size="7">ExAcquireRundownProtection(&amp;Process-&gt;RundownProtect) — blocks new acquires</text>
+  <text x="45" y="476" fill="#e6edf3" font-size="7">EPROCESS.ExitStatus = code</text>
+  <text x="45" y="492" fill="#f0883e" font-size="7">for each thread in Process-&gt;ThreadListHead:</text>
+  <text x="55" y="506" fill="#f0883e" font-size="7">PsTerminateThreadByPointer → ETHREAD.ExitStatus = 0xC000010A</text>
+  <text x="55" y="520" fill="#f0883e" font-size="7">KeForceResumeThread → queue KiSchedulerApcTerminate</text>
+  <text x="45" y="536" fill="#3fb950" font-size="7">PspCallProcessNotifyRoutines(Create=FALSE) → EDR/AV callbacks fire HERE</text>
+  <text x="45" y="546" fill="#3fb950" font-size="7">KeSetProcess → wakes WaitForSingleObject waiters</text>
+
+  <!-- ExitStatus divergence callout -->
+  <rect x="580" y="420" width="490" height="70" rx="5" fill="#1c0f0f" stroke="#f0883e" stroke-width="1"/>
+  <text x="825" y="440" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">ExitStatus Divergence (Forensic Tell)</text>
+  <text x="595" y="460" fill="#e6edf3" font-size="8">EPROCESS.ExitStatus = your code (e.g. 0x1337)</text>
+  <text x="595" y="476" fill="#f85149" font-size="8">ETHREAD.ExitStatus  = 0xC000010A (forced kill)</text>
+  <text x="595" y="486" fill="#7d8590" font-size="7">Mismatch = external termination indicator for SOC</text>
+
+  <line x1="290" y1="550" x2="290" y2="575" stroke="#f85149" stroke-width="1.5" marker-end="url(#ka)"/>
+
+  <!-- ExWaitForRundownProtectionRelease -->
+  <rect x="30" y="577" width="520" height="40" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="290" y="597" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">ExWaitForRundownProtectionRelease — wait for all in-flight references</text>
+  <text x="290" y="612" text-anchor="middle" fill="#7d8590" font-size="7">If a driver never releases → process stuck as "Terminating" forever</text>
+
+  <line x1="290" y1="617" x2="290" y2="640" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ga)"/>
+
+  <!-- PspProcessDelete -->
+  <rect x="30" y="642" width="1040" height="95" rx="5" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="550" y="662" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">PspProcessDelete (fires when EPROCESS refcount → 0)</text>
+  <text x="45" y="685" fill="#7ee787" font-size="8">ObKillProcess: rundown handle table</text>
+  <text x="300" y="685" fill="#7ee787" font-size="8">MmDeleteProcessAddressSpace</text>
+  <text x="575" y="685" fill="#7ee787" font-size="8">SeDeassignPrimaryToken</text>
+  <text x="800" y="685" fill="#7ee787" font-size="8">PspRemoveProcessFromJob</text>
+  <text x="45" y="705" fill="#7ee787" font-size="8">PsLeaveCriticalRegion</text>
+  <text x="300" y="705" fill="#7ee787" font-size="8">Dereference Section objects</text>
+  <text x="575" y="705" fill="#3fb950" font-size="8" font-weight="bold">ExFreePool(Process) — EPROCESS freed</text>
+  <text x="45" y="728" fill="#7d8590" font-size="7">WinDbg: bp nt!PspProcessDelete to catch the final cleanup</text>
+</svg>

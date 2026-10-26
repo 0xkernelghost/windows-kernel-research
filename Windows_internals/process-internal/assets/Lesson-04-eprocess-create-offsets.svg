@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 420" font-family="Consolas, monospace">
+  <rect width="1050" height="420" fill="#0d1117"/>
+  <text x="525" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">_EPROCESS Create-Time Fields — Build-to-Build Offset Drift</text>
+  <text x="525" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Always dt nt!_EPROCESS on the live target — offsets shift between cumulative updates</text>
+
+  <!-- Table header -->
+  <rect x="20" y="60" width="1010" height="30" rx="3" fill="#1a2332"/>
+  <text x="35" y="80" fill="#58a6ff" font-size="9" font-weight="bold">Field</text>
+  <text x="320" y="80" fill="#58a6ff" font-size="9" font-weight="bold">Win10 1809</text>
+  <text x="470" y="80" fill="#58a6ff" font-size="9" font-weight="bold">Win10 21H2</text>
+  <text x="620" y="80" fill="#58a6ff" font-size="9" font-weight="bold">Win11 22H2</text>
+  <text x="780" y="80" fill="#58a6ff" font-size="9" font-weight="bold">Win11 24H2</text>
+  <text x="930" y="80" fill="#58a6ff" font-size="9" font-weight="bold">Notes</text>
+
+  <!-- Rows -->
+  <rect x="20" y="92" width="1010" height="1" fill="#30363d"/>
+
+  <text x="35" y="110" fill="#7ee787" font-size="8">Pcb (KPROCESS)</text>
+  <text x="320" y="110" fill="#e6edf3" font-size="8">+0x000</text>
+  <text x="470" y="110" fill="#e6edf3" font-size="8">+0x000</text>
+  <text x="620" y="110" fill="#e6edf3" font-size="8">+0x000</text>
+  <text x="780" y="110" fill="#e6edf3" font-size="8">+0x000</text>
+  <text x="930" y="110" fill="#3fb950" font-size="7">Stable</text>
+
+  <text x="35" y="130" fill="#7ee787" font-size="8">UniqueProcessId</text>
+  <text x="320" y="130" fill="#e6edf3" font-size="8">+0x2e0</text>
+  <text x="470" y="130" fill="#e6edf3" font-size="8">+0x440</text>
+  <text x="620" y="130" fill="#e6edf3" font-size="8">+0x440</text>
+  <text x="780" y="130" fill="#e6edf3" font-size="8">+0x440</text>
+  <text x="930" y="130" fill="#f0883e" font-size="7">Shifted 1809→21H2</text>
+
+  <text x="35" y="150" fill="#7ee787" font-size="8">ActiveProcessLinks</text>
+  <text x="320" y="150" fill="#e6edf3" font-size="8">+0x2e8</text>
+  <text x="470" y="150" fill="#e6edf3" font-size="8">+0x448</text>
+  <text x="620" y="150" fill="#e6edf3" font-size="8">+0x448</text>
+  <text x="780" y="150" fill="#e6edf3" font-size="8">+0x448</text>
+  <text x="930" y="150" fill="#f0883e" font-size="7">Shifted 1809→21H2</text>
+
+  <text x="35" y="170" fill="#f85149" font-size="8" font-weight="bold">ImageFileName</text>
+  <text x="320" y="170" fill="#f85149" font-size="8">+0x450</text>
+  <text x="470" y="170" fill="#f85149" font-size="8">+0x5a8</text>
+  <text x="620" y="170" fill="#f85149" font-size="8">+0x5a8</text>
+  <text x="780" y="170" fill="#f85149" font-size="8">+0x4a8</text>
+  <text x="930" y="170" fill="#f85149" font-size="7">MOVED BACK in 24H2!</text>
+
+  <text x="35" y="190" fill="#7ee787" font-size="8">InheritedFromUniquePID</text>
+  <text x="320" y="190" fill="#e6edf3" font-size="8">+0x3e0</text>
+  <text x="470" y="190" fill="#e6edf3" font-size="8">+0x540</text>
+  <text x="620" y="190" fill="#e6edf3" font-size="8">+0x540</text>
+  <text x="780" y="190" fill="#e6edf3" font-size="8">+0x480</text>
+  <text x="930" y="190" fill="#f0883e" font-size="7">Drift</text>
+
+  <text x="35" y="210" fill="#7ee787" font-size="8">Token (EX_FAST_REF)</text>
+  <text x="320" y="210" fill="#e6edf3" font-size="8">+0x360</text>
+  <text x="470" y="210" fill="#e6edf3" font-size="8">+0x4b8</text>
+  <text x="620" y="210" fill="#e6edf3" font-size="8">+0x4b8</text>
+  <text x="780" y="210" fill="#e6edf3" font-size="8">+0x488</text>
+  <text x="930" y="210" fill="#f0883e" font-size="7">Drift</text>
+
+  <text x="35" y="230" fill="#f85149" font-size="8" font-weight="bold">Peb</text>
+  <text x="320" y="230" fill="#f85149" font-size="8">+0x3f8</text>
+  <text x="470" y="230" fill="#f85149" font-size="8">+0x550</text>
+  <text x="620" y="230" fill="#f85149" font-size="8">+0x550</text>
+  <text x="780" y="230" fill="#f85149" font-size="8">+0x540</text>
+  <text x="930" y="230" fill="#f85149" font-size="7">MOVED BACK in 24H2!</text>
+
+  <text x="35" y="250" fill="#7ee787" font-size="8">MitigationFlags</text>
+  <text x="320" y="250" fill="#e6edf3" font-size="8">+0x828</text>
+  <text x="470" y="250" fill="#e6edf3" font-size="8">+0x9d0</text>
+  <text x="620" y="250" fill="#e6edf3" font-size="8">+0x9d0</text>
+  <text x="780" y="250" fill="#e6edf3" font-size="8">+0x680</text>
+  <text x="930" y="250" fill="#f85149" font-size="7">Big shift in 24H2</text>
+
+  <text x="35" y="270" fill="#f85149" font-size="8" font-weight="bold">Protection</text>
+  <text x="320" y="270" fill="#f85149" font-size="8">+0x6fa</text>
+  <text x="470" y="270" fill="#f85149" font-size="8">+0x87a</text>
+  <text x="620" y="270" fill="#f85149" font-size="8">+0x87a</text>
+  <text x="780" y="270" fill="#f85149" font-size="8">+0x870</text>
+  <text x="930" y="270" fill="#f85149" font-size="7">Critical for PPL</text>
+
+  <text x="35" y="290" fill="#d2a8ff" font-size="8">MitigationFlags2</text>
+  <text x="320" y="290" fill="#d2a8ff" font-size="8">+0x82c</text>
+  <text x="470" y="290" fill="#d2a8ff" font-size="8">+0x9d4</text>
+  <text x="620" y="290" fill="#d2a8ff" font-size="8">+0x9d4</text>
+  <text x="780" y="290" fill="#d2a8ff" font-size="8">+0x684</text>
+  <text x="930" y="290" fill="#d2a8ff" font-size="7">CET + XFG bits</text>
+
+  <text x="35" y="310" fill="#7ee787" font-size="8">TrustletIdentity</text>
+  <text x="320" y="310" fill="#7d8590" font-size="8">n/a</text>
+  <text x="470" y="310" fill="#7d8590" font-size="8">n/a</text>
+  <text x="620" y="310" fill="#d2a8ff" font-size="8">added (VBS)</text>
+  <text x="780" y="310" fill="#d2a8ff" font-size="8">yes (Pluton)</text>
+  <text x="930" y="310" fill="#d2a8ff" font-size="7">New field</text>
+
+  <!-- Warning -->
+  <rect x="20" y="330" width="1010" height="75" rx="5" fill="#1c0f0f" stroke="#f85149" stroke-width="1"/>
+  <text x="525" y="352" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">Why This Matters for Tooling</text>
+  <text x="35" y="372" fill="#e6edf3" font-size="8">DKOM tools (process hiders), EDR kernel drivers, and forensic tools that use hardcoded offsets BREAK when Windows updates.</text>
+  <text x="35" y="390" fill="#f0883e" font-size="8">Always use: dt nt!_EPROCESS on the live target, or parse PDB symbols dynamically (PdbLookup / SymFromName).</text>
+</svg>

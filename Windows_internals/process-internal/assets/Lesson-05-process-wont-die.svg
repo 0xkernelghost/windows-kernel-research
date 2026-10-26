@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 580" font-family="Consolas, monospace">
+  <rect width="1050" height="580" fill="#0d1117"/>
+  <text x="525" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">"Process Won't Die" — Diagnosis Tree</text>
+  <text x="525" y="48" text-anchor="middle" fill="#7d8590" font-size="10">When Task Manager shows Suspended/Terminating but process persists</text>
+
+  <defs>
+    <marker id="da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="ra2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ga2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  </defs>
+
+  <!-- Root symptom -->
+  <rect x="300" y="62" width="450" height="45" rx="8" fill="#3a1f1f" stroke="#f85149" stroke-width="2"/>
+  <text x="525" y="82" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">Process in Task Manager: "Suspended" / "Terminating"</text>
+  <text x="525" y="98" text-anchor="middle" fill="#7d8590" font-size="7">Can't kill via End Task / taskkill / TerminateProcess</text>
+
+  <line x1="525" y1="107" x2="525" y2="127" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#da)"/>
+
+  <!-- Step 1: ExitTime -->
+  <rect x="300" y="129" width="450" height="40" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="525" y="148" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">Step 1: !process 0 1 → Check EPROCESS.ExitTime</text>
+  <text x="525" y="163" text-anchor="middle" fill="#7d8590" font-size="7">kd&gt; dt nt!_EPROCESS &lt;addr&gt; ExitTime</text>
+
+  <!-- Branch: ExitTime = 0 -->
+  <line x1="420" y1="169" x2="200" y2="200" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ga2)"/>
+  <rect x="40" y="200" width="320" height="45" rx="5" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="200" y="218" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">ExitTime = 0 → Still alive, NOT terminating</text>
+  <text x="200" y="235" text-anchor="middle" fill="#7d8590" font-size="7">User-mode hang — check thread stacks for deadlock</text>
+
+  <!-- Branch: ExitTime nonzero -->
+  <line x1="630" y1="169" x2="800" y2="200" stroke="#f85149" stroke-width="1.5" marker-end="url(#ra2)"/>
+  <rect x="640" y="200" width="380" height="45" rx="5" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="830" y="218" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">ExitTime ≠ 0 → In termination (stuck)</text>
+  <text x="830" y="235" text-anchor="middle" fill="#7d8590" font-size="7">Process is dying but can't finish — continue diagnosis</text>
+
+  <line x1="830" y1="245" x2="830" y2="270" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#da)"/>
+
+  <!-- Step 2: ETHREAD.State -->
+  <rect x="250" y="272" width="600" height="40" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="550" y="291" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">Step 2: Check each ETHREAD.State + WaitReason</text>
+  <text x="550" y="306" text-anchor="middle" fill="#7d8590" font-size="7">kd&gt; !process &lt;addr&gt; 7 (shows thread wait info and stacks)</text>
+
+  <!-- Thread state branches -->
+  <line x1="380" y1="312" x2="170" y2="340" stroke="#f0883e" stroke-width="1" marker-end="url(#da)"/>
+  <line x1="550" y1="312" x2="550" y2="340" stroke="#f0883e" stroke-width="1" marker-end="url(#da)"/>
+  <line x1="720" y1="312" x2="900" y2="340" stroke="#f0883e" stroke-width="1" marker-end="url(#da)"/>
+
+  <rect x="30" y="342" width="280" height="55" rx="4" fill="#161b22" stroke="#f0883e" stroke-width="1"/>
+  <text x="170" y="358" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">Waiting (KernelMode)</text>
+  <text x="170" y="374" text-anchor="middle" fill="#e6edf3" font-size="7">WrUserRequest / Executive</text>
+  <text x="170" y="388" text-anchor="middle" fill="#f85149" font-size="7">→ Stuck in FS filter or driver IRP</text>
+
+  <rect x="380" y="342" width="320" height="55" rx="4" fill="#161b22" stroke="#f0883e" stroke-width="1"/>
+  <text x="540" y="358" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">Waiting (UserMode, alertable)</text>
+  <text x="540" y="374" text-anchor="middle" fill="#e6edf3" font-size="7">Would unwind on next signal</text>
+  <text x="540" y="388" text-anchor="middle" fill="#7d8590" font-size="7">→ No signal arriving — rare</text>
+
+  <rect x="740" y="342" width="280" height="55" rx="4" fill="#161b22" stroke="#f0883e" stroke-width="1"/>
+  <text x="880" y="358" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">Running / Ready</text>
+  <text x="880" y="374" text-anchor="middle" fill="#e6edf3" font-size="7">CPU pinned, not rescheduled</text>
+  <text x="880" y="388" text-anchor="middle" fill="#7d8590" font-size="7">→ Infinite loop in kernel code</text>
+
+  <line x1="550" y1="400" x2="550" y2="425" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#da)"/>
+
+  <!-- Step 3: RundownProtect -->
+  <rect x="250" y="427" width="600" height="40" rx="5" fill="#1a2332" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="550" y="446" text-anchor="middle" fill="#58a6ff" font-size="9" font-weight="bold">Step 3: dt nt!_EX_RUNDOWN_REF EPROCESS+0x460</text>
+  <text x="550" y="461" text-anchor="middle" fill="#7d8590" font-size="7">Check if bit 0 set (rundown active) + nonzero upper bits (leaked refs)</text>
+
+  <!-- Classic culprits -->
+  <rect x="40" y="480" width="970" height="88" rx="5" fill="#1c0f0f" stroke="#f85149" stroke-width="1"/>
+  <text x="525" y="500" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">Top 5 Classic Culprits (In Order of Frequency)</text>
+  <text x="55" y="520" fill="#f0883e" font-size="8">1. Antivirus minifilter — IRP held open on file scan</text>
+  <text x="55" y="536" fill="#f0883e" font-size="8">2. Backup software — VSS provider waiting on flush (delete-pending)</text>
+  <text x="55" y="552" fill="#f0883e" font-size="8">3. USB driver — device ripped out mid-write</text>
+  <text x="550" y="520" fill="#f0883e" font-size="8">4. Network filter (WFP callout) — holding a TCB</text>
+  <text x="550" y="536" fill="#f0883e" font-size="8">5. Kernel debugger — breakpoint stuck on nt!PspExitProcess</text>
+  <text x="550" y="556" fill="#7d8590" font-size="7">WinDbg: !locks, !irp, !devstack on the stuck thread's IRP to find the guilty driver</text>
+</svg>
