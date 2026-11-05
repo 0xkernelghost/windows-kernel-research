@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .evt{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .mut{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .sem{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .tmr{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .edr{fill:#1f3a3a;stroke:#56d4dd;stroke-width:1.5}
+    .pit{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .ver{fill:#161b22;stroke:#30363d;stroke-width:1}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+</defs>
+<rect width="1200" height="900" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Type-Specific Structs, EDR Detection &amp; Pitfalls</text>
+<text class="cap" x="600" y="52" text-anchor="middle">_KEVENT | _KMUTANT | _KSEMAPHORE | _KTIMER | KOBJECTS enum | EDR angles | Pitfalls | Version history</text>
+
+<!-- KEVENT -->
+<rect class="evt" x="30" y="65" width="280" height="140" rx="8"/>
+<text class="h" x="170" y="90" text-anchor="middle" fill="#3fb950">_KEVENT (16 bytes)</text>
+<text class="c" x="45" y="115">+0x00 Header : DISPATCHER_HEADER</text>
+<text class="c" x="45" y="135" fill="#3fb950">Type: 0 = notification</text>
+<text class="c" x="45" y="153" fill="#3fb950">      1 = synchronization</text>
+<text class="c" x="45" y="173">SignalState: 0 or 1</text>
+<text class="c" x="45" y="193" fill="#8b949e">Simplest dispatcher object</text>
+
+<!-- KMUTANT -->
+<rect class="mut" x="330" y="65" width="280" height="140" rx="8"/>
+<text class="h" x="470" y="90" text-anchor="middle" fill="#f85149">_KMUTANT (0x30)</text>
+<text class="c" x="345" y="115">+0x00 Header</text>
+<text class="c" x="345" y="133">+0x10 MutantListEntry : LIST_ENTRY</text>
+<text class="c" x="345" y="151">+0x20 OwnerThread    : KTHREAD *</text>
+<text class="c" x="345" y="169" fill="#f85149">+0x28 Abandoned:1 | ApcDisable</text>
+<text class="c" x="345" y="189">SignalState: 1=free, 0=owned</text>
+<text class="c" x="345" y="199" fill="#8b949e">  -N = recursion depth N</text>
+
+<!-- KSEMAPHORE -->
+<rect class="sem" x="630" y="65" width="280" height="140" rx="8"/>
+<text class="h" x="770" y="90" text-anchor="middle" fill="#58a6ff">_KSEMAPHORE (0x18)</text>
+<text class="c" x="645" y="115">+0x00 Header</text>
+<text class="c" x="645" y="135">+0x10 Limit : LONG</text>
+<text class="c" x="645" y="157" fill="#58a6ff">SignalState = current free count</text>
+<text class="c" x="645" y="177">Limit = max count</text>
+<text class="c" x="645" y="193" fill="#8b949e">Release: State + N &lt;= Limit</text>
+
+<!-- KTIMER -->
+<rect class="tmr" x="930" y="65" width="240" height="140" rx="8"/>
+<text class="h" x="1050" y="90" text-anchor="middle" fill="#d2a8ff">_KTIMER (0x40)</text>
+<text class="c" x="945" y="115">+0x00 Header</text>
+<text class="c" x="945" y="133">+0x10 DueTime : ULARGE_INT</text>
+<text class="c" x="945" y="151">+0x18 TimerListEntry</text>
+<text class="c" x="945" y="169">+0x28 Dpc : KDPC *</text>
+<text class="c" x="945" y="187">+0x30 Processor : USHORT</text>
+<text class="c" x="945" y="199" fill="#d2a8ff">+0x34 Period (0=one-shot)</text>
+
+<!-- KOBJECTS ENUM -->
+<rect class="info" x="30" y="220" width="560" height="175" rx="8"/>
+<text class="h" x="310" y="245" text-anchor="middle">KOBJECTS Enum (Type byte values)</text>
+<text class="c" x="45" y="268" fill="#3fb950"> 0  EventNotificationObject    _KEVENT</text>
+<text class="c" x="45" y="286" fill="#3fb950"> 1  EventSynchronizationObject _KEVENT (auto-reset)</text>
+<text class="c" x="45" y="304" fill="#f85149"> 2  MutantObject               _KMUTANT</text>
+<text class="c" x="45" y="322"> 3  ProcessObject              _KPROCESS</text>
+<text class="c" x="45" y="340"> 4  QueueObject                _KQUEUE (IOCP)</text>
+<text class="c" x="45" y="358" fill="#58a6ff"> 5  SemaphoreObject            _KSEMAPHORE</text>
+<text class="c" x="45" y="376"> 6  ThreadObject               _KTHREAD</text>
+<text class="c" x="45" y="388" fill="#d2a8ff"> 7  GateObject   8/9 Timer   18 Profile   19 KeyedEvent</text>
+
+<!-- TYPE-SPECIFIC QUIRKS -->
+<rect class="info" x="610" y="220" width="560" height="175" rx="8"/>
+<text class="h" x="890" y="245" text-anchor="middle">Type-Specific Quirks</text>
+<text class="c" x="625" y="268" fill="#3fb950">Notification Event:</text>
+<text class="c" x="800" y="268">stays signaled → ALL waiters pass</text>
+<text class="c" x="625" y="288" fill="#3fb950">Sync Event:</text>
+<text class="c" x="800" y="288">auto-reset → ONE waiter passes</text>
+<text class="c" x="625" y="308" fill="#f85149">Mutant abandoned:</text>
+<text class="c" x="800" y="308">thread dies → STATUS_ABANDONED (0x80)</text>
+<text class="c" x="625" y="328" fill="#58a6ff">Semaphore overflow:</text>
+<text class="c" x="800" y="328">STATUS_SEMAPHORE_LIMIT_EXCEEDED</text>
+<text class="c" x="625" y="348" fill="#d2a8ff">Timer hash table:</text>
+<text class="c" x="800" y="348">KPRCB.TimerTable[256] by DueTime low 8</text>
+<text class="c" x="625" y="368" fill="#f0883e">PulseEvent:</text>
+<text class="c" x="800" y="368">DEPRECATED — race-prone, misses late waiters</text>
+<text class="c" x="625" y="388" fill="#8b949e">Process/Thread:</text>
+<text class="c" x="800" y="388">signaled at exit, forever</text>
+
+<!-- EDR DETECTION -->
+<rect class="edr" x="30" y="410" width="1140" height="150" rx="8"/>
+<text class="h" x="600" y="435" text-anchor="middle" fill="#56d4dd">Detection / EDR Angles</text>
+<text class="c" x="45" y="460" fill="#56d4dd">1. Abandoned mutant burst:</text>
+<text class="c" x="275" y="460">Repeated STATUS_ABANDONED on same named mutex = service crash pattern</text>
+<text class="c" x="275" y="478">Security event log 4660 (object closed) for each</text>
+<text class="c" x="45" y="500" fill="#56d4dd">2. Long-held mutants in lsass:</text>
+<text class="c" x="275" y="500">KMUTANT waits older than seconds in system processes = token-theft/credential-extraction</text>
+<text class="c" x="45" y="522" fill="#56d4dd">3. Massive KWAIT_BLOCK allocation:</text>
+<text class="c" x="275" y="522">Thread with 100+ wait blocks impossible (WFMO limit=64) = kernel exploit primitive</text>
+<text class="c" x="45" y="544" fill="#56d4dd">4. Keyed event in user handles:</text>
+<text class="c" x="275" y="544">_KEYED_EVENT (SRW internal) in non-system process handles = SRW machinery exploration</text>
+
+<!-- PITFALLS -->
+<rect class="pit" x="30" y="575" width="1140" height="175" rx="8"/>
+<text class="h" x="600" y="600" text-anchor="middle" fill="#f0883e">Pitfalls (7)</text>
+<text class="c" x="45" y="623" fill="#f0883e">1.</text><text class="c" x="65" y="623">PulseEvent deprecated — threads not yet in KeWait miss the signal</text>
+<text class="c" x="45" y="643" fill="#f0883e">2.</text><text class="c" x="65" y="643">WAIT_ALL on auto-reset events — consumed by first kernel path, WaitAll never satisfies</text>
+<text class="c" x="45" y="663" fill="#f0883e">3.</text><text class="c" x="65" y="663">KeWaitForSingleObject at DISPATCH_LEVEL — IRQL &gt; APC_LEVEL → BugCheck</text>
+<text class="c" x="45" y="683" fill="#f0883e">4.</text><text class="c" x="65" y="683">Confusing SignalState semantics — mutant 0 = "owned once" (not "non-signaled")</text>
+<text class="c" x="45" y="703" fill="#f0883e">5.</text><text class="c" x="65" y="703">ReleaseMutex from wrong thread — ERROR_NOT_OWNER (kernel-thread-bound ownership)</text>
+<text class="c" x="45" y="723" fill="#f0883e">6.</text><text class="c" x="65" y="723">Heap-allocated wait blocks — slow path for &gt;4 handles; KTHREAD.WaitBlock[4] is the fast path</text>
+<text class="c" x="45" y="743" fill="#f0883e">7.</text><text class="c" x="65" y="743">WaitListHead order ≠ signal order — kernel doesn't guarantee waiter priority</text>
+
+<!-- VERSION HISTORY -->
+<rect class="ver" x="30" y="765" width="1140" height="120" rx="8"/>
+<text class="h" x="600" y="790" text-anchor="middle">Version Timeline</text>
+<text class="c" x="45" y="813" fill="#d2a8ff">Win XP</text><text class="c" x="135" y="813">16-byte DISPATCHER_HEADER; basic dispatcher</text>
+<text class="c" x="400" y="813" fill="#d2a8ff">Vista</text><text class="c" x="465" y="813">KTHREAD.WaitBlock[4] cache (fast path ≤4 handles)</text>
+<text class="c" x="780" y="813" fill="#d2a8ff">Win 7</text><text class="c" x="840" y="813">_KGATE; per-CPU dispatcher queues</text>
+<text class="c" x="45" y="833" fill="#d2a8ff">Win 8</text><text class="c" x="135" y="833">BlockState bypass (lock-free wait satisfaction)</text>
+<text class="c" x="400" y="833" fill="#d2a8ff">Win 10 1607</text><text class="c" x="510" y="833">WrAlertByThreadId; WaitOnAddress slow paths</text>
+<text class="c" x="780" y="833" fill="#d2a8ff">Win 10 1803</text><text class="c" x="895" y="833">Hi-res timer wheel</text>
+<text class="c" x="45" y="853" fill="#d2a8ff">Win 11</text><text class="c" x="135" y="853">Per-CPU TimerTable shards — reduced contention</text>
+<text class="c" x="400" y="853" fill="#8b949e">KWAIT_BLOCK 0x30 bytes on all modern x64</text>
+
+<text class="cap" x="600" y="895" text-anchor="middle">Lesson 05 — Supplementary: Type-specific dispatcher structs, KOBJECTS enum, EDR detection, 7 pitfalls, version timeline</text>
+</svg>

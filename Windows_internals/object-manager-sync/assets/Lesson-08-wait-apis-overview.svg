@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920" width="1200" height="920">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .usr{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .krn{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .alrt{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .lim{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .pool{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+    .ret{fill:#1f2d3a;stroke:#388bfd;stroke-width:1}
+  </style>
+</defs>
+<rect width="1200" height="920" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Wait Functions — APIs, Return Codes &amp; Limits</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Basic waits | Return code matrix | Alertable variants | MsgWait | RegisterWait | 64-handle limit | Timeout</text>
+
+<!-- BASIC WAITS -->
+<rect class="usr" x="30" y="65" width="560" height="155" rx="8"/>
+<text class="h" x="310" y="90" text-anchor="middle" fill="#58a6ff">Basic Wait Functions (kernel32 → ntdll)</text>
+<text class="c" x="45" y="115" fill="#58a6ff">WaitForSingleObject(h, timeoutMs)</text>
+<text class="c" x="45" y="133">  → NtWaitForSingleObject(h, alertable, &amp;timeout_li)</text>
+<text class="c" x="45" y="158" fill="#58a6ff">WaitForMultipleObjects(count, arr, waitAll, timeoutMs)</text>
+<text class="c" x="45" y="176">  → NtWaitForMultipleObjects(count, arr, type, alertable, &amp;t)</text>
+<text class="c" x="45" y="201" fill="#8b949e">count ≤ 64 (MAXIMUM_WAIT_OBJECTS)  |  waitAll: FALSE=Any, TRUE=All</text>
+<text class="c" x="45" y="213" fill="#f0883e">WaitAny: returns index of FIRST (lowest) satisfied handle</text>
+
+<!-- RETURN CODE MATRIX -->
+<rect class="ret" x="610" y="65" width="560" height="155" rx="8"/>
+<text class="h" x="890" y="90" text-anchor="middle" fill="#388bfd">Return Code Matrix</text>
+<text class="c" x="625" y="115" fill="#3fb950">0x00000000    WAIT_OBJECT_0        Handle satisfied</text>
+<text class="c" x="625" y="133" fill="#3fb950">0x00+N        WAIT_OBJECT_0+N      Handle N satisfied (WaitAny)</text>
+<text class="c" x="625" y="155" fill="#f0883e">0x00000080    WAIT_ABANDONED_0     Mutex abandoned</text>
+<text class="c" x="625" y="173" fill="#f0883e">0x80+N        WAIT_ABANDONED_0+N   Mutex N abandoned</text>
+<text class="c" x="625" y="195" fill="#d2a8ff">0x000000C0    WAIT_IO_COMPLETION   APC delivered (alertable)</text>
+<text class="c" x="625" y="213" fill="#58a6ff">0x00000102    WAIT_TIMEOUT         Timeout expired</text>
+<text class="c" x="625" y="213" fill="#f85149" dx="0" dy="-195"/>
+<text class="c" x="885" y="213" fill="#f85149">0xFFFFFFFF    WAIT_FAILED</text>
+
+<!-- ALERTABLE VARIANTS -->
+<rect class="alrt" x="30" y="235" width="560" height="160" rx="8"/>
+<text class="h" x="310" y="260" text-anchor="middle" fill="#3fb950">Alertable Wait Variants (bAlertable = TRUE)</text>
+<text class="c" x="45" y="285" fill="#3fb950">WaitForSingleObjectEx(h, ms, TRUE)</text>
+<text class="c" x="45" y="303" fill="#3fb950">WaitForMultipleObjectsEx(c, arr, all, ms, TRUE)</text>
+<text class="c" x="45" y="321" fill="#3fb950">SleepEx(ms, TRUE)</text>
+<text class="c" x="45" y="346" fill="#e6edf3">Thread enters alertable state → user APCs can deliver</text>
+<text class="c" x="45" y="364" fill="#e6edf3">Returns WAIT_IO_COMPLETION (0xC0) when APC fires</text>
+<text class="c" x="45" y="382" fill="#f0883e">Required for ReadFileEx/WriteFileEx completion callbacks!</text>
+
+<!-- MSGWAIT -->
+<rect class="pool" x="610" y="235" width="560" height="160" rx="8"/>
+<text class="h" x="890" y="260" text-anchor="middle" fill="#d2a8ff">MsgWaitForMultipleObjectsEx (UI Threads)</text>
+<text class="c" x="625" y="285" fill="#d2a8ff">MsgWaitForMultipleObjectsEx(</text>
+<text class="c" x="625" y="303">    count, handles, timeout,</text>
+<text class="c" x="625" y="321">    QS_ALLINPUT, MWMO_ALERTABLE)</text>
+<text class="c" x="625" y="346">Message queue = special slot at index [count]</text>
+<text class="c" x="625" y="364" fill="#f0883e">NOT a true dispatcher object</text>
+<text class="c" x="625" y="382" fill="#f85149">Cannot combine with WAIT_ALL!</text>
+
+<!-- REGISTERWAIT -->
+<rect class="pool" x="30" y="410" width="560" height="160" rx="8"/>
+<text class="h" x="310" y="435" text-anchor="middle" fill="#d2a8ff">RegisterWaitForSingleObject (Threadpool)</text>
+<text class="c" x="45" y="460" fill="#d2a8ff">RegisterWaitForSingleObject(&amp;wait, h, cb, ctx, ms, flags)</text>
+<text class="c" x="45" y="478">Offloads wait to system threadpool worker</text>
+<text class="c" x="45" y="496">Scales to thousands of handles (no 1:1 thread)</text>
+<text class="c" x="45" y="521" fill="#3fb950">WT_EXECUTEDEFAULT      Default pool thread</text>
+<text class="c" x="45" y="539" fill="#3fb950">WT_EXECUTEONLYONCE     Auto-unregister after signal</text>
+<text class="c" x="45" y="557" fill="#f85149">UnregisterWaitEx(wait, event) = ONLY safe teardown</text>
+
+<!-- 64-HANDLE LIMIT -->
+<rect class="lim" x="610" y="410" width="560" height="160" rx="8"/>
+<text class="h" x="890" y="435" text-anchor="middle" fill="#f0883e">64-Handle Ceiling (MAXIMUM_WAIT_OBJECTS)</text>
+<text class="c" x="625" y="460" fill="#f0883e">KWAIT_BLOCK allocation strategy:</text>
+<text class="c" x="625" y="478">  ≤4 handles:  KTHREAD.WaitBlock[4] (preallocated)</text>
+<text class="c" x="625" y="496">  5-64:        _THREAD_LOCK_STACK_RESERVED slab</text>
+<text class="c" x="625" y="514">  &gt;64:         STATUS_INVALID_PARAMETER (hard reject)</text>
+<text class="c" x="625" y="539" fill="#f85149">WAIT_ALL triples cost: satisfaction predicate walks</text>
+<text class="c" x="625" y="557" fill="#f85149">  every block on each signal (vs WaitAny short-circuit)</text>
+
+<!-- TIMEOUT -->
+<rect class="info" x="30" y="585" width="1140" height="130" rx="8"/>
+<text class="h" x="600" y="610" text-anchor="middle">Timeout Internals</text>
+<text class="c" x="45" y="635" fill="#58a6ff">0</text><text class="c" x="120" y="635">Poll — no block, immediate return if not signaled</text>
+<text class="c" x="45" y="655" fill="#58a6ff">INFINITE (0xFFFFFFFF)</text><text class="c" x="260" y="655">Block forever — maps to LLONG_MIN, timer wheel ignores</text>
+<text class="c" x="45" y="675" fill="#58a6ff">N ms</text><text class="c" x="120" y="675">Kernel: N × -10000 → 100-ns LARGE_INTEGER (negative = relative)</text>
+<text class="c" x="45" y="700" fill="#f0883e">Default tick: 15.625 ms → 1ms timeout ≈ 15ms actual</text>
+<text class="c" x="500" y="700" fill="#3fb950">timeBeginPeriod(1) → 1ms tick (global, higher power)</text>
+
+<!-- NATIVE EQUIVALENTS -->
+<rect class="info" x="30" y="730" width="560" height="100" rx="8"/>
+<text class="h" x="310" y="755" text-anchor="middle">Native Equivalents</text>
+<text class="c" x="45" y="778">WaitForSingleObject    → NtWaitForSingleObject</text>
+<text class="c" x="45" y="796">WaitForMultipleObjects → NtWaitForMultipleObjects</text>
+<text class="c" x="45" y="814">MsgWait*               → NtWaitForMultipleObjects32 + user32</text>
+
+<!-- WAITFORINPUTIDLE -->
+<rect class="info" x="610" y="730" width="560" height="100" rx="8"/>
+<text class="h" x="890" y="755" text-anchor="middle">WaitForInputIdle &amp; Kernel-Mode Waits</text>
+<text class="c" x="625" y="778" fill="#58a6ff">WaitForInputIdle(hProcess, ms)</text>
+<text class="c" x="625" y="796">  Waits until child UI message loop is idle</text>
+<text class="c" x="625" y="814" fill="#f85149">KeWaitFor*: PASSIVE_LEVEL or APC_LEVEL only!</text>
+<text class="c" x="625" y="814" fill="#f85149" dx="465" dy="0"/>
+
+<!-- CORRECT DECODING -->
+<rect class="krn" x="30" y="845" width="1140" height="60" rx="8"/>
+<text class="h" x="600" y="868" text-anchor="middle" fill="#f85149">Critical: Correct Return Code Decoding</text>
+<text class="c" x="45" y="893" fill="#3fb950">CORRECT: if (r &gt;= WAIT_OBJECT_0 &amp;&amp; r &lt; WAIT_OBJECT_0 + count)</text>
+<text class="c" x="625" y="893" fill="#f85149">WRONG: if (r == WAIT_OBJECT_0) — misses WAIT_ABANDONED (0x80)!</text>
+
+<text class="cap" x="600" y="915" text-anchor="middle">Lesson 08 — Wait APIs, return codes, alertable variants, MsgWait, RegisterWait, 64-handle limit, timeout</text>
+</svg>

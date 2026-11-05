@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .act{fill:#1f3a2a;stroke:#7ee787;stroke-width:1.5}
+    .std{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .mod{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .free{fill:#3a1f1f;stroke:#ff7b72;stroke-width:1.5}
+    .zero{fill:#1a2e1a;stroke:#3fb950;stroke-width:1.5}
+    .bad{fill:#2d1f1f;stroke:#f85149;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker>
+  <marker id="ar-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7ee787"/></marker>
+  <marker id="ar-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+  <marker id="ar-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker>
+  <marker id="ar-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff7b72"/></marker>
+</defs>
+<rect width="1200" height="750" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">PFN Page State Machine &amp; List Transitions</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Every physical page lives on exactly one list; transitions driven by fault, trim, write-out, and allocation</text>
+
+<!-- ZEROED -->
+<rect class="zero" x="40" y="90" width="220" height="70" rx="8"/>
+<text class="h" x="150" y="118" text-anchor="middle" fill="#3fb950">Zeroed (PageLoc=0)</text>
+<text class="c" x="50" y="148">Free + already zeroed</text>
+
+<!-- FREE -->
+<rect class="free" x="40" y="200" width="220" height="70" rx="8"/>
+<text class="h" x="150" y="228" text-anchor="middle" fill="#ff7b72">Free (PageLoc=1)</text>
+<text class="c" x="50" y="258">Free, NOT zeroed</text>
+
+<!-- ACTIVE -->
+<rect class="act" x="480" y="90" width="240" height="80" rx="8"/>
+<text class="h" x="600" y="118" text-anchor="middle" fill="#7ee787">Active (PageLoc=6)</text>
+<text class="c" x="490" y="140">In working set</text>
+<text class="c" x="490" y="156">PTE.Valid=1</text>
+
+<!-- STANDBY -->
+<rect class="std" x="480" y="230" width="240" height="80" rx="8"/>
+<text class="h" x="600" y="258" text-anchor="middle" fill="#58a6ff">Standby (PageLoc=2)</text>
+<text class="c" x="490" y="280">Soft-free, data intact</text>
+<text class="c" x="490" y="296">Second-chance cache</text>
+
+<!-- MODIFIED -->
+<rect class="mod" x="480" y="370" width="240" height="80" rx="8"/>
+<text class="h" x="600" y="398" text-anchor="middle" fill="#f0883e">Modified (PageLoc=3)</text>
+<text class="c" x="490" y="420">Dirty, pending write</text>
+<text class="c" x="490" y="436">MiModifiedPageWriter</text>
+
+<!-- BAD -->
+<rect class="bad" x="480" y="510" width="240" height="60" rx="8"/>
+<text class="h" x="600" y="540" text-anchor="middle" fill="#f85149">Bad (PageLoc=5)</text>
+<text class="c" x="490" y="558">Hardware error, never reuse</text>
+
+<!-- MODNOWRITE -->
+<rect class="mod" x="810" y="370" width="250" height="60" rx="8"/>
+<text class="h" x="935" y="398" text-anchor="middle" fill="#f0883e">ModifiedNoWrite (4)</text>
+<text class="c" x="820" y="420">AWE, not pageable</text>
+
+<!-- TRANSITION -->
+<rect class="info" x="810" y="230" width="250" height="60" rx="8"/>
+<text class="h" x="935" y="258" text-anchor="middle" fill="#8b949e">Transition (7)</text>
+<text class="c" x="820" y="280">Being moved between lists</text>
+
+<!-- ARROWS -->
+<!-- Zeroed → Active (demand-zero fault) -->
+<line x1="260" y1="120" x2="478" y2="120" stroke="#7ee787" stroke-width="1.5" marker-end="url(#ar-g)"/>
+<text class="cap" x="340" y="112" fill="#7ee787">demand-zero fault</text>
+
+<!-- Free → Active (zero-on-demand → allocate) -->
+<line x1="260" y1="235" x2="400" y2="150" stroke="#7ee787" stroke-width="1.5" marker-end="url(#ar-g)"/>
+<text class="cap" x="280" y="180" fill="#7ee787">zero + allocate</text>
+
+<!-- Active → Standby (trim, Dirty=0) -->
+<line x1="560" y1="170" x2="560" y2="228" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ar-b)"/>
+<text class="cap" x="565" y="205" fill="#58a6ff">trim (clean)</text>
+
+<!-- Active → Modified (trim, Dirty=1) -->
+<line x1="640" y1="170" x2="640" y2="368" stroke="#f0883e" stroke-width="1.5" marker-end="url(#ar-o)"/>
+<text class="cap" x="645" y="280" fill="#f0883e">trim (dirty)</text>
+
+<!-- Standby → Active (soft fault) -->
+<line x1="530" y1="230" x2="530" y2="172" stroke="#7ee787" stroke-width="1.5" marker-end="url(#ar-g)"/>
+<text class="cap" x="445" y="205" fill="#7ee787">soft fault</text>
+
+<!-- Modified → Standby (write-out complete) -->
+<line x1="540" y1="370" x2="540" y2="312" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ar-b)"/>
+<text class="cap" x="440" y="345" fill="#58a6ff">write-out done</text>
+
+<!-- Standby → Free (consumer claims) -->
+<line x1="480" y1="290" x2="260" y2="240" stroke="#ff7b72" stroke-width="1.5" marker-end="url(#ar-r)"/>
+<text class="cap" x="320" y="280" fill="#ff7b72">reclaim</text>
+
+<!-- Free → Zeroed (MiZeroPageThread) -->
+<line x1="100" y1="200" x2="100" y2="162" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ar-g)"/>
+<text class="cap" x="105" y="185" fill="#3fb950">zero thread</text>
+
+<!-- MMPFN LAYOUT BOX -->
+<rect class="info" x="810" y="80" width="360" height="135" rx="8"/>
+<text class="h" x="990" y="105" text-anchor="middle" fill="#e6edf3">_MMPFN Key Fields</text>
+<text class="c" x="820" y="125">+0x00 u1.Flink/Blink (list links)</text>
+<text class="c" x="820" y="141">+0x10 PteAddress (owning PTE)</text>
+<text class="c" x="820" y="157">+0x18 OriginalPte (saved copy)</text>
+<text class="c" x="820" y="173">+0x20 u2.ShareCount/PageLocation</text>
+<text class="c" x="820" y="189">+0x24 ReferenceCount (pin count)</text>
+<text class="c" x="820" y="205">+0x28 WorkingSetIndex</text>
+
+<!-- ALLOCATION PREFERENCE -->
+<rect class="info" x="40" y="320" width="390" height="130" rx="8"/>
+<text class="h" x="235" y="345" text-anchor="middle" fill="#e6edf3">Allocation Preference Order</text>
+<text class="c" x="55" y="368" fill="#3fb950">1. Zeroed list  → O(1) pop, no work</text>
+<text class="c" x="55" y="386" fill="#ff7b72">2. Free list    → zero on demand (~3µs)</text>
+<text class="c" x="55" y="404" fill="#58a6ff">3. Standby list → re-validate PTE (soft fault)</text>
+<text class="c" x="55" y="422" fill="#f0883e">4. Modified     → wait for drain (last resort)</text>
+<text class="c" x="55" y="440" fill="#8b949e">MiRemoveZeroPage → MiRemoveAnyPage → fallback</text>
+
+<!-- BALANCE SET MANAGER BOX -->
+<rect class="info" x="40" y="480" width="390" height="155" rx="8"/>
+<text class="h" x="235" y="505" text-anchor="middle" fill="#e6edf3">KeBalanceSetManager (Priority 16)</text>
+<text class="c" x="55" y="525">Wakes every 1s or on memory pressure</text>
+<text class="c" x="55" y="543">1. Read MmAvailablePages</text>
+<text class="c" x="55" y="561">2. Walk MmProcessList</text>
+<text class="c" x="55" y="579">3. Age WSLEs (clock algorithm)</text>
+<text class="c" x="55" y="597">4. Trim victims: Age ≥ 7 → Standby</text>
+<text class="c" x="55" y="615">5. Low memory: drain Modified, trim</text>
+<text class="c" x="55" y="633" fill="#8b949e">Per-NUMA MmWorkingSetManager threads</text>
+
+<!-- MODIFIED WRITER BOX -->
+<rect class="info" x="810" y="460" width="360" height="120" rx="8"/>
+<text class="h" x="990" y="485" text-anchor="middle" fill="#f0883e">MiModifiedPageWriter (Priority 17)</text>
+<text class="c" x="820" y="505">Drains Modified → write to backing store</text>
+<text class="c" x="820" y="523">File-backed: IoAsynchronousPageWrite(file)</text>
+<text class="c" x="820" y="541">Private: IoAsynchronousPageWrite(pagefile)</text>
+<text class="c" x="820" y="559">On completion: PFN → Standby list</text>
+<text class="c" x="820" y="577" fill="#8b949e">Batches up to 16 adjacent dirty pages</text>
+
+<!-- COMPRESSION -->
+<rect class="info" x="460" y="600" width="360" height="80" rx="8"/>
+<text class="h" x="640" y="625" text-anchor="middle" fill="#d2a8ff">MemCompression (Win 10+)</text>
+<text class="c" x="470" y="645">Modified anonymous → XPRESS_HUFF compress</text>
+<text class="c" x="470" y="663">~10µs CPU per page, 0 disk I/O</text>
+<text class="c" x="470" y="681" fill="#8b949e">PTE rewritten as compressed software PTE</text>
+
+<!-- FORENSICS NOTE -->
+<rect x="40" y="655" width="390" height="55" rx="8" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="h" x="235" y="678" text-anchor="middle" fill="#f85149">Forensics Warning</text>
+<text class="c" x="55" y="700">Standby list = "free" pages with old data</text>
+<text class="c" x="55" y="716" fill="#f85149">RAM dump tools recover process memory!</text>
+
+<text class="cap" x="600" y="745" text-anchor="middle">Lesson 04 — Supplementary: PFN state machine, allocation paths, balance set manager, modified writer, compression</text>
+</svg>

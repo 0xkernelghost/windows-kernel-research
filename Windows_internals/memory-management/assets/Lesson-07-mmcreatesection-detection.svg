@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .kern{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .det{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .api{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .cache{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .place{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker>
+</defs>
+<rect width="1200" height="750" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">MmCreateSection Call Graph, Cache Manager &amp; Detection</text>
+<text class="cap" x="600" y="52" text-anchor="middle">SEC_IMAGE vs file-backed vs pagefile | CcMapData → VACB | DLL hollowing detection | Placeholder mapping</text>
+
+<!-- MMCREATESECTION CALL GRAPH -->
+<rect class="kern" x="30" y="70" width="560" height="265" rx="8"/>
+<text class="h" x="310" y="95" text-anchor="middle" fill="#f85149">MmCreateSection — Kernel Call Graph</text>
+<text class="c" x="45" y="118">NtCreateSection (syscall from ntdll)</text>
+<text class="c" x="45" y="136">  └─ nt!MmCreateSection</text>
+<text class="c" x="45" y="158" fill="#f85149">     ├─ SEC_IMAGE:</text>
+<text class="c" x="45" y="176" fill="#f85149">     │   ├─ MiCreateImageFileMap</text>
+<text class="c" x="45" y="194" fill="#f85149">     │   │   ├─ MiVerifyImageHeader (PE sanity)</text>
+<text class="c" x="45" y="212" fill="#f85149">     │   │   ├─ MiCreateImageSubsections (per PE section)</text>
+<text class="c" x="45" y="230" fill="#f85149">     │   │   ├─ MmCheckSystemImage (HVCI signing)</text>
+<text class="c" x="45" y="248" fill="#f85149">     │   │   └─ build _SEGMENT + proto PTEs</text>
+<text class="c" x="45" y="270" fill="#58a6ff">     ├─ File-backed:</text>
+<text class="c" x="45" y="288" fill="#58a6ff">     │   └─ MiCreateDataFileMap → _CA + _SEGMENT</text>
+<text class="c" x="45" y="310" fill="#d2a8ff">     └─ Pagefile-backed:</text>
+<text class="c" x="45" y="328" fill="#d2a8ff">         └─ MiCreatePagingFileMap → demand-zero protos</text>
+
+<!-- SEC FLAGS -->
+<rect class="info" x="610" y="70" width="560" height="265" rx="8"/>
+<text class="h" x="890" y="95" text-anchor="middle">SEC_* Flags &amp; SectionObjectPointers</text>
+<text class="c" x="625" y="118" fill="#f85149">SEC_IMAGE         0x01000000  PE-parsed, subsections</text>
+<text class="c" x="625" y="136">SEC_NO_CHANGE     0x00400000  pin protection (immutable)</text>
+<text class="c" x="625" y="154">SEC_FILE          0x00800000  file-backed default</text>
+<text class="c" x="625" y="172">SEC_COMMIT        0x08000000  commit immediately</text>
+<text class="c" x="625" y="190">SEC_RESERVE       0x04000000  lazy commit</text>
+<text class="c" x="625" y="208">SEC_LARGE_PAGES   0x80000000  2 MB pages</text>
+<text class="c" x="625" y="226" fill="#d2a8ff">SEC_PROTECTED_IMAGE 0x00000040  VBS/PG protected</text>
+<text class="c" x="625" y="252" fill="#f0883e">_FILE_OBJECT.SectionObjectPointers (24 bytes):</text>
+<text class="c" x="625" y="270" fill="#f0883e">  +0x00 DataSectionObject    → data view _CA</text>
+<text class="c" x="625" y="288" fill="#f0883e">  +0x08 SharedCacheMap       → Cache Manager _CA</text>
+<text class="c" x="625" y="306" fill="#f0883e">  +0x10 ImageSectionObject   → image view _CA</text>
+<text class="c" x="625" y="328" fill="#8b949e">Two CreateFileMappingW on same file → same _CA (deduped)</text>
+
+<!-- CACHE MANAGER -->
+<rect class="cache" x="30" y="360" width="560" height="155" rx="8"/>
+<text class="h" x="310" y="385" text-anchor="middle" fill="#f0883e">Cache Manager — Sections as Page Cache</text>
+<text class="c" x="45" y="410">CcMapData(FileObject, &amp;offset, length, MAP_WAIT, &amp;Bcb, &amp;Buf)</text>
+<text class="c" x="45" y="430">  └─ find/create VACB (Virtual Address Control Block)</text>
+<text class="c" x="45" y="448">  └─ map 256 KB chunk of file into system VAS</text>
+<text class="c" x="45" y="466">  └─ Buffer = VA inside the mapping</text>
+<text class="c" x="45" y="484">  └─ Bcb holds reference until CcUnpinData</text>
+<text class="c" x="45" y="506" fill="#f0883e">Reading Buffer[i] faults into section's proto PTE</text>
+<text class="c" x="45" y="524" fill="#8b949e">ReadFile fast when section already paged in by another process</text>
+
+<!-- DETECTION -->
+<rect class="det" x="610" y="360" width="560" height="155" rx="8"/>
+<text class="h" x="890" y="385" text-anchor="middle" fill="#3fb950">Detection — Section-Based DLL Hollowing</text>
+<text class="c" x="625" y="410" fill="#3fb950">1. Enumerate _CONTROL_AREA for image sections</text>
+<text class="c" x="625" y="428" fill="#3fb950">2. Compute on-disk SHA256 of each loaded image</text>
+<text class="c" x="625" y="446" fill="#3fb950">3. ReadProcessMemory same page range → compare</text>
+<text class="c" x="625" y="464" fill="#3fb950">4. Divergence = hot-patching or hollowing</text>
+<text class="c" x="625" y="488" fill="#f85149">Red flags:</text>
+<text class="c" x="625" y="506" fill="#f85149">  FilePointer = NULL → manual-mapped DLL (no file)</text>
+<text class="c" x="625" y="524" fill="#f85149">  SEC_NO_CHANGE absent → protection was stripped</text>
+
+<!-- PLACEHOLDER MAPPING -->
+<rect class="place" x="30" y="540" width="560" height="130" rx="8"/>
+<text class="h" x="310" y="565" text-anchor="middle" fill="#d2a8ff">VirtualAlloc2 + MapViewOfFile3 — Placeholder</text>
+<text class="c" x="45" y="590">1. VirtualAlloc2(MEM_RESERVE | MEM_RESERVE_PLACEHOLDER)</text>
+<text class="c" x="45" y="608">2. CreateFileMappingW(hFile, PAGE_READONLY)</text>
+<text class="c" x="45" y="626">3. MapViewOfFile3(slot, MEM_REPLACE_PLACEHOLDER)</text>
+<text class="c" x="45" y="650" fill="#d2a8ff">Atomic VA swap — no race between VirtualFree + MapViewOfFileEx</text>
+<text class="c" x="45" y="668" fill="#8b949e">Win 10 1803+ only; older: desiredBase has TOCTOU race</text>
+
+<!-- IMAGE VS DATA -->
+<rect class="info" x="610" y="540" width="560" height="130" rx="8"/>
+<text class="h" x="890" y="565" text-anchor="middle">Image Section vs Data Section</text>
+<text class="c" x="625" y="590" fill="#f85149">SEC_IMAGE: PE-parsed, per-PE-section subsections</text>
+<text class="c" x="625" y="608" fill="#f85149">  relocated, imports resolved, HVCI signed, EXECUTE_WRITECOPY</text>
+<text class="c" x="625" y="630" fill="#58a6ff">Data section: one big subsection, no PE parsing</text>
+<text class="c" x="625" y="648" fill="#58a6ff">  no relocations, no signing, PAGE_READWRITE</text>
+<text class="c" x="625" y="668" fill="#8b949e">LoadLibrary → NtCreateSection(SEC_IMAGE) → NtMapViewOfSection</text>
+
+<!-- WINDBG STRIP -->
+<rect class="info" x="30" y="690" width="1140" height="45" rx="8"/>
+<text class="h" x="600" y="710" text-anchor="middle" fill="#e6edf3">WinDbg Quick Reference</text>
+<text class="c" x="45" y="728">bp nt!MmCreateSection | !ca &lt;addr&gt; -s | dt nt!_FILE_OBJECT &lt;addr&gt; SectionObjectPointers | !object \BaseNamedObjects\Global</text>
+
+<text class="cap" x="600" y="745" text-anchor="middle">Lesson 07 — Supplementary: MmCreateSection paths, SEC_* flags, Cache Manager VACBs, DLL hollowing detection, placeholders</text>
+</svg>

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" font-family="Consolas, monospace">
+  <rect width="1200" height="750" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">Context Switch — Scheduler Call Graph, KPRCB Layout &amp; Detection</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Three entry paths → KiSwapThread → KiSelectNextThread → KiSwapContext | Per-LP counters | Red/Blue signals</text>
+
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker>
+  </defs>
+
+  <!-- THREE ENTRY PATHS -->
+  <rect x="30" y="65" width="240" height="65" rx="4" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="150" y="88" text-anchor="middle" fill="#d2a8ff" font-size="9" font-weight="bold">KeWaitForXxxObject</text>
+  <text x="150" y="104" text-anchor="middle" fill="#7d8590" font-size="7">→ KiCommitThreadWait</text>
+  <text x="150" y="118" text-anchor="middle" fill="#7d8590" font-size="7">State = Waiting</text>
+
+  <rect x="290" y="65" width="240" height="65" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="410" y="88" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">Clock-tick ISR</text>
+  <text x="410" y="104" text-anchor="middle" fill="#7d8590" font-size="7">→ KiQuantumEnd</text>
+  <text x="410" y="118" text-anchor="middle" fill="#7d8590" font-size="7">Decay boost, preempt?</text>
+
+  <rect x="550" y="65" width="240" height="65" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="670" y="88" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">Dispatcher IPI / DPC</text>
+  <text x="670" y="104" text-anchor="middle" fill="#7d8590" font-size="7">→ KiDispatchInterrupt</text>
+  <text x="670" y="118" text-anchor="middle" fill="#7d8590" font-size="7">Drain DPC, check NextThread</text>
+
+  <!-- Arrows down to KiSwapThread -->
+  <line x1="150" y1="130" x2="410" y2="155" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#ap)"/>
+  <line x1="410" y1="130" x2="410" y2="155" stroke="#f85149" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="670" y1="130" x2="410" y2="155" stroke="#f0883e" stroke-width="1.5" marker-end="url(#ao)"/>
+
+  <rect x="300" y="158" width="220" height="45" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="2"/>
+  <text x="410" y="178" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">KiSwapThread</text>
+  <text x="410" y="196" text-anchor="middle" fill="#7d8590" font-size="7">Pick next, update Standby</text>
+
+  <line x1="410" y1="203" x2="410" y2="215" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+
+  <rect x="300" y="218" width="220" height="45" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="410" y="238" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">KiSelectNextThread</text>
+  <text x="410" y="256" text-anchor="middle" fill="#7d8590" font-size="7">BitScanReverse(ReadyListReady)</text>
+
+  <line x1="410" y1="263" x2="410" y2="275" stroke="#3fb950" stroke-width="2" marker-end="url(#ag)"/>
+
+  <rect x="280" y="278" width="260" height="50" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="2"/>
+  <text x="410" y="300" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">KiSwapContext</text>
+  <text x="410" y="320" text-anchor="middle" fill="#7d8590" font-size="8">Regs + FPU + CR3 + stack</text>
+
+  <!-- Non-obvious flows (right side) -->
+  <rect x="810" y="65" width="360" height="265" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="990" y="90" text-anchor="middle" fill="#f0883e" font-size="11" font-weight="bold">Non-Obvious Entry Flows</text>
+  <line x1="820" y1="98" x2="1160" y2="98" stroke="#f0883e" stroke-width="0.5"/>
+
+  <text x="825" y="120" fill="#58a6ff" font-size="8" font-weight="bold">KiUnwaitThread (wake path):</text>
+  <text x="835" y="136" fill="#7d8590" font-size="7">Does NOT call KiSwapContext directly</text>
+  <text x="835" y="152" fill="#7d8590" font-size="7">Stages → DeferredReady → KiDeferredReadyThread</text>
+  <text x="835" y="168" fill="#7d8590" font-size="7">Switch happens lazily via KiDispatchInterrupt</text>
+
+  <text x="825" y="192" fill="#3fb950" font-size="8" font-weight="bold">KiYieldProcessor (SwitchToThread):</text>
+  <text x="835" y="208" fill="#7d8590" font-size="7">Only swaps if equal-priority ready thread exists</text>
+  <text x="835" y="224" fill="#7d8590" font-size="7">Returns FALSE without switch if none found</text>
+
+  <text x="825" y="248" fill="#f85149" font-size="8" font-weight="bold">PspExitThread:</text>
+  <text x="835" y="264" fill="#7d8590" font-size="7">KiSwapThread away; does NOT re-queue dying thread</text>
+  <text x="835" y="280" fill="#7d8590" font-size="7">Kernel stack freed by PspReaper after rundown</text>
+
+  <text x="825" y="304" fill="#d2a8ff" font-size="8" font-weight="bold">KiFreezeThread (process freeze):</text>
+  <text x="835" y="320" fill="#7d8590" font-size="7">WaitReason = WrCpuRateControl, forced switch</text>
+
+  <!-- KPRCB LAYOUT -->
+  <rect x="30" y="345" width="530" height="240" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="295" y="370" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">KPRCB — Scheduler-Relevant Fields (24H2)</text>
+  <line x1="40" y1="378" x2="550" y2="378" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="50" y="398" fill="#e6edf3" font-size="7">+0x080  CurrentThread        Ptr64 _KTHREAD</text>
+  <text x="50" y="414" fill="#e6edf3" font-size="7">+0x088  NextThread           Ptr64 _KTHREAD  (Standby)</text>
+  <text x="50" y="430" fill="#e6edf3" font-size="7">+0x090  IdleThread           Ptr64 _KTHREAD  (pri=0)</text>
+  <text x="50" y="446" fill="#3fb950" font-size="7">+0x100  PrcbLock             Uint8B  (per-LP lock)</text>
+  <text x="50" y="462" fill="#3fb950" font-size="7">+0x540  DispatcherReadyListHead [32] LIST_ENTRY</text>
+  <text x="50" y="478" fill="#3fb950" font-size="7">+0x740  ReadyListReady       Uint4B  (bitmap)</text>
+  <text x="50" y="498" fill="#f0883e" font-size="7">+0x180  DpcQueueDepth        Uint4B</text>
+  <text x="50" y="514" fill="#f0883e" font-size="7">+0x1c8  DpcListHead          LIST_ENTRY</text>
+  <text x="50" y="530" fill="#7d8590" font-size="7">+0x2f0  InterruptCount       Uint4B</text>
+  <text x="50" y="546" fill="#7d8590" font-size="7">+0x788  IpiFrozen            Uint4B</text>
+  <text x="50" y="562" fill="#7d8590" font-size="7">+0x7a0  ParentNode           Ptr64 _KNODE (NUMA)</text>
+  <text x="50" y="578" fill="#58a6ff" font-size="7">+0x8c0  HwClassificationFeedback  Uint4B (Thread Director)</text>
+
+  <!-- PER-LP COUNTERS -->
+  <rect x="580" y="345" width="590" height="120" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="875" y="370" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">Per-LP Counters (!cpuinfo)</text>
+  <line x1="590" y1="378" x2="1160" y2="378" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <text x="600" y="398" fill="#e6edf3" font-size="8">KPRCB.ContextSwitches  — total switches on this LP</text>
+  <text x="600" y="418" fill="#e6edf3" font-size="8">KPRCB.InterruptCount   — total interrupts</text>
+  <text x="600" y="438" fill="#e6edf3" font-size="8">KPRCB.DpcCount         — DPCs delivered</text>
+  <text x="600" y="458" fill="#e6edf3" font-size="8">KPRCB.IdleThreadCount  — times idle thread ran</text>
+
+  <!-- IDLE THREAD -->
+  <rect x="580" y="475" width="590" height="110" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+  <text x="875" y="500" text-anchor="middle" fill="#e6edf3" font-size="11" font-weight="bold">Idle Thread (KPRCB.IdleThread)</text>
+  <line x1="590" y1="508" x2="1160" y2="508" stroke="#7d8590" stroke-width="0.5"/>
+
+  <text x="600" y="528" fill="#7d8590" font-size="7">Priority 0 — only thread at this level (one per LP)</text>
+  <text x="600" y="544" fill="#7d8590" font-size="7">Loop: hlt → check NextThread → service idle-path DPCs</text>
+  <text x="600" y="560" fill="#3fb950" font-size="7">Wake-from-idle: KiIdleLoop bypasses KiSwapContext (saves hundreds of cycles)</text>
+  <text x="600" y="576" fill="#7d8590" font-size="7">Most-frequent transition on lightly-loaded systems</text>
+
+  <!-- DETECTION -->
+  <rect x="30" y="600" width="1140" height="135" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="600" y="625" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">Detection / Red-Team / Blue-Team</text>
+  <line x1="40" y1="633" x2="1160" y2="633" stroke="#f85149" stroke-width="0.5"/>
+
+  <rect x="50" y="645" width="260" height="42" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="180" y="663" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">CSwitch Rate Spike = DoS</text>
+  <text x="180" y="680" text-anchor="middle" fill="#7d8590" font-size="7">Baseline: 5-50K (desktop), 50-500K (server)</text>
+
+  <rect x="330" y="645" width="260" height="42" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="460" y="663" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">SetThreadContext Injection</text>
+  <text x="460" y="680" text-anchor="middle" fill="#7d8590" font-size="7">Non-debugger → NtSetContextThread = red flag</text>
+
+  <rect x="610" y="645" width="260" height="42" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="740" y="663" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">ETW Event 36 (CSwitch)</text>
+  <text x="740" y="680" text-anchor="middle" fill="#7d8590" font-size="7">DFIR: which threads ran on LP in window</text>
+
+  <rect x="890" y="645" width="260" height="42" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="1020" y="663" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">FPU #NM Side-Channel</text>
+  <text x="1020" y="680" text-anchor="middle" fill="#7d8590" font-size="7">Attacker uses FPU fault to detect scheduling</text>
+
+  <text x="600" y="720" text-anchor="middle" fill="#7d8590" font-size="8">LP counter divergence (one LP 10x switches) → imbalance (NIC IRQ pinned, unbalanced workload). WinDbg: !cpuinfo</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="1200" height="850">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .res{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .sym{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .atk{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .def{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .obj{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .edr{fill:#1f3a3a;stroke:#56d4dd;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+  <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker>
+</defs>
+<rect width="1200" height="850" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Symlink Resolution, Name Lookup &amp; Security</text>
+<text class="cap" x="600" y="52" text-anchor="middle">CreateFileW trace | ObpLookupObjectName | _OBJECT_SYMBOLIC_LINK | OBJ_* flags | Attacks | EDR detection</text>
+
+<!-- CreateFileW RESOLUTION TRACE -->
+<rect class="res" x="30" y="65" width="730" height="230" rx="8"/>
+<text class="h" x="395" y="90" text-anchor="middle" fill="#58a6ff">CreateFileW(L"C:\\foo.txt") — Full Resolution Trace</text>
+<text class="c" x="45" y="115" fill="#58a6ff"> 1.</text><text class="c" x="75" y="115">Win32 prepends \??\ → "\\??\\C:\\foo.txt"</text>
+<text class="c" x="45" y="133" fill="#58a6ff"> 2.</text><text class="c" x="75" y="133">NtCreateFile → kernel</text>
+<text class="c" x="45" y="151" fill="#58a6ff"> 3.</text><text class="c" x="75" y="151">ObpLookupObjectName starts at \</text>
+<text class="c" x="45" y="169" fill="#d2a8ff"> 4.</text><text class="c" x="75" y="169">"??" detected → substitute EPROCESS.DeviceMap</text>
+<text class="c" x="45" y="187" fill="#d2a8ff"> 5.</text><text class="c" x="75" y="187">"C:" hashed → matches SymbolicLink → \Device\HarddiskVolume3</text>
+<text class="c" x="45" y="205" fill="#d2a8ff"> 6.</text><text class="c" x="75" y="205">ObpParseSymbolicLink: RESTART with \Device\HarddiskVolume3\foo.txt</text>
+<text class="c" x="45" y="223" fill="#f0883e"> 7.</text><text class="c" x="75" y="223">\Device\HarddiskVolume3 → DEVICE_OBJECT → IopParseDevice</text>
+<text class="c" x="45" y="241" fill="#f0883e"> 8.</text><text class="c" x="75" y="241">IopParseDevice builds IRP_MJ_CREATE with "\foo.txt" → NTFS</text>
+<text class="c" x="45" y="259" fill="#3fb950"> 9.</text><text class="c" x="75" y="259">NTFS resolves → FILE_OBJECT → SeAccessCheck → ObpCreateHandle</text>
+<text class="c" x="45" y="277" fill="#3fb950">10.</text><text class="c" x="75" y="277">Returns numeric HANDLE to user-mode</text>
+
+<!-- ObpLookupObjectName FLOW -->
+<rect class="info" x="780" y="65" width="390" height="230" rx="8"/>
+<text class="h" x="975" y="90" text-anchor="middle">ObpLookupObjectName — The Walker</text>
+<text class="c" x="795" y="115">Walk path one component at a time:</text>
+<text class="c" x="795" y="138" fill="#58a6ff">Hash component → 37 buckets</text>
+<text class="c" x="795" y="156">  Walk singly-linked bucket chain</text>
+<text class="c" x="795" y="180" fill="#3fb950">Directory match → recurse deeper</text>
+<text class="c" x="795" y="200" fill="#d2a8ff">Symlink match  → ObpParseSymbolicLink</text>
+<text class="c" x="795" y="218" fill="#d2a8ff">  Replace prefix, RESTART from \</text>
+<text class="c" x="795" y="238" fill="#f0883e">Device match   → Type.ParseProcedure</text>
+<text class="c" x="795" y="256" fill="#f0883e">  IopParseDevice → IRP to filesystem</text>
+<text class="c" x="795" y="278" fill="#8b949e">Per-directory shared push-lock</text>
+
+<!-- _OBJECT_SYMBOLIC_LINK -->
+<rect class="sym" x="30" y="310" width="560" height="180" rx="8"/>
+<text class="h" x="310" y="335" text-anchor="middle" fill="#d2a8ff">_OBJECT_SYMBOLIC_LINK Structure</text>
+<text class="c" x="45" y="358">+0x00 CreationTime       : LARGE_INTEGER</text>
+<text class="c" x="45" y="376">+0x08 LinkTarget         : UNICODE_STRING  (16 bytes)</text>
+<text class="c" x="45" y="394">+0x18 DosDeviceDriveIndex: ULONG  (1..26 for C:..Z:)</text>
+<text class="c" x="45" y="412">+0x1C AccessMask         : ULONG</text>
+<text class="c" x="45" y="430">+0x20 Flags:</text>
+<text class="c" x="45" y="448" fill="#d2a8ff">  IsCallback:1        — dynamic resolution (silos, per-LUID)</text>
+<text class="c" x="45" y="466" fill="#d2a8ff">  IsAdminAccessOnly:1  — restrict traversal to admin</text>
+<text class="c" x="45" y="484" fill="#d2a8ff">  IsLUIDMapped:1       — per-logon-session drive letter</text>
+
+<!-- OBJ_* FLAGS -->
+<rect class="obj" x="610" y="310" width="560" height="180" rx="8"/>
+<text class="h" x="890" y="335" text-anchor="middle" fill="#f0883e">OBJ_* Attribute Flags</text>
+<text class="c" x="625" y="358" fill="#3fb950">OBJ_DONT_REPARSE   0x1000</text>
+<text class="c" x="625" y="376">  Fail on ANY symlink → TOCTOU mitigation (1607+)</text>
+<text class="c" x="625" y="398" fill="#d2a8ff">OBJ_OPENLINK       0x0100</text>
+<text class="c" x="625" y="416">  Open the symlink ITSELF, not its target</text>
+<text class="c" x="625" y="438" fill="#f0883e">OBJ_PERMANENT      0x0010</text>
+<text class="c" x="625" y="456">  Survives last CloseHandle (SeCreatePermanentPrivilege)</text>
+<text class="c" x="625" y="478">OBJ_KERNEL_HANDLE  0x0200  System (PID 4) table</text>
+<text class="c" x="625" y="484" fill="#8b949e"></text>
+
+<!-- ATTACKS -->
+<rect class="atk" x="30" y="505" width="560" height="175" rx="8"/>
+<text class="h" x="310" y="530" text-anchor="middle" fill="#f85149">Namespace Attacks</text>
+<text class="c" x="45" y="553" fill="#f85149">1. Object Squatting</text>
+<text class="c" x="55" y="571">   Low-priv creates Global\TrustedMutex first</text>
+<text class="c" x="55" y="589">   High-priv app opens it → gets attacker's object</text>
+<text class="c" x="45" y="611" fill="#f85149">2. Drive-Letter Symlink Swap</text>
+<text class="c" x="55" y="629">   DefineDosDevice(\??\C: → attacker volume)</text>
+<text class="c" x="55" y="647">   Privileged service opens C:\System32\... → reads attacker data</text>
+<text class="c" x="45" y="669" fill="#f85149">3. Symlink TOCTOU</text>
+<text class="c" x="55" y="675">   Swap link target between check and open</text>
+
+<!-- DEFENSES -->
+<rect class="def" x="610" y="505" width="560" height="175" rx="8"/>
+<text class="h" x="890" y="530" text-anchor="middle" fill="#3fb950">Defenses &amp; Mitigations</text>
+<text class="c" x="625" y="553" fill="#3fb950">1. GUID-based names + restrictive DACL</text>
+<text class="c" x="635" y="571">   Defeats squatting — unguessable + ACL-gated</text>
+<text class="c" x="625" y="593" fill="#3fb950">2. OBJ_DONT_REPARSE (Win 10 1607+)</text>
+<text class="c" x="635" y="611">   STATUS_REPARSE_POINT_ENCOUNTERED on any link</text>
+<text class="c" x="625" y="633" fill="#3fb950">3. CreatePrivateNamespace + boundary descriptor</text>
+<text class="c" x="635" y="651">   Invisible to non-matching tokens</text>
+<text class="c" x="625" y="673" fill="#3fb950">4. CreateMutex + ERROR_ALREADY_EXISTS check</text>
+<text class="c" x="635" y="675">   Never trust OpenMutex success alone</text>
+
+<!-- EDR DETECTION -->
+<rect class="edr" x="30" y="695" width="1140" height="140" rx="8"/>
+<text class="h" x="600" y="720" text-anchor="middle" fill="#56d4dd">EDR / Detection Angles</text>
+<text class="c" x="45" y="743" fill="#56d4dd">1. Drive-letter symlink swaps:</text>
+<text class="c" x="280" y="743">Watch NtCreateSymbolicLinkObject on \??\ children from non-installer processes</text>
+<text class="c" x="45" y="763" fill="#56d4dd">2. OB directory creation:</text>
+<text class="c" x="280" y="763">NtCreateDirectoryObject inside \BaseNamedObjects\ at runtime = suspicious</text>
+<text class="c" x="45" y="783" fill="#56d4dd">3. OBJ_PERMANENT by non-SYSTEM:</text>
+<text class="c" x="280" y="783">Requires SeCreatePermanentPrivilege → indicates token theft</text>
+<text class="c" x="45" y="803" fill="#56d4dd">4. AppContainer breakout:</text>
+<text class="c" x="280" y="803">UWP opening objects outside its PackageSID subtree → vuln or undocumented cap</text>
+<text class="c" x="45" y="823" fill="#8b949e">MDE: "Object Manager namespace anomalies" detection family | Sysmon Event ID 17/18 (named pipe create/connect)</text>
+
+<text class="cap" x="600" y="845" text-anchor="middle">Lesson 04 — Supplementary: CreateFileW resolution trace, ObpLookupObjectName, _OBJECT_SYMBOLIC_LINK, OBJ_* flags, attacks, defenses, EDR detection</text>
+</svg>

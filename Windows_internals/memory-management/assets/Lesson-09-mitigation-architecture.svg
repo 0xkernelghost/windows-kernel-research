@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .dep{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .cfg{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .cet{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .acg{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .xfg{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker>
+</defs>
+<rect width="1200" height="800" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Memory Mitigations — Architecture Overview</text>
+<text class="cap" x="600" y="52" text-anchor="middle">DEP | ASLR | CFG bitmap | CET shadow stack | ACG VAD-level | CIG signing | XFG type hash</text>
+
+<!-- DEP + ASLR -->
+<rect class="dep" x="30" y="70" width="370" height="145" rx="8"/>
+<text class="h" x="215" y="95" text-anchor="middle" fill="#58a6ff">DEP — Data Execution Prevention</text>
+<text class="c" x="45" y="118" fill="#58a6ff">PTE bit 63 = NX (No-Execute)</text>
+<text class="c" x="45" y="136">Execute from data page → STATUS_ACCESS_VIOLATION</text>
+<text class="c" x="45" y="158">Hardware: Intel/AMD NX bit (CPU MMU)</text>
+<text class="c" x="45" y="176">Policy: bcdedit /set nx AlwaysOn|OptIn|OptOut</text>
+<text class="c" x="45" y="198" fill="#f85149">Bypass: ROP (chains existing .text gadgets)</text>
+
+<rect class="dep" x="420" y="70" width="370" height="145" rx="8"/>
+<text class="h" x="605" y="95" text-anchor="middle" fill="#58a6ff">ASLR — Address Space Layout Randomization</text>
+<text class="c" x="435" y="118">Image base: 14-19 bits (DYNAMIC_BASE flag)</text>
+<text class="c" x="435" y="136">Stack/heap base: 8-14+ bits</text>
+<text class="c" x="435" y="158" fill="#3fb950">HEASLR (x64): 24+ bits entropy</text>
+<text class="c" x="435" y="176">kASLR (Win 10+): kernel base randomized</text>
+<text class="c" x="435" y="198" fill="#f85149">Bypass: info-leak → derive module base</text>
+
+<!-- CFG -->
+<rect class="cfg" x="810" y="70" width="360" height="145" rx="8"/>
+<text class="h" x="990" y="95" text-anchor="middle" fill="#3fb950">CFG — Control Flow Guard (8.1+)</text>
+<text class="c" x="825" y="118" fill="#3fb950">Compiler: /guard:cf instruments indirect calls</text>
+<text class="c" x="825" y="136">System bitmap: MmCfgBitmap (1 bit/16 bytes)</text>
+<text class="c" x="825" y="158">__guard_check_icall_fptr(target)</text>
+<text class="c" x="825" y="176">  → LdrpValidateUserCallTarget</text>
+<text class="c" x="825" y="198" fill="#f85149">Bypass: valid forwarders, pure-RET chains</text>
+
+<!-- CET -->
+<rect class="cet" x="30" y="235" width="370" height="165" rx="8"/>
+<text class="h" x="215" y="260" text-anchor="middle" fill="#d2a8ff">CET — Control-flow Enforcement (Win 11)</text>
+<text class="c" x="45" y="283" fill="#d2a8ff">Shadow Stack (PTE.SS=1):</text>
+<text class="c" x="45" y="301" fill="#d2a8ff">  CALL → push ret addr to BOTH stacks</text>
+<text class="c" x="45" y="319" fill="#d2a8ff">  RET  → pop both; mismatch → #CP (vec 21)</text>
+<text class="c" x="45" y="341" fill="#d2a8ff">IBT: CALL [rax] → must hit ENDBR64</text>
+<text class="c" x="45" y="359">HW: Intel TigerLake+ / AMD Zen 3+</text>
+<text class="c" x="45" y="377" fill="#3fb950">Strongest: hardware-enforced, no ROP bypass</text>
+<text class="c" x="45" y="395" fill="#8b949e">EXE needs IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT</text>
+
+<!-- ACG -->
+<rect class="acg" x="420" y="235" width="370" height="165" rx="8"/>
+<text class="h" x="605" y="260" text-anchor="middle" fill="#f85149">ACG — Arbitrary Code Guard (Win 10)</text>
+<text class="c" x="435" y="283" fill="#f85149">VirtualAlloc(PAGE_EXECUTE_*) → BLOCKED</text>
+<text class="c" x="435" y="301" fill="#f85149">VirtualProtect to +X → BLOCKED</text>
+<text class="c" x="435" y="323">Only VadImageMap (signed section) → X allowed</text>
+<text class="c" x="435" y="341">EPROCESS.MitigationFlags bit 8 (DisableDynamicCode)</text>
+<text class="c" x="435" y="363">Enforced in MiCreateVad + MiProtectVad</text>
+<text class="c" x="435" y="381" fill="#f0883e">One-way sticky — cannot disable once set</text>
+<text class="c" x="435" y="399" fill="#8b949e">Used by: Edge sandbox, Office</text>
+
+<!-- CIG + XFG -->
+<rect class="acg" x="810" y="235" width="360" height="80" rx="8"/>
+<text class="h" x="990" y="260" text-anchor="middle" fill="#f85149">CIG — Code Integrity Guard (Win 10)</text>
+<text class="c" x="825" y="283" fill="#f85149">Only MS-signed DLLs can load</text>
+<text class="c" x="825" y="301">LdrpCheckBinaryMicrosoftSigned → 0xC0000428</text>
+
+<rect class="xfg" x="810" y="325" width="360" height="75" rx="8"/>
+<text class="h" x="990" y="350" text-anchor="middle" fill="#f0883e">XFG — eXtended Flow Guard (Win 11)</text>
+<text class="c" x="825" y="373" fill="#f0883e">CFG + type hash (16x bitmap, 8 bytes/fn)</text>
+<text class="c" x="825" y="391" fill="#f0883e">Defeats type confusion on function ptrs</text>
+
+<!-- EPROCESS.MitigationFlags -->
+<rect class="info" x="30" y="420" width="560" height="220" rx="8"/>
+<text class="h" x="310" y="445" text-anchor="middle">EPROCESS.MitigationFlags — Key Bits (32-bit)</text>
+<text class="c" x="45" y="468" fill="#3fb950">bit  0  ControlFlowGuardEnabled          // CFG</text>
+<text class="c" x="45" y="486" fill="#58a6ff">bit  4  ForceRelocateImages              // ASLR</text>
+<text class="c" x="45" y="504" fill="#58a6ff">bit  5  HighEntropyASLREnabled           // HEASLR</text>
+<text class="c" x="45" y="522" fill="#f85149">bit  8  DisableDynamicCode               // ACG</text>
+<text class="c" x="45" y="540">bit 12  DisallowWin32kSystemCalls        // Win32k filter</text>
+<text class="c" x="45" y="558">bit 16  DisableNonSystemFonts             // font block</text>
+<text class="c" x="45" y="576" fill="#f85149">bit 23  SignatureMitigationOptIn          // CIG</text>
+<text class="c" x="45" y="594">bit 30  RestrictIndirectBranchPrediction  // Spectre</text>
+<text class="c" x="45" y="618" fill="#f0883e">All bits SET-ONLY via PspApplyMitigationOptions</text>
+<text class="c" x="45" y="636" fill="#8b949e">kd> dt nt!_EPROCESS &lt;addr&gt; MitigationFlags</text>
+
+<!-- EPROCESS.MitigationFlags2 -->
+<rect class="info" x="610" y="420" width="560" height="220" rx="8"/>
+<text class="h" x="890" y="445" text-anchor="middle">EPROCESS.MitigationFlags2 — Key Bits</text>
+<text class="c" x="625" y="468">bit  0  EnableExportAddressFilter        // EAF</text>
+<text class="c" x="625" y="486">bit  4  EnableRopStackPivot              // ROP audit</text>
+<text class="c" x="625" y="504">bit  8  EnableRopSimExec                 // ROP sim</text>
+<text class="c" x="625" y="522">bit 10  EnableImportAddressFilter        // IAF</text>
+<text class="c" x="625" y="540">bit 13  SpeculativeStoreBypassDisable    // SSBD</text>
+<text class="c" x="625" y="558" fill="#d2a8ff">bit 14  CetUserShadowStacks              // CET on</text>
+<text class="c" x="625" y="576" fill="#d2a8ff">bit 19  CetUserShadowStacksStrictMode</text>
+<text class="c" x="625" y="594" fill="#d2a8ff">bit 20  BlockNonCetBinaries</text>
+<text class="c" x="625" y="618" fill="#f0883e">Odd bits = Audit variants (log-only)</text>
+<text class="c" x="625" y="636" fill="#8b949e">kd> dt nt!_EPROCESS &lt;addr&gt; MitigationFlags2</text>
+
+<!-- CFG BITMAP DETAIL -->
+<rect class="cfg" x="30" y="660" width="560" height="115" rx="8"/>
+<text class="h" x="310" y="685" text-anchor="middle" fill="#3fb950">CFG Bitmap Mechanics</text>
+<text class="c" x="45" y="708">_GUARD_CFG_DATA: +0x00 GuardFlags +0x04 Bitmap +0x08 Size</text>
+<text class="c" x="45" y="726" fill="#3fb950">MmCfgBitmap: 1 bit per 16 bytes of code</text>
+<text class="c" x="45" y="744">bit[(target - regionBase) / 0x10] == 1 → valid target</text>
+<text class="c" x="45" y="762" fill="#f85149">else → __fastfail(FAST_FAIL_GUARD_ICALL_CHECK_FAILURE)</text>
+
+<!-- SETPROCESSMITIGATIONPOLICY DISPATCH -->
+<rect class="info" x="610" y="660" width="560" height="115" rx="8"/>
+<text class="h" x="890" y="685" text-anchor="middle">SetProcessMitigationPolicy Dispatch</text>
+<text class="c" x="625" y="708">ProcessASLRPolicy → ForceRelocate + HighEntropy</text>
+<text class="c" x="625" y="726">ProcessDynamicCodePolicy → ACG (bit 8)</text>
+<text class="c" x="625" y="744">ProcessSignaturePolicy → CIG (bit 23)</text>
+<text class="c" x="625" y="762">ProcessUserShadowStackPolicy → CET (Flags2 bit 14)</text>
+
+<text class="cap" x="600" y="795" text-anchor="middle">Lesson 09 — Supplementary: DEP/ASLR/CFG/CET/ACG/CIG/XFG overview, EPROCESS.MitigationFlags layout, CFG bitmap</text>
+</svg>

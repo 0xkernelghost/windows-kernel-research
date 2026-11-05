@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" font-family="Consolas, monospace">
+  <rect width="1200" height="750" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">BalanceSetManager, DFSS, AutoBoost Chain &amp; Detection</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">BSM 3 duties | DFSS per-session fairness | AutoBoost transitive chain | Red/Blue signals</text>
+
+  <!-- BALANCESETMANAGER -->
+  <rect x="30" y="65" width="560" height="240" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="310" y="90" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="bold">BalanceSetManager (nt!KeBalanceSetManagerThread)</text>
+  <line x1="40" y1="98" x2="580" y2="98" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="45" y="118" fill="#e6edf3" font-size="8">Priority: 16 (RT)  |  Wakes: ~1s timer  |  WaitReason: WrCpuRateControl</text>
+
+  <rect x="50" y="132" width="520" height="48" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="60" y="150" fill="#f85149" font-size="9" font-weight="bold">Job 1: Starvation Rescue</text>
+  <text x="60" y="168" fill="#7d8590" font-size="7">Walk KiProcessListHead → threads Ready ≥ 4s → boost to 15, 4× quantum, StarvationCount++</text>
+  <text x="60" y="174" fill="#7d8590" font-size="6">KiStarvationThreshold = 0xF0 (240 ticks ≈ 3.75s at 15.625ms/tick). NOT tunable from user mode.</text>
+
+  <rect x="50" y="186" width="520" height="40" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+  <text x="60" y="204" fill="#58a6ff" font-size="9" font-weight="bold">Job 2: Working Set Trim</text>
+  <text x="60" y="218" fill="#7d8590" font-size="7">Walk MmProcessList → WS > target → MmTrimWorkingSet → age out unused pages</text>
+
+  <rect x="50" y="232" width="520" height="40" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="60" y="250" fill="#3fb950" font-size="9" font-weight="bold">Job 3: Kernel Stack Swap</text>
+  <text x="60" y="264" fill="#7d8590" font-size="7">Waiting threads + memory pressure → MmOutSwapKernelStack → State = Transition</text>
+
+  <text x="50" y="292" fill="#f0883e" font-size="7" font-weight="bold">After starvation rescue:</text>
+  <text x="50" y="303" fill="#7d8590" font-size="7">Thread runs ONE quantum (4× normal) at pri 15, then KiQuantumEnd decays. BSM does NOT preempt RT threads.</text>
+
+  <!-- DFSS -->
+  <rect x="610" y="65" width="560" height="240" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="890" y="90" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">DFSS — Dynamic Fair Share Scheduling</text>
+  <line x1="620" y1="98" x2="1160" y2="98" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <text x="625" y="118" fill="#e6edf3" font-size="8">Server-only (nt!KiSchedulerType = KiSchedulerTypeDfss)</text>
+
+  <text x="625" y="142" fill="#58a6ff" font-size="8" font-weight="bold">Mechanism:</text>
+  <text x="635" y="160" fill="#e6edf3" font-size="7">1. Each TS session → KSCHEDULING_GROUP bucket</text>
+  <text x="635" y="176" fill="#e6edf3" font-size="7">2. Bucket accumulates CPU-cycle balance</text>
+  <text x="635" y="192" fill="#f0883e" font-size="7">3. At quantum end: exceeded fair share?</text>
+  <text x="645" y="208" fill="#f85149" font-size="7">   YES → park in Waiting (WrCpuRateControl)</text>
+  <text x="645" y="224" fill="#3fb950" font-size="7">   NO  → normal refill</text>
+  <text x="635" y="240" fill="#e6edf3" font-size="7">4. Replenishment: LP cycles/sec ÷ num_groups</text>
+
+  <text x="625" y="264" fill="#d2a8ff" font-size="8" font-weight="bold">Quantum interaction:</text>
+  <text x="635" y="280" fill="#7d8590" font-size="7">Throttled thread's quantum is FROZEN while parked</text>
+  <text x="635" y="296" fill="#7d8590" font-size="7">Resumes with same Quantum value on refill</text>
+
+  <!-- AUTOBOOST CHAIN -->
+  <rect x="30" y="320" width="560" height="200" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="310" y="345" text-anchor="middle" fill="#f0883e" font-size="12" font-weight="bold">AutoBoost — Transitive Chain &amp; PriorityFloors</text>
+  <line x1="40" y1="353" x2="580" y2="353" stroke="#f0883e" stroke-width="0.5"/>
+
+  <!-- Chain visualization -->
+  <rect x="50" y="365" width="100" height="35" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+  <text x="100" y="380" text-anchor="middle" fill="#58a6ff" font-size="8" font-weight="bold">Thread C</text>
+  <text x="100" y="394" text-anchor="middle" fill="#7d8590" font-size="6">pri 6, holds Lock2</text>
+
+  <rect x="200" y="365" width="100" height="35" rx="4" fill="#1f3a5f" stroke="#f0883e" stroke-width="1"/>
+  <text x="250" y="380" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">Thread A</text>
+  <text x="250" y="394" text-anchor="middle" fill="#7d8590" font-size="6">pri 8, holds Lock1</text>
+
+  <rect x="350" y="365" width="100" height="35" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="400" y="380" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">Thread B</text>
+  <text x="400" y="394" text-anchor="middle" fill="#7d8590" font-size="6">pri 13, waits Lock1</text>
+
+  <!-- Arrows -->
+  <line x1="350" y1="382" x2="305" y2="382" stroke="#f85149" stroke-width="1.5" marker-end="url(#arf)"/>
+  <text x="325" y="375" text-anchor="middle" fill="#f85149" font-size="6">waits</text>
+
+  <line x1="200" y1="382" x2="155" y2="382" stroke="#f0883e" stroke-width="1.5" marker-end="url(#aof)"/>
+  <text x="175" y="375" text-anchor="middle" fill="#f0883e" font-size="6">waits Lock2</text>
+
+  <defs>
+    <marker id="arf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="aof" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker>
+    <marker id="agf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  </defs>
+
+  <text x="50" y="420" fill="#3fb950" font-size="8" font-weight="bold">Result: A boosted to 13, C also boosted to 13 (transitive)</text>
+
+  <text x="50" y="445" fill="#e6edf3" font-size="8" font-weight="bold">PriorityFloors[8] per owner thread:</text>
+  <rect x="50" y="452" width="520" height="18" rx="2" fill="#1f3a5f" stroke="#58a6ff" stroke-width="0.5"/>
+  <text x="60" y="465" fill="#58a6ff" font-size="7">[0]: pri 13  [1]: pri 10  [2]: pri 9  [3]: —  [4]: —  [5]: —  [6]: —  [7]: —</text>
+  <text x="50" y="485" fill="#7d8590" font-size="7">Owner.Priority = max(all entries) = 13. More than 8 waiters → capped at top 8.</text>
+
+  <text x="50" y="505" fill="#d2a8ff" font-size="7" font-weight="bold">Covered locks: Critical Section, SRW Lock, ERESOURCE, Keyed Events (24H2)</text>
+  <text x="50" y="518" fill="#f85149" font-size="7" font-weight="bold">NOT covered: Mutexes (Mutant) — old +1 wake boost only!</text>
+
+  <!-- PITFALLS -->
+  <rect x="610" y="320" width="560" height="200" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="890" y="345" text-anchor="middle" fill="#f0883e" font-size="12" font-weight="bold">7 Pitfalls</text>
+  <line x1="620" y1="353" x2="1160" y2="353" stroke="#f0883e" stroke-width="0.5"/>
+
+  <text x="625" y="373" fill="#f85149" font-size="7" font-weight="bold">1. FG boost depends on Win32PrioritySep</text>
+  <text x="635" y="386" fill="#7d8590" font-size="6">Server 0x18 → FG boost disabled → MMO/music apps: input lag</text>
+
+  <text x="625" y="400" fill="#f85149" font-size="7" font-weight="bold">2. BSM rescue = 4s starvation already</text>
+  <text x="635" y="413" fill="#7d8590" font-size="6">UX is degraded long before rescue fires — design properly</text>
+
+  <text x="625" y="427" fill="#f0883e" font-size="7" font-weight="bold">3. AutoBoost doesn't cover Mutexes</text>
+  <text x="635" y="440" fill="#7d8590" font-size="6">Priority inversion with Mutant objects persists</text>
+
+  <text x="625" y="454" fill="#f0883e" font-size="7" font-weight="bold">4. Quantum stretching via I/O</text>
+  <text x="635" y="467" fill="#7d8590" font-size="6">Async tiny I/O → 1-unit debits → runs indefinitely</text>
+
+  <text x="625" y="481" fill="#58a6ff" font-size="7" font-weight="bold">5. SetThreadPriorityBoost(TRUE) rarely right</text>
+  <text x="635" y="494" fill="#7d8590" font-size="6">Disables ALL boosts — fine for batch, bad for responsive</text>
+
+  <text x="625" y="508" fill="#58a6ff" font-size="7" font-weight="bold">6. EcoQoS overrides priority</text>
+  <text x="635" y="521" fill="#7d8590" font-size="6">E-core scheduling despite high priority — check PowerThrottling</text>
+
+  <!-- DETECTION -->
+  <rect x="30" y="535" width="1140" height="200" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="600" y="560" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">Detection / Red-Team / Blue-Team</text>
+  <line x1="40" y1="568" x2="1160" y2="568" stroke="#f85149" stroke-width="0.5"/>
+
+  <rect x="50" y="578" width="530" height="55" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="60" y="596" fill="#f85149" font-size="8" font-weight="bold">1. Anomalous AutoBoost Chains</text>
+  <text x="60" y="612" fill="#7d8590" font-size="7">PriorityFloors consistently full → heavy lock contention with privileged callers</text>
+  <text x="60" y="626" fill="#7d8590" font-size="7">Possible: malware lock-grab-and-hold to slow scanners</text>
+
+  <rect x="600" y="578" width="550" height="55" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="610" y="596" fill="#f85149" font-size="8" font-weight="bold">2. Quantum-Stretch Detection</text>
+  <text x="610" y="612" fill="#7d8590" font-size="7">Thread runs seconds without event 36 (quantum end) → partial-tick I/O abuse</text>
+  <text x="610" y="626" fill="#7d8590" font-size="7">Benign: event-driven server | Malicious: sandbox-evasion CPU pacing</text>
+
+  <rect x="50" y="640" width="530" height="55" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="60" y="658" fill="#f0883e" font-size="8" font-weight="bold">3. timeBeginPeriod Abuse</text>
+  <text x="60" y="674" fill="#7d8590" font-size="7">Raises tick rate system-wide → analysis tools miscalculate timing</text>
+  <text x="60" y="688" fill="#3fb950" font-size="7">Detect: ETW Microsoft-Windows-Kernel-Power event 53</text>
+
+  <rect x="600" y="640" width="550" height="55" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="610" y="658" fill="#f0883e" font-size="8" font-weight="bold">4. Boost Covert Channel</text>
+  <text x="610" y="674" fill="#7d8590" font-size="7">Thread reads own Priority Current + cooperator signals events at cadences</text>
+  <text x="610" y="688" fill="#7d8590" font-size="7">Low bandwidth, academic — but obscure enough to evade analysis</text>
+
+  <text x="600" y="725" text-anchor="middle" fill="#7d8590" font-size="8">WinDbg: dt nt!_KTHREAD PriorityFloors PriorityDecrement | dp nt!KiStarvationThreshold | dp nt!KiSchedulerType</text>
+</svg>

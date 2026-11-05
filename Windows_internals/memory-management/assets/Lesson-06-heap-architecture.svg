@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .user{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .ntdll{fill:#3a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .nt{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .sh{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .lfh{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker>
+</defs>
+<rect width="1200" height="750" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Heap Architecture — NTHeap vs LFH vs Segment Heap</text>
+<text class="cap" x="600" y="52" text-anchor="middle">HeapAlloc → RtlAllocateHeap → implementation dispatch | _HEAP layout | _HEAP_SEG_CONTEXT | allocation paths</text>
+
+<!-- API CALL CHAIN -->
+<rect class="user" x="30" y="70" width="350" height="35" rx="6"/>
+<text class="c" x="205" y="93" text-anchor="middle" fill="#58a6ff">HeapAlloc (kernel32 → kernelbase)</text>
+<rect class="ntdll" x="30" y="115" width="350" height="35" rx="6"/>
+<text class="c" x="205" y="138" text-anchor="middle" fill="#d2a8ff">ntdll!RtlAllocateHeap</text>
+<line x1="205" y1="105" x2="205" y2="115" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<!-- DISPATCH -->
+<rect class="info" x="30" y="160" width="350" height="35" rx="6"/>
+<text class="c" x="205" y="183" text-anchor="middle">RtlpAllocateHeapInternal → check heap type</text>
+<line x1="205" y1="150" x2="205" y2="160" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<!-- TWO BRANCHES -->
+<line x1="120" y1="195" x2="120" y2="215" stroke="#f85149" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="300" y1="195" x2="300" y2="215" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<!-- NTHEAP BRANCH -->
+<rect class="nt" x="15" y="218" width="220" height="30" rx="5"/>
+<text class="c" x="125" y="238" text-anchor="middle" fill="#f85149">NTHeap (_HEAP)</text>
+<rect class="lfh" x="15" y="258" width="220" height="30" rx="5"/>
+<text class="c" x="125" y="278" text-anchor="middle" fill="#f0883e">LFH front-end (if active)</text>
+<rect class="info" x="15" y="298" width="220" height="30" rx="5"/>
+<text class="c" x="125" y="318" text-anchor="middle">FreeLists[128] backend</text>
+<line x1="125" y1="248" x2="125" y2="258" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="125" y1="288" x2="125" y2="298" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<!-- SEGMENT HEAP BRANCH -->
+<rect class="sh" x="250" y="218" width="220" height="30" rx="5"/>
+<text class="c" x="360" y="238" text-anchor="middle" fill="#3fb950">Segment Heap (_SEGMENT_HEAP)</text>
+<rect class="lfh" x="250" y="258" width="105" height="30" rx="5"/>
+<text class="c" x="303" y="278" text-anchor="middle" fill="#f0883e">LFH ≤16KB</text>
+<rect class="info" x="360" y="258" width="105" height="30" rx="5"/>
+<text class="c" x="413" y="278" text-anchor="middle">VS backend</text>
+<rect class="nt" x="250" y="298" width="220" height="30" rx="5"/>
+<text class="c" x="360" y="318" text-anchor="middle" fill="#f85149">Large >128KB → VirtualAlloc</text>
+<line x1="310" y1="248" x2="310" y2="258" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="410" y1="248" x2="410" y2="258" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<!-- _HEAP STRUCTURE -->
+<rect class="info" x="500" y="70" width="340" height="260" rx="8"/>
+<text class="h" x="670" y="95" text-anchor="middle" fill="#f85149">_HEAP (NTHeap) — 0x2C0 bytes</text>
+<text class="c" x="515" y="118">+0x000 Segment : _HEAP_SEGMENT</text>
+<text class="c" x="515" y="136">+0x070 Entry   : _HEAP_ENTRY (sentinel)</text>
+<text class="c" x="515" y="154">+0x080 SegmentSignature : 0x48484802</text>
+<text class="c" x="515" y="172">+0x0E0 Flags   : HEAP_GROWABLE, ...</text>
+<text class="c" x="515" y="190" fill="#f0883e">+0x0EC EncodeFlagMask : ULONG</text>
+<text class="c" x="515" y="208" fill="#f0883e">+0x0F0 Encoding : _HEAP_ENTRY (XOR key)</text>
+<text class="c" x="515" y="226">+0x104 VirtualMemoryThreshold</text>
+<text class="c" x="515" y="244">+0x108 Signature : 0xEEFFEEFF</text>
+<text class="c" x="515" y="262">+0x160 FreeLists : LIST_ENTRY[128]</text>
+<text class="c" x="515" y="280" fill="#3fb950">+0x180 FrontEndHeap : PVOID (LFH)</text>
+<text class="c" x="515" y="298" fill="#3fb950">+0x18A FrontEndHeapType : 0/1/2</text>
+<text class="c" x="515" y="316">+0x1B0 BlocksIndex : _HEAP_LIST_LOOKUP</text>
+
+<!-- _HEAP_ENTRY -->
+<rect class="info" x="860" y="70" width="310" height="140" rx="8"/>
+<text class="h" x="1015" y="95" text-anchor="middle" fill="#f0883e">_HEAP_ENTRY — 16 bytes</text>
+<text class="c" x="875" y="118">+0x00 PreviousBlockPrivateData</text>
+<text class="c" x="875" y="136">+0x08 Size : USHORT (units of 16B)</text>
+<text class="c" x="875" y="154">+0x0A Flags : HEAP_ENTRY_BUSY</text>
+<text class="c" x="875" y="172">+0x0C PreviousSize : USHORT</text>
+<text class="c" x="875" y="190">+0x0F UnusedBytes : UCHAR</text>
+<text class="c" x="875" y="208" fill="#f0883e">XOR'd with Heap→Encoding on R/W</text>
+
+<!-- _HEAP_SEG_CONTEXT -->
+<rect class="info" x="860" y="225" width="310" height="160" rx="8"/>
+<text class="h" x="1015" y="250" text-anchor="middle" fill="#3fb950">_HEAP_SEG_CONTEXT — 0x80 bytes</text>
+<text class="c" x="875" y="273">+0x00 SegmentMask : ULONG_PTR</text>
+<text class="c" x="875" y="291">+0x10 SegmentPool : _RTL_SRWLOCK</text>
+<text class="c" x="875" y="309">+0x30 FreePageRanges : _RTL_RB_TREE</text>
+<text class="c" x="875" y="327" fill="#f0883e">+0x48 LfhContext : _HEAP_LFH_CONTEXT</text>
+<text class="c" x="875" y="345">+0x58 VsContext  : _HEAP_VS_CONTEXT</text>
+<text class="c" x="875" y="363" fill="#3fb950">Buckets[129] → bitmap subsegments</text>
+<text class="c" x="875" y="381" fill="#8b949e">Random index via RtlRandomEx</text>
+
+<!-- ALLOCATION FLOW -->
+<rect class="info" x="500" y="350" width="670" height="175" rx="8"/>
+<text class="h" x="835" y="375" text-anchor="middle" fill="#e6edf3">Segment Heap Allocation Flow</text>
+<text class="c" x="515" y="398">RtlpAllocateHeapInternal(Heap, Flags, Size)</text>
+<text class="c" x="515" y="416" fill="#f0883e">  size ≤ 0x4000 (16 KB) → LFH bucket (RtlpHpLfhContextAllocate)</text>
+<text class="c" x="515" y="434" fill="#f0883e">    → randomized bit-search in BlockBitmap → atomic set → return</text>
+<text class="c" x="515" y="452">    → fallback: VS backend (RtlpHpVsContextAllocate)</text>
+<text class="c" x="515" y="470" fill="#58a6ff">  0x4000 &lt; size ≤ 0x20000 (128 KB) → VS/bin backend</text>
+<text class="c" x="515" y="488" fill="#f85149">  size &gt; 0x20000 → RtlpHpLargeAlloc → VirtualAlloc direct</text>
+<text class="c" x="515" y="512" fill="#8b949e">  RtlpHpAllocPickPath: hot sizes graduate to LFH via hit-counters</text>
+
+<!-- LFH ACTIVATION -->
+<rect class="info" x="15" y="350" width="465" height="175" rx="8"/>
+<text class="h" x="248" y="375" text-anchor="middle" fill="#f0883e">LFH Activation (NTHeap)</text>
+<text class="c" x="30" y="398">1. Default heap starts as NTHeap, no LFH</text>
+<text class="c" x="30" y="416">2. RtlAllocateHeap called for same size repeatedly</text>
+<text class="c" x="30" y="434" fill="#f0883e">3. After 17 same-size allocs → flip bit in BlocksIndex</text>
+<text class="c" x="30" y="452">4. RtlpActivateLowFragmentationHeap:</text>
+<text class="c" x="30" y="470">   → LFH_HEAP struct + VirtualAlloc subsegment + bitmap</text>
+<text class="c" x="30" y="488" fill="#3fb950">5. O(1) lock-free per-CPU allocations thereafter</text>
+<text class="c" x="30" y="512" fill="#8b949e">Segment Heap LFH: always active, no graduation needed</text>
+
+<!-- SECURITY -->
+<rect class="nt" x="15" y="545" width="465" height="100" rx="8"/>
+<text class="h" x="248" y="570" text-anchor="middle" fill="#f85149">Heap Security Features</text>
+<text class="c" x="30" y="593" fill="#f85149">HeapEnableTerminationOnCorruption (Vista+ default)</text>
+<text class="c" x="30" y="611">Encoded headers: _HEAP_ENTRY XOR'd with Heap→Encoding</text>
+<text class="c" x="30" y="629">SH: metadata separated from data; bitmap random index</text>
+<text class="c" x="30" y="647" fill="#f0883e">ASLR random heap base; guard pages at segment boundaries</text>
+
+<!-- DEBUG -->
+<rect class="info" x="500" y="545" width="340" height="100" rx="8"/>
+<text class="h" x="670" y="570" text-anchor="middle" fill="#d2a8ff">Debug Heap &amp; gflags</text>
+<text class="c" x="515" y="593">gflags /p /enable exe /full → PageHeap</text>
+<text class="c" x="515" y="611">Every alloc gets guard page → overflow detect</text>
+<text class="c" x="515" y="629">IFEO GlobalFlag: 0x02000000 (page-heap)</text>
+<text class="c" x="515" y="647" fill="#8b949e">~10x perf cost; dev-only</text>
+
+<!-- VERSION STRIP -->
+<rect class="info" x="860" y="545" width="310" height="100" rx="8"/>
+<text class="h" x="1015" y="570" text-anchor="middle" fill="#7ee787">Version Highlights</text>
+<text class="c" x="875" y="593">XP SP2: LFH introduced (manual)</text>
+<text class="c" x="875" y="611">Vista: LFH auto-activate (17 allocs)</text>
+<text class="c" x="875" y="629">Win 10 1809: Segment Heap opt-in</text>
+<text class="c" x="875" y="647" fill="#8b949e">Win 11: SH default for manifest apps</text>
+
+<!-- PITFALLS -->
+<rect class="info" x="15" y="665" width="1155" height="55" rx="8"/>
+<text class="h" x="593" y="688" text-anchor="middle" fill="#f85149">Key Pitfalls</text>
+<text class="c" x="30" y="708" fill="#f85149">HEAP_NO_SERIALIZE=race</text>
+<text class="c" x="230" y="708" fill="#f0883e">HeapReAlloc moves block</text>
+<text class="c" x="440" y="708" fill="#d2a8ff">HeapFree(NULL)=UB</text>
+<text class="c" x="630" y="708" fill="#58a6ff">PageHeap=10x slow</text>
+<text class="c" x="820" y="708" fill="#f85149">SH bitmap=random adjacency</text>
+
+<text class="cap" x="600" y="745" text-anchor="middle">Lesson 06 — Supplementary: Heap architecture, _HEAP/_HEAP_SEG_CONTEXT layouts, allocation flows, LFH activation, security</text>
+</svg>

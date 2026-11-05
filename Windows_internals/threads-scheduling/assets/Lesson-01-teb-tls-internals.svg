@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" font-family="Consolas, monospace">
+  <rect width="1100" height="650" fill="#0d1117"/>
+  <text x="550" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">TEB Internals — TLS, ClientId, GUI Conversion, CID Table</text>
+  <text x="550" y="48" text-anchor="middle" fill="#7d8590" font-size="10">gs:[0] → Self → TEB | PEB at +0x060 | TlsSlots[64] + TlsExpansion[1024]</text>
+
+  <defs>
+    <marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ag2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+    <marker id="ap2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker>
+  </defs>
+
+  <!-- TEB layout -->
+  <rect x="30" y="70" width="350" height="380" rx="8" fill="#3a1f3a" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="205" y="95" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">_TEB (gs:[0], ~8 KiB)</text>
+  <line x1="40" y1="103" x2="370" y2="103" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="50" y="123" fill="#3fb950" font-size="8">+0x000 NtTib.Self = &amp;TEB  (circular ref)</text>
+  <text x="50" y="143" fill="#e6edf3" font-size="8">+0x008 StackBase / +0x010 StackLimit</text>
+  <text x="50" y="163" fill="#f85149" font-size="8" font-weight="bold">+0x040 ClientId (PID, TID) ← WRITABLE!</text>
+  <text x="50" y="183" fill="#e6edf3" font-size="8">+0x058 ThreadLocalStoragePointer</text>
+  <text x="50" y="203" fill="#f0883e" font-size="8" font-weight="bold">+0x060 ProcessEnvironmentBlock → PEB</text>
+  <text x="50" y="223" fill="#e6edf3" font-size="8">+0x068 LastErrorValue (GetLastError)</text>
+  <text x="50" y="243" fill="#e6edf3" font-size="8">+0x1480 LastStatusValue (NTSTATUS)</text>
+  <text x="50" y="263" fill="#58a6ff" font-size="8" font-weight="bold">+0x1750 TlsSlots[64]  (static)</text>
+  <text x="50" y="283" fill="#58a6ff" font-size="8" font-weight="bold">+0x1AC0 TlsExpansionSlots (1024 extra)</text>
+  <text x="50" y="313" fill="#d2a8ff" font-size="8">+0x18B0 InstrumentationCallbackSp</text>
+  <text x="50" y="333" fill="#e6edf3" font-size="8">+0x1748 DeallocationStack</text>
+
+  <text x="50" y="365" fill="#7d8590" font-size="8" font-weight="bold">Access methods:</text>
+  <text x="50" y="385" fill="#e6edf3" font-size="8">NtCurrentTeb()  →  __readgsqword(0x30)</text>
+  <text x="50" y="405" fill="#e6edf3" font-size="8">teb->ProcessEnvironmentBlock  →  PEB</text>
+  <text x="50" y="425" fill="#7d8590" font-size="7">x86: fs:[0x18] = Self, fs:[0x30] = PEB</text>
+  <text x="50" y="440" fill="#7d8590" font-size="7">x64: gs:[0x30] = Self, gs:[0x60] = PEB</text>
+
+  <!-- TLS diagram -->
+  <rect x="410" y="70" width="340" height="200" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="580" y="95" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">TLS Architecture</text>
+  <line x1="420" y1="103" x2="740" y2="103" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <text x="430" y="125" fill="#e6edf3" font-size="8">__declspec(thread) int myVar;</text>
+  <text x="430" y="145" fill="#7d8590" font-size="7">Linker emits _tls_index → assigned at load</text>
+
+  <text x="430" y="170" fill="#e6edf3" font-size="8">Access:</text>
+  <text x="440" y="190" fill="#3fb950" font-size="7">*(*(TEB->ThreadLocalStoragePointer + _tls_index) + offset)</text>
+
+  <text x="430" y="215" fill="#e6edf3" font-size="8">TlsAlloc() → slots 0..63 (static array)</text>
+  <text x="430" y="235" fill="#e6edf3" font-size="8">Index 64..1087 → TlsExpansionSlots</text>
+  <text x="430" y="255" fill="#7d8590" font-size="7">Expansion allocated lazily as single heap block</text>
+
+  <!-- PspCidTable -->
+  <rect x="410" y="290" width="340" height="160" rx="8" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="580" y="315" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">PspCidTable — PID/TID Allocation</text>
+  <line x1="420" y1="323" x2="740" y2="323" stroke="#3fb950" stroke-width="0.5"/>
+
+  <text x="430" y="345" fill="#e6edf3" font-size="8">Global _HANDLE_TABLE (same struct as process handles)</text>
+  <text x="430" y="365" fill="#e6edf3" font-size="8">Indices grow by 4 (low 2 bits = tag)</text>
+  <text x="430" y="385" fill="#e6edf3" font-size="8">→ PIDs/TIDs always multiples of 4</text>
+  <text x="430" y="405" fill="#f0883e" font-size="8">TID space is GLOBAL — no two threads</text>
+  <text x="430" y="425" fill="#f0883e" font-size="8">share a TID, even across processes</text>
+  <text x="430" y="445" fill="#7d8590" font-size="7">PsLookupProcessByProcessId walks this table</text>
+
+  <!-- GUI conversion flow -->
+  <rect x="780" y="70" width="290" height="240" rx="8" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="925" y="95" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">PsConvertToGuiThread</text>
+  <text x="925" y="112" text-anchor="middle" fill="#7d8590" font-size="7">First win32k syscall triggers this</text>
+  <line x1="790" y1="120" x2="1060" y2="120" stroke="#f85149" stroke-width="0.5"/>
+
+  <text x="800" y="142" fill="#e6edf3" font-size="8">1. Grow kernel stack → 60 KiB</text>
+  <text x="800" y="162" fill="#e6edf3" font-size="8">2. Allocate W32THREAD from</text>
+  <text x="815" y="180" fill="#e6edf3" font-size="8">win32k.sys session pool</text>
+  <text x="800" y="200" fill="#f0883e" font-size="8" font-weight="bold">3. Flip ServiceTable:</text>
+  <text x="815" y="218" fill="#e6edf3" font-size="7">KeServiceDescriptorTable</text>
+  <text x="815" y="233" fill="#3fb950" font-size="7">→ KeServiceDescriptorTableShadow</text>
+  <text x="800" y="255" fill="#e6edf3" font-size="8">4. GdiBatchCount = 0</text>
+  <text x="800" y="280" fill="#f85149" font-size="8" font-weight="bold">IRREVERSIBLE — no path back!</text>
+  <text x="800" y="300" fill="#7d8590" font-size="7">win32k syscalls (0x1000+) now reach win32k.sys</text>
+
+  <!-- TID spoofing -->
+  <rect x="780" y="330" width="290" height="120" rx="8" fill="#1c0f0f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="925" y="355" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">TID Spoofing Risk</text>
+  <line x1="790" y1="363" x2="1060" y2="363" stroke="#f85149" stroke-width="0.5"/>
+
+  <text x="800" y="385" fill="#e6edf3" font-size="8">TEB.ClientId is in user VAS</text>
+  <text x="800" y="405" fill="#f85149" font-size="8" font-weight="bold">→ process can overwrite its own TID!</text>
+  <text x="800" y="425" fill="#3fb950" font-size="8">Trust: ETHREAD.Cid (kernel-side)</text>
+  <text x="800" y="445" fill="#7d8590" font-size="7">GetThreadId(h) → NtQueryInformationThread</text>
+
+  <!-- Bottom: CrossThreadFlags -->
+  <rect x="30" y="470" width="1040" height="160" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="550" y="495" text-anchor="middle" fill="#f0883e" font-size="11" font-weight="bold">CrossThreadFlags — Key Bits for Security</text>
+  <line x1="40" y1="503" x2="1060" y2="503" stroke="#f0883e" stroke-width="0.5"/>
+
+  <text x="50" y="525" fill="#58a6ff" font-size="8" font-weight="bold">Bit</text>
+  <text x="100" y="525" fill="#58a6ff" font-size="8" font-weight="bold">Name</text>
+  <text x="350" y="525" fill="#58a6ff" font-size="8" font-weight="bold">Security Impact</text>
+
+  <text x="50" y="545" fill="#e6edf3" font-size="8">0</text>
+  <text x="100" y="545" fill="#e6edf3" font-size="8">Terminated</text>
+  <text x="350" y="545" fill="#7d8590" font-size="8">Thread told to die — still visible briefly</text>
+
+  <text x="50" y="563" fill="#e6edf3" font-size="8">2</text>
+  <text x="100" y="563" fill="#f85149" font-size="8" font-weight="bold">HideFromDebugger</text>
+  <text x="350" y="563" fill="#f85149" font-size="8">Anti-debug: NtSetInformationThread(ThreadHideFromDebugger)</text>
+
+  <text x="50" y="581" fill="#e6edf3" font-size="8">5</text>
+  <text x="100" y="581" fill="#f0883e" font-size="8" font-weight="bold">BreakOnTermination</text>
+  <text x="350" y="581" fill="#f0883e" font-size="8">BSOD if this thread exits — csrss critical threads use this</text>
+
+  <text x="50" y="599" fill="#e6edf3" font-size="8">11</text>
+  <text x="100" y="599" fill="#3fb950" font-size="8" font-weight="bold">SystemThread</text>
+  <text x="350" y="599" fill="#3fb950" font-size="8">PsCreateSystemThread — TEB is NULL, no user stack</text>
+
+  <text x="50" y="620" fill="#7d8590" font-size="7">Updated atomically with InterlockedOr/InterlockedAnd — two threads can race on flag changes</text>
+</svg>

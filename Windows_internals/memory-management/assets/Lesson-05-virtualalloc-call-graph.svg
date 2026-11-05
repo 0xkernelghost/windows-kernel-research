@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .user{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .ntdll{fill:#3a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .kern{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .mm{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .ok{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker>
+</defs>
+<rect width="1200" height="750" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">VirtualAlloc Call Graph &amp; Reserve vs Commit</text>
+<text class="cap" x="600" y="52" text-anchor="middle">User-mode → ntdll syscall → kernel MiAllocateVirtualMemory → VAD insert → optional commit charge + PTE setup</text>
+
+<!-- CALL GRAPH -->
+<rect class="user" x="30" y="70" width="280" height="40" rx="6"/>
+<text class="c" x="170" y="95" text-anchor="middle" fill="#58a6ff">VirtualAllocEx (kernelbase.dll)</text>
+
+<rect class="ntdll" x="30" y="130" width="280" height="40" rx="6"/>
+<text class="c" x="170" y="155" text-anchor="middle" fill="#d2a8ff">NtAllocateVirtualMemory (ntdll)</text>
+
+<rect class="kern" x="30" y="190" width="280" height="40" rx="6"/>
+<text class="c" x="170" y="215" text-anchor="middle" fill="#f85149">KiSystemCall64 → syscall</text>
+
+<rect class="kern" x="30" y="250" width="280" height="40" rx="6"/>
+<text class="c" x="170" y="275" text-anchor="middle" fill="#f85149">nt!NtAllocateVirtualMemory</text>
+
+<rect class="mm" x="30" y="310" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="330" text-anchor="middle" fill="#f0883e">ObReferenceObjectByHandle</text>
+
+<rect class="mm" x="30" y="348" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="368" text-anchor="middle" fill="#f0883e">Acquire AddressCreationLock</text>
+
+<rect class="mm" x="30" y="386" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="406" text-anchor="middle" fill="#f0883e">MiPickVadAddress (if base=NULL)</text>
+
+<rect class="mm" x="30" y="424" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="444" text-anchor="middle" fill="#f0883e">MiCheckForConflictingVad</text>
+
+<rect class="ok" x="30" y="462" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="482" text-anchor="middle" fill="#3fb950">MiAllocateVad → ExAllocatePool</text>
+
+<rect class="ok" x="30" y="500" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="520" text-anchor="middle" fill="#3fb950">MiInsertVad (AVL insert)</text>
+
+<!-- Arrows down -->
+<line x1="170" y1="110" x2="170" y2="130" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="170" x2="170" y2="190" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="230" x2="170" y2="250" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="290" x2="170" y2="310" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="338" x2="170" y2="348" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="376" x2="170" y2="386" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="414" x2="170" y2="424" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="452" x2="170" y2="462" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="490" x2="170" y2="500" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<!-- RESERVE STOPS HERE annotation -->
+<rect x="320" y="490" width="200" height="50" rx="5" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+<text class="c" x="420" y="510" text-anchor="middle" fill="#3fb950">MEM_RESERVE stops</text>
+<text class="c" x="420" y="528" text-anchor="middle" fill="#3fb950">here — VAD only</text>
+<line x1="310" y1="514" x2="322" y2="514" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<!-- COMMIT continues -->
+<rect class="kern" x="30" y="548" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="568" text-anchor="middle" fill="#f85149">MiChargeCommitment (if COMMIT)</text>
+
+<rect class="kern" x="30" y="586" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="606" text-anchor="middle" fill="#f85149">MiMakeProtectionPte (PTE template)</text>
+
+<rect class="kern" x="30" y="624" width="280" height="28" rx="5"/>
+<text class="c" x="170" y="644" text-anchor="middle" fill="#f85149">MiMakePageTableValid (PT pages)</text>
+
+<line x1="170" y1="528" x2="170" y2="548" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="576" x2="170" y2="586" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="170" y1="614" x2="170" y2="624" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<rect x="320" y="586" width="200" height="50" rx="5" fill="#3a2f1f" stroke="#f0883e" stroke-width="1.5"/>
+<text class="c" x="420" y="606" text-anchor="middle" fill="#f0883e">MEM_COMMIT adds:</text>
+<text class="c" x="420" y="624" text-anchor="middle" fill="#f0883e">charge + PTEs + PT pages</text>
+
+<!-- RESERVE VS COMMIT COMPARISON -->
+<rect class="info" x="560" y="70" width="310" height="200" rx="8"/>
+<text class="h" x="715" y="95" text-anchor="middle" fill="#e6edf3">Reserve vs Commit</text>
+<text class="c" x="575" y="120" fill="#3fb950">MEM_RESERVE:</text>
+<text class="c" x="575" y="138" fill="#e6edf3">  VAD created (MemCommit=0)</text>
+<text class="c" x="575" y="156" fill="#e6edf3">  No commit charge taken</text>
+<text class="c" x="575" y="174" fill="#e6edf3">  No page tables populated</text>
+<text class="c" x="575" y="192" fill="#e6edf3">  Access → STATUS_ACCESS_VIOLATION</text>
+<text class="c" x="575" y="216" fill="#f0883e">MEM_COMMIT:</text>
+<text class="c" x="575" y="234" fill="#e6edf3">  MiChargeCommitment (system-wide)</text>
+<text class="c" x="575" y="252" fill="#e6edf3">  Demand-zero PTEs written (Valid=0)</text>
+<text class="c" x="575" y="270" fill="#e6edf3">  First touch → soft fault → page</text>
+
+<!-- FLAGS TABLE -->
+<rect class="info" x="560" y="290" width="310" height="200" rx="8"/>
+<text class="h" x="715" y="315" text-anchor="middle" fill="#e6edf3">Key MEM_* and PAGE_* Flags</text>
+<text class="c" x="575" y="338">MEM_RESERVE    0x2000  Reserve VA</text>
+<text class="c" x="575" y="356">MEM_COMMIT     0x1000  Commit pages</text>
+<text class="c" x="575" y="374">MEM_DECOMMIT   0x4000  Commit→Reserve</text>
+<text class="c" x="575" y="392">MEM_RELEASE    0x8000  Full release</text>
+<text class="c" x="575" y="410">MEM_LARGE_PAGES 0x20M  2MB pages</text>
+<text class="c" x="575" y="434" fill="#3fb950">PAGE_READWRITE      0x04</text>
+<text class="c" x="575" y="452" fill="#58a6ff">PAGE_EXECUTE_READ   0x20</text>
+<text class="c" x="575" y="470" fill="#f85149">PAGE_EXECUTE_READWRITE 0x40 ← RWX!</text>
+<text class="c" x="575" y="488" fill="#f0883e">PAGE_GUARD           0x100 single-shot</text>
+
+<!-- NATIVE EQUIVALENTS -->
+<rect class="info" x="890" y="70" width="280" height="160" rx="8"/>
+<text class="h" x="1030" y="95" text-anchor="middle" fill="#d2a8ff">Native Equivalents</text>
+<text class="c" x="905" y="118">VirtualAllocEx → NtAllocateVM</text>
+<text class="c" x="905" y="136">VirtualProtectEx → NtProtectVM</text>
+<text class="c" x="905" y="154">VirtualQueryEx → NtQueryVM</text>
+<text class="c" x="905" y="172">VirtualFreeEx → NtFreeVM</text>
+<text class="c" x="905" y="190">VirtualLock → NtLockVM</text>
+<text class="c" x="905" y="218" fill="#d2a8ff">Win10: NtAllocateVMEx (extended)</text>
+
+<!-- PLACEHOLDER FLOW -->
+<rect class="info" x="890" y="250" width="280" height="240" rx="8"/>
+<text class="h" x="1030" y="275" text-anchor="middle" fill="#58a6ff">Placeholders (Win 10 1803+)</text>
+<text class="c" x="905" y="298">VirtualAlloc2(PLACEHOLDER)</text>
+<text class="c" x="905" y="316">  → reserve splittable VA</text>
+<text class="c" x="905" y="340">VirtualFree(PRESERVE_PLACEHOLDER)</text>
+<text class="c" x="905" y="358">  → split into sub-ranges</text>
+<text class="c" x="905" y="382">MapViewOfFile3(REPLACE_PH)</text>
+<text class="c" x="905" y="400">  → swap placeholder with map</text>
+<text class="c" x="905" y="424">UnmapViewOfFile2(PRESERVE_PH)</text>
+<text class="c" x="905" y="442">  → back to placeholder</text>
+<text class="c" x="905" y="466">VirtualFree(COALESCE_PH)</text>
+<text class="c" x="905" y="484">  → merge back to single VAD</text>
+
+<!-- PROTECTION ENCODING -->
+<rect class="info" x="560" y="510" width="610" height="140" rx="8"/>
+<text class="h" x="865" y="535" text-anchor="middle" fill="#f0883e">MM_PROTECT_* Encoding (5-bit VAD Protection field)</text>
+<text class="c" x="575" y="558">Index 0-7:  base protections (NoAccess..ExecuteWriteCopy)</text>
+<text class="c" x="575" y="576">Index 8-15: base + PAGE_NOCACHE</text>
+<text class="c" x="575" y="594">Index 16-23: base + PAGE_GUARD</text>
+<text class="c" x="575" y="612">Index 24-31: base + PAGE_WRITECOMBINE</text>
+<text class="c" x="575" y="636" fill="#f0883e">MmProtectToValue[32] → VAD encoding; MmProtectToPteMask[32] → HW PTE bits</text>
+
+<!-- PITFALLS STRIP -->
+<rect class="info" x="30" y="670" width="1140" height="65" rx="8"/>
+<text class="h" x="600" y="693" text-anchor="middle" fill="#f85149">Key Pitfalls</text>
+<text class="c" x="45" y="715" fill="#f85149">DECOMMIT≠RELEASE</text>
+<text class="c" x="220" y="715" fill="#f0883e">PAGE_GUARD=single-shot</text>
+<text class="c" x="425" y="715" fill="#d2a8ff">Align: base DOWN, size UP</text>
+<text class="c" x="650" y="715" fill="#58a6ff">TOP_DOWN=O(n) VAD</text>
+<text class="c" x="870" y="715" fill="#f85149">AppContainer IL check</text>
+
+<text class="cap" x="600" y="745" text-anchor="middle">Lesson 05 — Supplementary: VirtualAlloc call graph, reserve vs commit, flags, placeholders, MM_PROTECT encoding</text>
+</svg>

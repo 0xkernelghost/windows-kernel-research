@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h2{font:600 13px "Segoe UI",sans-serif;fill:#8b949e}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .atk{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .def{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .iso{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .edr{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .ver{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+</defs>
+<rect width="1200" height="800" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Object Manager — Security, Forensics &amp; Isolation</text>
+<text class="cap" x="600" y="52" text-anchor="middle">BNO squatting | Symlink attacks | Type confusion | ObRegisterCallbacks | Per-session &amp; AppContainer isolation</text>
+
+<!-- ATTACK: BNO SQUATTING -->
+<rect class="atk" x="30" y="70" width="370" height="165" rx="8"/>
+<text class="h" x="215" y="95" text-anchor="middle" fill="#f85149">Attack: BNO Squatting</text>
+<text class="c" x="45" y="118" fill="#f85149">Malicious process pre-creates named object</text>
+<text class="c" x="45" y="136" fill="#f85149">in \BaseNamedObjects BEFORE legitimate app</text>
+<text class="c" x="45" y="160">CreateMutex(L"Global\\AppSingleton")</text>
+<text class="c" x="45" y="178">  → legitimate app fails: NAME_COLLISION</text>
+<text class="c" x="45" y="200" fill="#f85149">Impact: DoS (app won't start) or</text>
+<text class="c" x="45" y="218" fill="#f85149">data injection (shared section takeover)</text>
+<text class="c" x="45" y="230" fill="#8b949e">Mitigation: per-session BNO + AppContainer</text>
+
+<!-- ATTACK: SYMLINK ATTACK -->
+<rect class="atk" x="420" y="70" width="370" height="165" rx="8"/>
+<text class="h" x="605" y="95" text-anchor="middle" fill="#f85149">Attack: Symlink in \??</text>
+<text class="c" x="435" y="118" fill="#f85149">Create symlink: \??\X: → \Device\SensitiveObj</text>
+<text class="c" x="435" y="136" fill="#f85149">Privileged process opens X:\file by name</text>
+<text class="c" x="435" y="160">ObpLookupObjectName follows symlink</text>
+<text class="c" x="435" y="178">  → privileged caller accesses wrong object</text>
+<text class="c" x="435" y="200" fill="#f85149">Impact: privilege escalation</text>
+<text class="c" x="435" y="218" fill="#3fb950">Defense: OBJ_DONT_REPARSE (0x1000)</text>
+<text class="c" x="435" y="230" fill="#8b949e">Fail if symlink encountered during parse</text>
+
+<!-- ATTACK: TYPE CONFUSION -->
+<rect class="atk" x="810" y="70" width="360" height="165" rx="8"/>
+<text class="h" x="990" y="95" text-anchor="middle" fill="#f85149">Attack: Type Confusion (pre-RS1)</text>
+<text class="c" x="825" y="118" fill="#f85149">_OBJECT_HEADER.TypeIndex was PLAIN byte</text>
+<text class="c" x="825" y="136" fill="#f85149">Pool spray + overwrite TypeIndex</text>
+<text class="c" x="825" y="160">Kernel invokes wrong type's procedures</text>
+<text class="c" x="825" y="178">  DeleteProcedure(wrong_body) → arbitrary call</text>
+<text class="c" x="825" y="200" fill="#3fb950">Fix: Win 10 RS1 (1607) — TypeIndex XOR'd</text>
+<text class="c" x="825" y="218" fill="#3fb950">  with ObHeaderCookie (random per-boot)</text>
+<text class="c" x="825" y="230" fill="#8b949e">Must know cookie to forge valid TypeIndex</text>
+
+<!-- PER-SESSION ISOLATION -->
+<rect class="iso" x="30" y="255" width="560" height="180" rx="8"/>
+<text class="h" x="310" y="280" text-anchor="middle" fill="#58a6ff">Per-Session BNO Isolation</text>
+<text class="c" x="45" y="303" fill="#58a6ff">Session 0 (services):</text>
+<text class="c" x="45" y="321">  \BaseNamedObjects\Foo           (global scope)</text>
+<text class="c" x="45" y="345" fill="#58a6ff">Session 1 (user):</text>
+<text class="c" x="45" y="363">  \Sessions\1\BaseNamedObjects\Foo (session-local)</text>
+<text class="c" x="45" y="387" fill="#58a6ff">Symlink aliases in per-session dir:</text>
+<text class="c" x="45" y="405">  Global\  → \BaseNamedObjects         (cross-session)</text>
+<text class="c" x="45" y="423">  Local\   → \Sessions\N\BNO           (self-loop trick)</text>
+<text class="c" x="45" y="430" fill="#8b949e">  Session\ → \Sessions\N\BNO           (Win 10+ clarity)</text>
+
+<!-- APPCONTAINER ISOLATION -->
+<rect class="iso" x="610" y="255" width="560" height="180" rx="8"/>
+<text class="h" x="890" y="280" text-anchor="middle" fill="#58a6ff">AppContainer Namespace Isolation</text>
+<text class="c" x="625" y="303" fill="#58a6ff">\Sessions\N\AppContainerNamedObjects\&lt;PackageSID&gt;</text>
+<text class="c" x="625" y="325">DACL: only package SID has DIRECTORY_TRAVERSE</text>
+<text class="c" x="625" y="345">Even same-session processes cannot cross-access</text>
+<text class="c" x="625" y="369" fill="#58a6ff">ShadowDirectory → \Sessions\N\BaseNamedObjects</text>
+<text class="c" x="625" y="389">  Non-existent name → fall through to parent</text>
+<text class="c" x="625" y="409">  \\.\PIPE\foo works via shadow (named-pipe NS)</text>
+<text class="c" x="625" y="427" fill="#8b949e">Cryptographic isolation at OB layer — no FS involved</text>
+
+<!-- EDR / ObRegisterCallbacks -->
+<rect class="edr" x="30" y="455" width="560" height="150" rx="8"/>
+<text class="h" x="310" y="480" text-anchor="middle" fill="#d2a8ff">EDR Telemetry: ObRegisterCallbacks</text>
+<text class="c" x="45" y="503" fill="#d2a8ff">Pre/Post callbacks on handle operations:</text>
+<text class="c" x="45" y="521">  OB_OPERATION_HANDLE_CREATE    → intercept NtOpenProcess</text>
+<text class="c" x="45" y="539">  OB_OPERATION_HANDLE_DUPLICATE → intercept DuplicateHandle</text>
+<text class="c" x="45" y="561" fill="#d2a8ff">Supported types: Process, Thread, Desktop</text>
+<text class="c" x="45" y="579" fill="#8b949e">Altitude system: 385000 = unreserved; commercial AV = MS-assigned</text>
+<text class="c" x="45" y="597" fill="#f85149">Dual-use: same hook surface used by rootkits to strip handles</text>
+
+<!-- FORENSICS -->
+<rect class="def" x="610" y="455" width="560" height="150" rx="8"/>
+<text class="h" x="890" y="480" text-anchor="middle" fill="#3fb950">Forensic Commands</text>
+<text class="c" x="625" y="503" fill="#3fb950">!handle &lt;pid&gt;</text>
+<text class="h2" x="770" y="503">All objects a process holds</text>
+<text class="c" x="625" y="521" fill="#3fb950">!object \BaseNamedObjects</text>
+<text class="h2" x="820" y="521">Named objects (squatting check)</text>
+<text class="c" x="625" y="539" fill="#3fb950">!poolfind 'corP'</text>
+<text class="h2" x="790" y="539">Recover unlinked EPROCESS (rootkit)</text>
+<text class="c" x="625" y="557" fill="#3fb950">dt nt!_OBJECT_HEADER &lt;addr-0x30&gt;</text>
+<text class="h2" x="890" y="557">Raw header inspection</text>
+<text class="c" x="625" y="579" fill="#3fb950">!obtrace &lt;addr&gt;</text>
+<text class="h2" x="780" y="579">Object reference trace log</text>
+<text class="c" x="625" y="597" fill="#8b949e">Pool tag scanning: 'Proc', 'File', 'Even' per type</text>
+
+<!-- VERSION TIMELINE -->
+<rect class="ver" x="30" y="625" width="1140" height="80" rx="8"/>
+<text class="h" x="600" y="650" text-anchor="middle" fill="#f0883e">Version Timeline — Object Manager Security Evolution</text>
+<text class="c" x="45" y="673" fill="#f0883e">Win 7</text>
+<text class="c" x="100" y="673">Plain TypeIndex (type confusion trivial)</text>
+<text class="c" x="365" y="673" fill="#f0883e">Win 8</text>
+<text class="c" x="415" y="673">AppContainer NS, strict per-session BNO</text>
+<text class="c" x="45" y="693" fill="#f0883e">Win 10 RS1</text>
+<text class="c" x="135" y="693">TypeIndex cookie (XOR + ObHeaderCookie)</text>
+<text class="c" x="365" y="693" fill="#f0883e">Win 10 RS3</text>
+<text class="c" x="455" y="693">37 hash buckets (was 11)</text>
+<text class="c" x="630" y="693" fill="#f0883e">Win 11 22H2</text>
+<text class="c" x="740" y="693">Cached HashValue per entry</text>
+<text class="c" x="940" y="693" fill="#f0883e">Win 11 23H2</text>
+<text class="c" x="1045" y="693">Audit suppressed bit</text>
+
+<!-- PITFALLS -->
+<rect class="info" x="30" y="720" width="1140" height="50" rx="8"/>
+<text class="h" x="600" y="745" text-anchor="middle">Key Pitfalls</text>
+<text class="c" x="45" y="762" fill="#f85149">OBJ_KERNEL_HANDLE forgotten → dangling handle</text>
+<text class="c" x="370" y="762" fill="#f85149">ObDeref vs ZwClose mismatch → ref leak/corruption</text>
+<text class="c" x="730" y="762" fill="#f85149">NtQueryDirectoryObject sentinel missing → uninit read</text>
+
+<text class="cap" x="600" y="790" text-anchor="middle">Lesson 01 — Supplementary: Attacks, per-session &amp; AppContainer isolation, EDR hooks, forensics, version timeline</text>
+</svg>

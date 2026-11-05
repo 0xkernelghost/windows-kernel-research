@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" font-family="Consolas, monospace">
+  <rect width="1200" height="780" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">KiSwapContext — 10-Step Annotated Flow (x64)</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">cli → save nonvols → lazy FPU → save RSP → load RSP → update KPRCB → TEB → CR3? → restore FPU → restore nonvols → sti → ret</text>
+
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  </defs>
+
+  <!-- OUTGOING THREAD (left column) -->
+  <rect x="30" y="65" width="370" height="415" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="215" y="90" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">OUTGOING THREAD (save)</text>
+  <line x1="40" y1="98" x2="390" y2="98" stroke="#f85149" stroke-width="0.5"/>
+
+  <rect x="50" y="108" width="330" height="32" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="215" y="129" text-anchor="middle" fill="#f85149" font-size="9" font-weight="bold">cli — IF=0 (atomic window)</text>
+
+  <line x1="215" y1="140" x2="215" y2="152" stroke="#f85149" stroke-width="1" marker-end="url(#ar)"/>
+
+  <rect x="50" y="155" width="330" height="50" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="215" y="174" text-anchor="middle" fill="#e6edf3" font-size="8" font-weight="bold">(1) Save nonvolatile regs</text>
+  <text x="215" y="194" text-anchor="middle" fill="#7d8590" font-size="7">RBX, RBP, RSI, RDI, R12-R15 → SwitchFrame on stack</text>
+
+  <line x1="215" y1="205" x2="215" y2="217" stroke="#f85149" stroke-width="1" marker-end="url(#ar)"/>
+
+  <rect x="50" y="220" width="330" height="60" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="215" y="239" text-anchor="middle" fill="#e6edf3" font-size="8" font-weight="bold">(2) Save FPU (lazy check)</text>
+  <text x="215" y="255" text-anchor="middle" fill="#7d8590" font-size="7">if KPRCB.FpuOwner == this thread:</text>
+  <text x="215" y="271" text-anchor="middle" fill="#7d8590" font-size="7">  fxsave/xsave → SwitchFrame.FpuArea</text>
+
+  <line x1="215" y1="280" x2="215" y2="292" stroke="#f85149" stroke-width="1" marker-end="url(#ar)"/>
+
+  <rect x="50" y="295" width="330" height="42" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="215" y="314" text-anchor="middle" fill="#e6edf3" font-size="8" font-weight="bold">(3) Save kernel RSP</text>
+  <text x="215" y="330" text-anchor="middle" fill="#f85149" font-size="7">mov [outgoing.KernelStack], rsp</text>
+
+  <line x1="215" y1="337" x2="215" y2="349" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+
+  <rect x="50" y="352" width="330" height="42" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="215" y="371" text-anchor="middle" fill="#e6edf3" font-size="8" font-weight="bold">(4) Load incoming RSP</text>
+  <text x="215" y="387" text-anchor="middle" fill="#58a6ff" font-size="7">mov rsp, [incoming.KernelStack]</text>
+
+  <line x1="215" y1="394" x2="215" y2="406" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+
+  <rect x="50" y="409" width="330" height="60" rx="4" fill="#2a1f3a" stroke="#d2a8ff" stroke-width="1"/>
+  <text x="215" y="428" text-anchor="middle" fill="#d2a8ff" font-size="8" font-weight="bold">(5) Update KPRCB.CurrentThread</text>
+  <text x="215" y="444" text-anchor="middle" fill="#7d8590" font-size="7">(6) Update TEB pointer in KPCR</text>
+  <text x="215" y="460" text-anchor="middle" fill="#7d8590" font-size="7">mov [KPCR.NtTib.Self], incoming.Teb</text>
+
+  <!-- CR3 SWAP (center) -->
+  <rect x="420" y="65" width="360" height="205" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="600" y="90" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="bold">(7) Cross-Process? CR3 Swap</text>
+  <line x1="430" y1="98" x2="770" y2="98" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="440" y="120" fill="#e6edf3" font-size="8">cmp outgoing.Process, incoming.Process</text>
+  <text x="440" y="140" fill="#3fb950" font-size="8">je same_process → SKIP CR3 (cheapest path)</text>
+  <text x="440" y="165" fill="#f85149" font-size="8">Different process:</text>
+  <text x="450" y="183" fill="#e6edf3" font-size="7">mov cr3, [incoming.Process.DirectoryTableBase]</text>
+  <text x="450" y="201" fill="#7d8590" font-size="7">If PCID enabled: OR with PcidValue → tagged TLB</text>
+  <text x="450" y="219" fill="#7d8590" font-size="7">Without PCID: flushes ALL non-global TLB entries</text>
+  <text x="450" y="240" fill="#f0883e" font-size="7">Cost: hundreds of cycles (PCID) to thousands (no PCID)</text>
+  <text x="450" y="258" fill="#f85149" font-size="7">+ KPTI mitigations add ~50ns per CR3 swap</text>
+
+  <!-- INCOMING THREAD (right column) -->
+  <rect x="800" y="65" width="370" height="415" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="985" y="90" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">INCOMING THREAD (restore)</text>
+  <line x1="810" y1="98" x2="1160" y2="98" stroke="#3fb950" stroke-width="0.5"/>
+
+  <rect x="820" y="155" width="330" height="60" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="985" y="174" text-anchor="middle" fill="#e6edf3" font-size="8" font-weight="bold">(9) Restore FPU (lazy or eager)</text>
+  <text x="985" y="190" text-anchor="middle" fill="#7d8590" font-size="7">if FPU_VALID: fxrstor now</text>
+  <text x="985" y="206" text-anchor="middle" fill="#7d8590" font-size="7">else: set CR0.TS, first FPU → #NM fault → lazy restore</text>
+
+  <line x1="985" y1="215" x2="985" y2="227" stroke="#3fb950" stroke-width="1" marker-end="url(#ag)"/>
+
+  <rect x="820" y="230" width="330" height="50" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="985" y="249" text-anchor="middle" fill="#e6edf3" font-size="8" font-weight="bold">(10) Restore nonvolatile regs</text>
+  <text x="985" y="269" text-anchor="middle" fill="#7d8590" font-size="7">RBX, RBP, RSI, RDI, R12-R15 ← SwitchFrame</text>
+
+  <line x1="985" y1="280" x2="985" y2="292" stroke="#3fb950" stroke-width="1" marker-end="url(#ag)"/>
+
+  <rect x="820" y="295" width="330" height="32" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="985" y="316" text-anchor="middle" fill="#3fb950" font-size="9" font-weight="bold">sti — IF=1 (interrupts resume)</text>
+
+  <line x1="985" y1="327" x2="985" y2="339" stroke="#3fb950" stroke-width="1" marker-end="url(#ag)"/>
+
+  <rect x="820" y="342" width="330" height="32" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="2"/>
+  <text x="985" y="363" text-anchor="middle" fill="#3fb950" font-size="9" font-weight="bold">ret → incoming thread's caller</text>
+
+  <!-- Cycle accounting note -->
+  <rect x="820" y="400" width="330" height="70" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="985" y="418" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">Cycle Accounting</text>
+  <text x="830" y="436" fill="#7d8590" font-size="7">Switch-out: CycleTime += TSC - KPRCB.StartCycles</text>
+  <text x="830" y="454" fill="#7d8590" font-size="7">Switch-in:  KPRCB.StartCycles = rdtscp()</text>
+  <text x="830" y="466" fill="#7d8590" font-size="7">→ NtQueryInformationThread(ThreadCycleTime)</text>
+
+  <!-- COST BREAKDOWN -->
+  <rect x="30" y="495" width="560" height="270" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="310" y="520" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">Context Switch Cost Breakdown</text>
+  <line x1="40" y1="528" x2="580" y2="528" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <rect x="50" y="540" width="230" height="60" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+  <text x="165" y="558" text-anchor="middle" fill="#58a6ff" font-size="8" font-weight="bold">Regs save/restore</text>
+  <text x="165" y="575" text-anchor="middle" fill="#7d8590" font-size="7">~16 nonvol regs</text>
+  <text x="165" y="590" text-anchor="middle" fill="#3fb950" font-size="8">Tens of cycles</text>
+
+  <rect x="300" y="540" width="270" height="60" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="435" y="558" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">FXSAVE/XSAVE/XRSTOR</text>
+  <text x="435" y="575" text-anchor="middle" fill="#7d8590" font-size="7">512B (SSE) → 10KB (AMX)</text>
+  <text x="435" y="590" text-anchor="middle" fill="#f0883e" font-size="8">150-1000 ns</text>
+
+  <rect x="50" y="610" width="230" height="60" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="165" y="628" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">CR3 swap + TLB</text>
+  <text x="165" y="645" text-anchor="middle" fill="#7d8590" font-size="7">PCID: hundreds; No PCID: thousands</text>
+  <text x="165" y="660" text-anchor="middle" fill="#f85149" font-size="8">+ 50ns KPTI each way</text>
+
+  <rect x="300" y="610" width="270" height="60" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="435" y="628" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">Cache pollution (L1/L2/LLC)</text>
+  <text x="435" y="645" text-anchor="middle" fill="#7d8590" font-size="7">Variable — often dominant</text>
+  <text x="435" y="660" text-anchor="middle" fill="#f85149" font-size="8">Cross-NUMA: 5-10 µs</text>
+
+  <rect x="50" y="680" width="520" height="35" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="310" y="702" text-anchor="middle" fill="#3fb950" font-size="9" font-weight="bold">Same-process: ~500ns bare, ~1.5µs e2e | Cross-process: 2-4x | NUMA: 5-10µs | Mitigated: ~2x</text>
+
+  <rect x="50" y="725" width="520" height="30" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="310" y="745" text-anchor="middle" fill="#7d8590" font-size="7">Lazy FPU: skip fxrstor → set CR0.TS → #NM on first FPU → handler restores. Saves 200ns→2µs with AVX-512/AMX</text>
+
+  <!-- PCID & MITIGATIONS -->
+  <rect x="610" y="495" width="560" height="270" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="890" y="520" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="bold">PCID &amp; Meltdown/Spectre Mitigations</text>
+  <line x1="620" y1="528" x2="1160" y2="528" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="630" y="550" fill="#e6edf3" font-size="8" font-weight="bold">PCID (Process Context Identifier):</text>
+  <text x="640" y="568" fill="#7d8590" font-size="7">Tags TLB entries with 12-bit PCID from _KPROCESS.PcidValue</text>
+  <text x="640" y="584" fill="#7d8590" font-size="7">Up to 4096 PCIDs; Windows recycles aggressively</text>
+  <text x="640" y="600" fill="#7d8590" font-size="7">CR3 write with new PCID preserves old PCID's TLB entries</text>
+  <text x="640" y="616" fill="#3fb950" font-size="7">INVPCID: selective flush by PCID (TLB shootdowns)</text>
+
+  <line x1="630" y1="628" x2="1150" y2="628" stroke="#30363d" stroke-width="0.5"/>
+
+  <text x="630" y="648" fill="#f85149" font-size="8" font-weight="bold">Meltdown (KPTI):</text>
+  <text x="640" y="664" fill="#7d8590" font-size="7">Per-syscall CR3 swap (user PCID ↔ kernel PCID): ~50ns each</text>
+
+  <text x="630" y="686" fill="#f85149" font-size="8" font-weight="bold">Spectre v2 (IBPB):</text>
+  <text x="640" y="702" fill="#7d8590" font-size="7">Branch predictor barrier on switch to untrusted process: hundreds of ns</text>
+
+  <text x="630" y="724" fill="#f85149" font-size="8" font-weight="bold">MDS (MD_CLEAR):</text>
+  <text x="640" y="740" fill="#7d8590" font-size="7">Clear CPU buffers on kernel exit: tens of ns</text>
+
+  <text x="890" y="760" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">Cumulative: fully-mitigated switch ≈ 2x unmitigated</text>
+</svg>

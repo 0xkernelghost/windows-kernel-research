@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="1200" height="850">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .ses{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .glb{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .app{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .silo{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .priv{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .dev{fill:#1f3a3a;stroke:#56d4dd;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+</defs>
+<rect width="1200" height="850" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Object Manager Namespace Hierarchy</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Per-session BNO | Global vs Local | AppContainer | Silos | Private Namespaces | Per-LUID Device Maps</text>
+
+<!-- ROOT -->
+<rect class="info" x="520" y="65" width="160" height="35" rx="6"/>
+<text class="h" x="600" y="88" text-anchor="middle" fill="#e6edf3">\ (OB Root)</text>
+
+<!-- LINES FROM ROOT -->
+<line x1="500" y1="100" x2="160" y2="130" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="560" y1="100" x2="400" y2="130" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="640" y1="100" x2="640" y2="130" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="700" y1="100" x2="880" y2="130" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="680" y1="100" x2="1080" y2="130" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+
+<!-- BaseNamedObjects (GLOBAL) -->
+<rect class="glb" x="30" y="130" width="260" height="75" rx="6"/>
+<text class="h" x="160" y="155" text-anchor="middle" fill="#3fb950">\BaseNamedObjects</text>
+<text class="c" x="45" y="175">Global\ prefix lands here</text>
+<text class="c" x="45" y="193">System-wide IPC objects</text>
+
+<!-- Sessions -->
+<rect class="ses" x="310" y="130" width="200" height="75" rx="6"/>
+<text class="h" x="410" y="155" text-anchor="middle" fill="#58a6ff">\Sessions</text>
+<text class="c" x="325" y="175">Per-session subtrees</text>
+<text class="c" x="325" y="193">\Sessions\0, \Sessions\1, ...</text>
+
+<!-- Device -->
+<rect class="info" x="530" y="130" width="220" height="75" rx="6"/>
+<text class="h" x="640" y="155" text-anchor="middle">\Device</text>
+<text class="c" x="545" y="175">HarddiskVolume3, CdRom0</text>
+<text class="c" x="545" y="193">Filesystem drivers live here</text>
+
+<!-- ?? / GLOBAL?? -->
+<rect class="dev" x="770" y="130" width="220" height="75" rx="6"/>
+<text class="h" x="880" y="155" text-anchor="middle" fill="#56d4dd">\?? / \GLOBAL??</text>
+<text class="c" x="785" y="175">DOS device map (symlinks)</text>
+<text class="c" x="785" y="193">C: → \Device\HarddiskVolume3</text>
+
+<!-- Silos -->
+<rect class="silo" x="1010" y="130" width="160" height="75" rx="6"/>
+<text class="h" x="1090" y="155" text-anchor="middle" fill="#f0883e">\Silos</text>
+<text class="c" x="1025" y="175">\Silos\&lt;N&gt;\BNO</text>
+<text class="c" x="1025" y="193">Container isolation</text>
+
+<!-- SESSION SUBTREE -->
+<line x1="410" y1="205" x2="250" y2="240" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+<line x1="410" y1="205" x2="560" y2="240" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+
+<!-- Session 0 -->
+<rect class="ses" x="100" y="240" width="300" height="95" rx="6"/>
+<text class="h" x="250" y="265" text-anchor="middle" fill="#58a6ff">\Sessions\0</text>
+<text class="c" x="115" y="285">\Sessions\0\BaseNamedObjects</text>
+<text class="c" x="115" y="303">  → Service session (session 0 isolation)</text>
+<text class="c" x="115" y="321">\Sessions\0\DosDevices\&lt;LUID&gt;</text>
+
+<!-- Session 1 -->
+<rect class="ses" x="420" y="240" width="300" height="95" rx="6"/>
+<text class="h" x="570" y="265" text-anchor="middle" fill="#58a6ff">\Sessions\1</text>
+<text class="c" x="435" y="285">\Sessions\1\BaseNamedObjects</text>
+<text class="c" x="435" y="303">  → User session (no-prefix / Local\ land here)</text>
+<text class="c" x="435" y="321">\Sessions\1\AppContainerNamedObjects</text>
+
+<!-- PER-SESSION BNO DETAIL -->
+<line x1="570" y1="335" x2="400" y2="370" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+<line x1="570" y1="335" x2="740" y2="370" stroke="#d2a8ff" stroke-width="1"/>
+
+<!-- Session 1 BNO objects -->
+<rect class="ses" x="250" y="370" width="300" height="75" rx="6"/>
+<text class="h" x="400" y="395" text-anchor="middle" fill="#58a6ff">\Sessions\1\BaseNamedObjects\*</text>
+<text class="c" x="265" y="415">MyMutex, MyEvent, MySection...</text>
+<text class="c" x="265" y="433">CreateMutex(L"Foo") lands here</text>
+
+<!-- AppContainer subtree -->
+<rect class="app" x="580" y="370" width="340" height="75" rx="6"/>
+<text class="h" x="750" y="395" text-anchor="middle" fill="#d2a8ff">\Sessions\1\AppContainerNamedObjects\</text>
+<text class="c" x="595" y="415">\&lt;PackageSID&gt;\Foo</text>
+<text class="c" x="595" y="433">UWP / Edge sandbox — per-app isolation</text>
+
+<!-- PREFIXES TABLE -->
+<rect class="info" x="30" y="465" width="450" height="130" rx="8"/>
+<text class="h" x="255" y="490" text-anchor="middle">Win32 Prefixes → OB Paths</text>
+<text class="c" x="45" y="515" fill="#3fb950">Global\MyMutex</text>
+<text class="c" x="230" y="515">→ \BaseNamedObjects\MyMutex</text>
+<text class="c" x="45" y="535" fill="#58a6ff">MyMutex (no prefix)</text>
+<text class="c" x="230" y="535">→ \Sessions\&lt;N&gt;\BaseNamedObjects\MyMutex</text>
+<text class="c" x="45" y="555" fill="#58a6ff">Local\MyMutex</text>
+<text class="c" x="230" y="555">→ \Sessions\&lt;N&gt;\BaseNamedObjects\MyMutex</text>
+<text class="c" x="45" y="580" fill="#8b949e">Local\ and no-prefix are IDENTICAL (Win32 alias)</text>
+
+<!-- PER-LUID DEVICE MAP -->
+<rect class="dev" x="500" y="465" width="340" height="130" rx="8"/>
+<text class="h" x="670" y="490" text-anchor="middle" fill="#56d4dd">Per-LUID Device Map</text>
+<text class="c" x="515" y="515">\Sessions\0\DosDevices\&lt;LUID&gt;</text>
+<text class="c" x="515" y="535">EPROCESS.DeviceMap → this directory</text>
+<text class="c" x="515" y="555">User A's Z: invisible to User B</text>
+<text class="c" x="515" y="575">DefineDosDevice creates symlinks here</text>
+<text class="c" x="515" y="590" fill="#8b949e">DDD_NO_BROADCAST_SYSTEM = per-LUID (default)</text>
+
+<!-- PRIVATE NAMESPACE -->
+<rect class="priv" x="860" y="465" width="310" height="130" rx="8"/>
+<text class="h" x="1015" y="490" text-anchor="middle" fill="#f85149">Private Namespace</text>
+<text class="c" x="875" y="515">CreatePrivateNamespaceW()</text>
+<text class="c" x="875" y="535">Gated by boundary descriptor:</text>
+<text class="c" x="875" y="555" fill="#f85149">  Required SIDs + Integrity Level</text>
+<text class="c" x="875" y="575">Invisible to non-matching tokens</text>
+<text class="c" x="875" y="590" fill="#8b949e">Immune to squatting attacks</text>
+
+<!-- SILO REDIRECTION -->
+<rect class="silo" x="30" y="615" width="540" height="100" rx="8"/>
+<text class="h" x="300" y="640" text-anchor="middle" fill="#f0883e">Silo / Container BNO Redirection</text>
+<text class="c" x="45" y="663">\BaseNamedObjects\Foo → \Silos\&lt;N&gt;\BaseNamedObjects\Foo</text>
+<text class="c" x="45" y="683">EPROCESS.Silo holds silo context (Win 10 1607+)</text>
+<text class="c" x="45" y="703">Two containers with identical names → no collision</text>
+
+<!-- DIRECTORY INTERNALS -->
+<rect class="info" x="590" y="615" width="580" height="100" rx="8"/>
+<text class="h" x="880" y="640" text-anchor="middle">_OBJECT_DIRECTORY Internals</text>
+<text class="c" x="605" y="663">37 hash buckets per directory (hard-coded)</text>
+<text class="c" x="605" y="683">Singly-linked chains per bucket</text>
+<text class="c" x="605" y="703">Per-directory shared push-lock — concurrent opens no contention</text>
+
+<!-- VERSION TIMELINE -->
+<rect class="info" x="30" y="730" width="1140" height="105" rx="8"/>
+<text class="h" x="600" y="755" text-anchor="middle">Version Timeline</text>
+<text class="c" x="45" y="778" fill="#f0883e">Win 2000</text><text class="c" x="140" y="778">Single global BNO</text>
+<text class="c" x="345" y="778" fill="#f0883e">XP/2003</text><text class="c" x="425" y="778">Per-session BNO + prefixes</text>
+<text class="c" x="630" y="778" fill="#f0883e">Vista</text><text class="c" x="685" y="778">Private namespaces + boundary desc</text>
+<text class="c" x="935" y="778" fill="#f0883e">Win 7</text><text class="c" x="990" y="778">OBJ_IGNORE_IMPERSONATED_DEVICEMAP</text>
+<text class="c" x="45" y="798" fill="#f0883e">Win 8</text><text class="c" x="110" y="798">AppContainer namespaces</text>
+<text class="c" x="345" y="798" fill="#f0883e">Win 10 1607</text><text class="c" x="450" y="798">OBJ_DONT_REPARSE + Silo redirection</text>
+<text class="c" x="700" y="798" fill="#f0883e">Win 10 1809</text><text class="c" x="810" y="798">Helium/Argon container namespaces</text>
+<text class="c" x="45" y="818" fill="#f0883e">Win 11</text><text class="c" x="110" y="818">Win32App-compat namespace shims for sandboxed Win32 apps</text>
+
+<text class="cap" x="600" y="845" text-anchor="middle">Lesson 04 — Namespace hierarchy, session scoping, Global/Local prefixes, AppContainer, Silos, Private namespaces, per-LUID device maps</text>
+</svg>

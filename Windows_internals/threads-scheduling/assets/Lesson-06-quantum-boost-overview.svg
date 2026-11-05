@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" font-family="Consolas, monospace">
+  <rect width="1200" height="750" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">Quantum, Boost &amp; BalanceSetManager — Overview</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Quantum accounting (3/1 debit) | Wait-completion &amp; foreground boosts | KiQuantumEnd pseudocode | AutoBoost mechanics</text>
+
+  <!-- QUANTUM ACCOUNTING -->
+  <rect x="30" y="65" width="370" height="250" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="215" y="90" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">Quantum Accounting (KeUpdateRunTime)</text>
+  <line x1="40" y1="98" x2="390" y2="98" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <text x="45" y="118" fill="#e6edf3" font-size="8" font-weight="bold">Each clock tick (15.625 ms workstation):</text>
+  <text x="55" y="138" fill="#3fb950" font-size="8">Full tick → KTHREAD.Quantum -= 3</text>
+  <text x="55" y="156" fill="#f0883e" font-size="8">Partial tick (DPC stole time) → -= 1</text>
+  <text x="55" y="174" fill="#f85149" font-size="8">Quantum &lt;= 0 → KiQuantumEnd fires</text>
+
+  <text x="45" y="198" fill="#e6edf3" font-size="8" font-weight="bold">Default quantum values (1/3-tick units):</text>
+  <text x="55" y="216" fill="#58a6ff" font-size="7">Workstation BG: 6 units = 2 ticks ≈ 31 ms</text>
+  <text x="55" y="232" fill="#3fb950" font-size="7">Workstation FG: 18 units = 6 ticks ≈ 94 ms</text>
+  <text x="55" y="248" fill="#d2a8ff" font-size="7">Server:         36 units = 12 ticks ≈ 187 ms</text>
+
+  <text x="45" y="272" fill="#f85149" font-size="7" font-weight="bold">RT threads (pri ≥ 16): NO quantum exhaustion</text>
+  <text x="45" y="288" fill="#7d8590" font-size="7">They run until they block voluntarily</text>
+  <text x="45" y="304" fill="#7d8590" font-size="7">Unit = 1/3 tick, so 6 units = 2 full ticks</text>
+
+  <!-- WAIT COMPLETION BOOSTS -->
+  <rect x="420" y="65" width="370" height="250" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="605" y="90" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">Wait Completion Boosts</text>
+  <line x1="430" y1="98" x2="780" y2="98" stroke="#3fb950" stroke-width="0.5"/>
+
+  <text x="435" y="116" fill="#7d8590" font-size="7">Object               Boost</text>
+  <line x1="430" y1="120" x2="780" y2="120" stroke="#7d8590" stroke-width="0.3"/>
+  <text x="435" y="134" fill="#e6edf3" font-size="7">Mutex/Event/Semaphore   +1</text>
+  <text x="435" y="148" fill="#e6edf3" font-size="7">Timer                   +0</text>
+  <text x="435" y="162" fill="#e6edf3" font-size="7">Disk I/O                +1</text>
+  <text x="435" y="176" fill="#58a6ff" font-size="7">Network/Serial/Pipe     +2</text>
+  <text x="435" y="190" fill="#f0883e" font-size="7">Keyboard/Mouse          +6</text>
+  <text x="435" y="204" fill="#f85149" font-size="7">Audio (IO_SOUND)        +8</text>
+  <text x="435" y="218" fill="#d2a8ff" font-size="7">ALPC server             +2</text>
+
+  <text x="435" y="240" fill="#3fb950" font-size="8" font-weight="bold">Boost formula:</text>
+  <text x="435" y="256" fill="#e6edf3" font-size="7">NewPri = max(CurPri, BasePri + Boost)</text>
+  <text x="435" y="272" fill="#7d8590" font-size="7">Stacking ≤ BasePri + max_individual_boost</text>
+  <text x="435" y="288" fill="#7d8590" font-size="7">Cannot push into RT range (≥ 16)</text>
+  <text x="435" y="304" fill="#f0883e" font-size="7">Exception: BalanceSetManager → ceiling of 15</text>
+
+  <!-- KiQuantumEnd FLOW -->
+  <rect x="810" y="65" width="360" height="250" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="990" y="90" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">KiQuantumEnd Flow</text>
+  <line x1="820" y1="98" x2="1160" y2="98" stroke="#f85149" stroke-width="0.5"/>
+
+  <rect x="830" y="108" width="320" height="26" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="990" y="125" text-anchor="middle" fill="#f85149" font-size="8">Step 1: Decay boost (if Saturation==0)</text>
+
+  <text x="990" y="145" text-anchor="middle" fill="#7d8590" font-size="7">Priority = max(Priority - 1, BasePriority)</text>
+
+  <rect x="830" y="155" width="320" height="26" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+  <text x="990" y="172" text-anchor="middle" fill="#58a6ff" font-size="8">Step 2: Check ReadyListReady bitmap</text>
+
+  <text x="990" y="192" text-anchor="middle" fill="#7d8590" font-size="7">hi = BitScanReverse(bitmap)</text>
+
+  <rect x="830" y="200" width="150" height="26" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="905" y="217" text-anchor="middle" fill="#3fb950" font-size="7">hi &lt; Priority?</text>
+
+  <rect x="1000" y="200" width="150" height="26" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="1075" y="217" text-anchor="middle" fill="#f85149" font-size="7">hi ≥ Priority?</text>
+
+  <text x="905" y="240" text-anchor="middle" fill="#3fb950" font-size="7">→ Refill quantum</text>
+  <text x="905" y="254" text-anchor="middle" fill="#3fb950" font-size="7">→ Keep running</text>
+
+  <text x="1075" y="240" text-anchor="middle" fill="#f85149" font-size="7">→ Preempt current</text>
+  <text x="1075" y="254" text-anchor="middle" fill="#f85149" font-size="7">→ Switch to head</text>
+
+  <text x="830" y="278" fill="#d2a8ff" font-size="7" font-weight="bold">Foreground refill:</text>
+  <text x="830" y="292" fill="#7d8590" font-size="7">PspForegroundQuantum[class] vs PspBackgroundQuantum[class]</text>
+  <text x="830" y="306" fill="#7d8590" font-size="7">KTHREAD.Foreground bit selects which array</text>
+
+  <!-- FOREGROUND BOOST MECHANICS -->
+  <rect x="30" y="330" width="370" height="180" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="215" y="355" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">Foreground Boost Mechanics</text>
+  <line x1="40" y1="363" x2="390" y2="363" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="45" y="383" fill="#e6edf3" font-size="8">Win32k → PsSetForegroundProcess(EPROCESS*)</text>
+  <text x="55" y="400" fill="#7d8590" font-size="7">Sets EPROCESS.Flags2 &amp; ProcessForeground = TRUE</text>
+  <text x="55" y="416" fill="#7d8590" font-size="7">Clears bit on previous foreground process</text>
+
+  <text x="45" y="438" fill="#3fb950" font-size="8" font-weight="bold">Two separate effects:</text>
+  <text x="55" y="456" fill="#58a6ff" font-size="7">1. Quantum refill: FG gets 18 units (3× BG's 6)</text>
+  <text x="55" y="472" fill="#d2a8ff" font-size="7">2. Wake boost: KiUnwaitThread adds +2 if KTHREAD.Foreground</text>
+  <text x="55" y="488" fill="#7d8590" font-size="7">Combined: UI thread → pri 8 + 1(event) + 2(FG) = 11</text>
+  <text x="55" y="504" fill="#7d8590" font-size="7">Decays: 11 → 10 → 9 → 8 over ~250 ms</text>
+
+  <!-- AUTOBOOST MECHANICS -->
+  <rect x="420" y="330" width="370" height="180" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="605" y="355" text-anchor="middle" fill="#f0883e" font-size="11" font-weight="bold">AutoBoost (Win 8+)</text>
+  <line x1="430" y1="363" x2="780" y2="363" stroke="#f0883e" stroke-width="0.5"/>
+
+  <text x="435" y="383" fill="#f0883e" font-size="8" font-weight="bold">Priority Inversion Fix:</text>
+  <text x="445" y="400" fill="#e6edf3" font-size="7">1. Owner acquires CS/SRW/ERESOURCE</text>
+  <text x="445" y="416" fill="#e6edf3" font-size="7">2. High-pri waiter → entry in PriorityFloor[8]</text>
+  <text x="445" y="432" fill="#3fb950" font-size="7">3. Owner.Priority = max(all PriorityFloor[])</text>
+  <text x="445" y="448" fill="#e6edf3" font-size="7">4. Release → recompute floor, drop to Base</text>
+  <text x="445" y="464" fill="#e6edf3" font-size="7">5. Waiter wakes with +1 boost</text>
+
+  <text x="435" y="488" fill="#d2a8ff" font-size="7" font-weight="bold">Transitive:</text>
+  <text x="445" y="504" fill="#7d8590" font-size="7">A waits on B waits on C → C boosted to A's priority</text>
+
+  <!-- KEYBOARD LIFECYCLE -->
+  <rect x="810" y="330" width="360" height="180" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="990" y="355" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">Keyboard Boost Lifecycle</text>
+  <line x1="820" y1="363" x2="1160" y2="363" stroke="#3fb950" stroke-width="0.5"/>
+
+  <text x="825" y="383" fill="#f85149" font-size="7">IRQ → kbdclass DPC → IoCompleteRequest</text>
+  <text x="835" y="399" fill="#f0883e" font-size="7">→ KeSetEvent(IO_KEYBOARD_INCREMENT=6)</text>
+  <text x="835" y="415" fill="#58a6ff" font-size="7">→ csrss raw-input: 8+6 = pri 14</text>
+  <text x="835" y="431" fill="#58a6ff" font-size="7">→ preempts current, processes key</text>
+  <text x="835" y="447" fill="#d2a8ff" font-size="7">→ NtUserPostMessage → GUI thread wake</text>
+  <text x="835" y="463" fill="#3fb950" font-size="7">→ GUI: 8+1(event)+2(FG) = pri 11</text>
+  <text x="835" y="479" fill="#7d8590" font-size="7">→ Decay: 14→...→8 (6 quanta ~190ms)</text>
+  <text x="835" y="495" fill="#7d8590" font-size="7">→ GUI: 11→10→9→8 (3 quanta ~95ms)</text>
+
+  <!-- Win32PrioritySeparation -->
+  <rect x="30" y="525" width="560" height="105" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="310" y="550" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">Win32PrioritySeparation (6-bit)</text>
+  <line x1="40" y1="558" x2="580" y2="558" stroke="#3fb950" stroke-width="0.5"/>
+
+  <text x="45" y="576" fill="#e6edf3" font-size="7">bit 0-1: Quantum length    (0=Short 1=Long 2=OS-default)</text>
+  <text x="45" y="592" fill="#e6edf3" font-size="7">bit 2-3: Variability       (0=Variable 1=Fixed 2=OS-default)</text>
+  <text x="45" y="608" fill="#e6edf3" font-size="7">bit 4-5: Foreground boost  (0=Disabled 1=+1 2=+2 3=Reserved)</text>
+
+  <text x="360" y="576" fill="#3fb950" font-size="7" font-weight="bold">Workstation "Programs": 0x26</text>
+  <text x="360" y="592" fill="#f85149" font-size="7" font-weight="bold">Server / "BG services": 0x18</text>
+  <text x="360" y="608" fill="#f0883e" font-size="7">0x18 on workstation → kills FG responsiveness</text>
+
+  <!-- DECAY + STARVATION -->
+  <rect x="610" y="525" width="560" height="105" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="890" y="550" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">Decay &amp; Starvation Rescue</text>
+  <line x1="620" y1="558" x2="1160" y2="558" stroke="#f85149" stroke-width="0.5"/>
+
+  <text x="625" y="576" fill="#58a6ff" font-size="8" font-weight="bold">Decay:</text>
+  <text x="625" y="592" fill="#7d8590" font-size="7">Priority -= 1 per quantum end until BasePriority</text>
+  <text x="625" y="608" fill="#7d8590" font-size="7">PriorityDecrement tracks remaining boost</text>
+  <text x="625" y="624" fill="#7d8590" font-size="7">Saturation != 0 → skip decay entirely</text>
+
+  <text x="900" y="576" fill="#f85149" font-size="8" font-weight="bold">BalanceSetManager:</text>
+  <text x="900" y="592" fill="#7d8590" font-size="7">Ready ≥ 4s → boost to 15, 4× quantum</text>
+  <text x="900" y="608" fill="#7d8590" font-size="7">KiStarvationThreshold = 0xF0 (240 ticks)</text>
+  <text x="900" y="624" fill="#7d8590" font-size="7">Runs at pri 16 (RT), wakes every ~1s</text>
+
+  <!-- PRACTICAL KNOBS -->
+  <rect x="30" y="645" width="1140" height="95" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="600" y="670" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">Practical Knobs</text>
+  <line x1="40" y1="678" x2="1160" y2="678" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <text x="45" y="696" fill="#3fb950" font-size="7">SetThreadPriorityBoost(h,FALSE) → enable boost (default)</text>
+  <text x="45" y="712" fill="#f0883e" font-size="7">SetThreadPriorityBoost(h,TRUE) → disable boost</text>
+  <text x="45" y="728" fill="#d2a8ff" font-size="7">AvSetMmThreadCharacteristics → MMCSS class</text>
+
+  <text x="400" y="696" fill="#3fb950" font-size="7">timeBeginPeriod(1) → 1ms tick (shortens quanta!)</text>
+  <text x="400" y="712" fill="#58a6ff" font-size="7">Sleep(0) → yield same-pri only, no charge</text>
+  <text x="400" y="728" fill="#f0883e" font-size="7">Sleep(1) → real 15.6ms wait, loses quantum</text>
+
+  <text x="780" y="696" fill="#58a6ff" font-size="7">Win32PrioritySeparation → system-wide tuning</text>
+  <text x="780" y="712" fill="#d2a8ff" font-size="7">EcoQoS → E-core scheduling, overrides priority</text>
+  <text x="780" y="728" fill="#f85149" font-size="7">Job\SchedulingClass → container quantum scaling</text>
+</svg>

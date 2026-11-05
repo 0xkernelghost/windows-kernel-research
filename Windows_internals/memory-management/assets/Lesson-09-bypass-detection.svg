@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#8b949e}
+    .h2{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .atk{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .det{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .acg{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .cig{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .spec{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+</defs>
+<rect width="1200" height="800" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Bypass Classes, VAD Enforcement &amp; Detection</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Per-mitigation bypasses | ACG VAD enforcement | CIG signing levels | Speculation | ETW detection | Pitfalls</text>
+
+<!-- BYPASS SUMMARY TABLE -->
+<rect class="atk" x="30" y="70" width="560" height="185" rx="8"/>
+<text class="h2" x="310" y="95" text-anchor="middle" fill="#f85149">Bypass Classes per Mitigation</text>
+<text class="c" x="45" y="118" fill="#f85149">DEP   → ROP: chain .text gadgets (ret2libc)</text>
+<text class="c" x="45" y="136" fill="#f85149">ASLR  → info-leak: leak ptr → derive base</text>
+<text class="c" x="45" y="154" fill="#f85149">CFG   → valid forwarder / pure-RET ROP</text>
+<text class="c" x="45" y="172" fill="#3fb950">CET   → no known ROP bypass (shadow stack HW)</text>
+<text class="c" x="45" y="190" fill="#f85149">ACG   → preexisting exec code (before policy set)</text>
+<text class="c" x="45" y="208" fill="#3fb950">CIG   → none — DLL must be MS-signed</text>
+<text class="c" x="45" y="226" fill="#3fb950">XFG   → very limited — type hash must match</text>
+<text class="c" x="45" y="248" fill="#8b949e">Layered defense: DEP+ASLR+CFG+CET = ROP near-impossible</text>
+
+<!-- ACG VAD ENFORCEMENT -->
+<rect class="acg" x="610" y="70" width="560" height="185" rx="8"/>
+<text class="h2" x="890" y="95" text-anchor="middle" fill="#d2a8ff">ACG — VAD-Level Enforcement</text>
+<text class="c" x="625" y="118" fill="#d2a8ff">MiCreateVad(proc, base, size, protection):</text>
+<text class="c" x="625" y="136" fill="#d2a8ff">  if DisableDynamicCode &amp;&amp; PAGE_EXECUTE_*</text>
+<text class="c" x="625" y="154" fill="#d2a8ff">     &amp;&amp; !is_signed_image_backed(base)</text>
+<text class="c" x="625" y="172" fill="#f85149">     → STATUS_DYNAMIC_CODE_BLOCKED</text>
+<text class="c" x="625" y="196" fill="#d2a8ff">MiProtectVad(vad, start, size, newProt):</text>
+<text class="c" x="625" y="214" fill="#d2a8ff">  if DisableDynamicCode &amp;&amp; PAGE_EXECUTE_*</text>
+<text class="c" x="625" y="232" fill="#d2a8ff">     &amp;&amp; VadType != VadImageMap</text>
+<text class="c" x="625" y="250" fill="#f85149">     → STATUS_DYNAMIC_CODE_BLOCKED</text>
+
+<!-- CIG SIGNING LEVELS -->
+<rect class="cig" x="30" y="275" width="370" height="155" rx="8"/>
+<text class="h2" x="215" y="300" text-anchor="middle" fill="#58a6ff">CIG — Signing Levels</text>
+<text class="c" x="45" y="323" fill="#58a6ff">Level 0: any (no restriction)</text>
+<text class="c" x="45" y="341" fill="#58a6ff">Level 1: Microsoft + Store</text>
+<text class="c" x="45" y="359" fill="#58a6ff">Level 2: Microsoft only</text>
+<text class="c" x="45" y="377" fill="#58a6ff">Level 3: MS + Store + Driver Catalog</text>
+<text class="c" x="45" y="395" fill="#58a6ff">Level 4: Custom (WDAC policy)</text>
+<text class="c" x="45" y="418" fill="#8b949e">Check: LdrpFindOrMapDll → LdrpCheckBinaryMicrosoftSigned</text>
+
+<!-- XFG TYPE HASH -->
+<rect class="spec" x="420" y="275" width="370" height="155" rx="8"/>
+<text class="h2" x="605" y="300" text-anchor="middle" fill="#f0883e">XFG — Type Hash Dispatch</text>
+<text class="c" x="435" y="323" fill="#f0883e">call __guard_xfg_dispatch_icall_fptr</text>
+<text class="c" x="435" y="341">  target VA = rax &amp; 0x0000FFFFFFFFFFFF</text>
+<text class="c" x="435" y="359">  type hash  = rax &gt;&gt; 48</text>
+<text class="c" x="435" y="381" fill="#3fb950">  MmXfgBitmap[target].hash == type_hash → OK</text>
+<text class="c" x="435" y="399" fill="#f85149">  mismatch → __fastfail (crash)</text>
+<text class="c" x="435" y="421" fill="#8b949e">Bitmap: 8 bytes/function (16x larger than CFG)</text>
+
+<!-- HARDENING TEMPLATE -->
+<rect class="info" x="810" y="275" width="360" height="155" rx="8"/>
+<text class="h2" x="990" y="300" text-anchor="middle">Full Hardening Template (Edge-like)</text>
+<text class="c" x="825" y="323">1. ASLR (HE + ForceRelocate)</text>
+<text class="c" x="825" y="341">2. CFG (/guard:cf + strict)</text>
+<text class="c" x="825" y="359">3. ACG (ProhibitDynamicCode)</text>
+<text class="c" x="825" y="377">4. CIG (MicrosoftSignedOnly)</text>
+<text class="c" x="825" y="395">5. CET (ShadowStack + BlockNonCet)</text>
+<text class="c" x="825" y="413">6. NoChildProcess + NoRemoteImage</text>
+<text class="c" x="825" y="425" fill="#f0883e">All sticky — restart only way to disable</text>
+
+<!-- SPECULATION MITIGATIONS -->
+<rect class="spec" x="30" y="450" width="560" height="155" rx="8"/>
+<text class="h2" x="310" y="475" text-anchor="middle" fill="#f0883e">Speculation Mitigations</text>
+<text class="c" x="45" y="498" fill="#f0883e">KPTI (Meltdown): dual CR3, INVPCID on syscall</text>
+<text class="c" x="45" y="516">IBRS (Spectre v2): MSR write per context switch</text>
+<text class="c" x="45" y="534">STIBP: per-thread / always-on for SMT</text>
+<text class="c" x="45" y="552">Retpoline: indirect-branch thunks (SW)</text>
+<text class="c" x="45" y="570">MDS/TAA: MD_CLEAR + L1 flush</text>
+<text class="c" x="45" y="588" fill="#f85149">Each adds ~5-20% syscall overhead</text>
+<text class="c" x="45" y="600" fill="#8b949e">Get-SpeculationControlSettings | ProcessSpecBypassDisablePolicy</text>
+
+<!-- DETECTION -->
+<rect class="det" x="610" y="450" width="560" height="155" rx="8"/>
+<text class="h2" x="890" y="475" text-anchor="middle" fill="#3fb950">Detection — Mitigation Enumeration</text>
+<text class="c" x="625" y="498" fill="#3fb950">NtQueryInformationProcess(ProcessMitigationPolicy, 52)</text>
+<text class="c" x="625" y="516" fill="#3fb950">  → bitmap mirrors SetProcessMitigationPolicy structs</text>
+<text class="c" x="625" y="538">EDRs poll every second on monitored processes</text>
+<text class="c" x="625" y="556">  detect: weak child, tampering, missing CFG/ACG</text>
+<text class="c" x="625" y="578" fill="#3fb950">ETW: Microsoft-Windows-Threat-Intelligence</text>
+<text class="c" x="625" y="596" fill="#3fb950">  Event 21: mitigation change</text>
+<text class="c" x="625" y="600" fill="#3fb950">  Event 22: mitigation audit</text>
+
+<!-- AUDIT MODE -->
+<rect class="info" x="30" y="625" width="560" height="90" rx="8"/>
+<text class="h2" x="310" y="650" text-anchor="middle">Audit Mode — Log Without Blocking</text>
+<text class="c" x="45" y="673">AuditXxx bits → ETW: Microsoft-Windows-Security-Mitigations</text>
+<text class="c" x="45" y="691">  EventID 11: ROP Stack Pivot Audit</text>
+<text class="c" x="45" y="709">  EventID 12: ROP CallerCheck Audit</text>
+
+<!-- PITFALLS -->
+<rect class="atk" x="610" y="625" width="560" height="150" rx="8"/>
+<text class="h2" x="890" y="650" text-anchor="middle" fill="#f85149">Key Pitfalls</text>
+<text class="c" x="625" y="673" fill="#f85149">1. CFG after entry = too late (need /guard:cf)</text>
+<text class="c" x="625" y="691" fill="#f85149">2. ACG breaks JIT (.NET, V8, Chakra)</text>
+<text class="c" x="625" y="709" fill="#f85149">3. CIG blocks vendor-signed plugins</text>
+<text class="c" x="625" y="727" fill="#f85149">4. CET needs HW (11th gen+) + /CETCOMPAT link</text>
+<text class="c" x="625" y="745" fill="#f0883e">5. Audit mode ≠ security (log-only)</text>
+<text class="c" x="625" y="763" fill="#f0883e">6. Wrong MITIGATION_POLICY size → silently dropped</text>
+
+<text class="cap" x="600" y="795" text-anchor="middle">Lesson 09 — Supplementary: Bypass classes, ACG VAD enforcement, CIG levels, XFG type hash, speculation, detection, pitfalls</text>
+</svg>

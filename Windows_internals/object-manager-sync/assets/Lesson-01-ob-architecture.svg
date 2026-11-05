@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h2{font:600 13px "Segoe UI",sans-serif;fill:#8b949e}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .pub{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .priv{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .hdr{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .type{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .flow{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+</defs>
+<rect width="1200" height="800" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Object Manager — Architecture &amp; Internals</text>
+<text class="cap" x="600" y="52" text-anchor="middle">_OBJECT_HEADER layout | Ob*/Obp* call graph | ObpAllocateObject | ObpLookupObjectName | Type registration</text>
+
+<!-- OBJECT HEADER LAYOUT -->
+<rect class="hdr" x="30" y="70" width="370" height="280" rx="8"/>
+<text class="h" x="215" y="95" text-anchor="middle" fill="#3fb950">_OBJECT_HEADER Layout (x64)</text>
+<text class="c" x="45" y="118" fill="#8b949e">← Optional headers (InfoMask-selected) →</text>
+<text class="c" x="45" y="138" fill="#3fb950">  _OBJECT_HEADER_QUOTA_INFO      (if InfoMask bit 3)</text>
+<text class="c" x="45" y="156" fill="#3fb950">  _OBJECT_HEADER_PROCESS_INFO    (if InfoMask bit 4)</text>
+<text class="c" x="45" y="174" fill="#3fb950">  _OBJECT_HEADER_HANDLE_INFO     (if InfoMask bit 2)</text>
+<text class="c" x="45" y="192" fill="#3fb950">  _OBJECT_HEADER_NAME_INFO       (if InfoMask bit 1)</text>
+<text class="c" x="45" y="210" fill="#3fb950">  _OBJECT_HEADER_CREATOR_INFO    (if InfoMask bit 0)</text>
+<text class="c" x="45" y="234" fill="#e6edf3">+0x00  PointerCount     : INT64</text>
+<text class="c" x="45" y="252" fill="#e6edf3">+0x08  HandleCount      : INT64</text>
+<text class="c" x="45" y="270" fill="#e6edf3">+0x18  TypeIndex        : UCHAR  (XOR'd with ObHeaderCookie)</text>
+<text class="c" x="45" y="288" fill="#e6edf3">+0x19  TraceFlags       : UCHAR</text>
+<text class="c" x="45" y="306" fill="#e6edf3">+0x1a  InfoMask         : UCHAR  (selects optional headers)</text>
+<text class="c" x="45" y="324" fill="#e6edf3">+0x1b  Flags            : UCHAR</text>
+<text class="c" x="45" y="342" fill="#f0883e">+0x30  Body             : ← actual object starts here</text>
+
+<!-- Ob* PUBLIC SURFACE -->
+<rect class="pub" x="420" y="70" width="370" height="280" rx="8"/>
+<text class="h" x="605" y="95" text-anchor="middle" fill="#58a6ff">Ob* — Public API (Documented)</text>
+<text class="c" x="435" y="118" fill="#58a6ff">ObCreateObject</text>
+<text class="h2" x="590" y="118">Allocate header + body</text>
+<text class="c" x="435" y="138" fill="#58a6ff">ObInsertObject</text>
+<text class="h2" x="590" y="138">Publish to handle table</text>
+<text class="c" x="435" y="158" fill="#58a6ff">ObOpenObjectByName</text>
+<text class="h2" x="615" y="158">Name → handle</text>
+<text class="c" x="435" y="178" fill="#58a6ff">ObOpenObjectByPointer</text>
+<text class="h2" x="630" y="178">Pointer → handle (fast)</text>
+<text class="c" x="435" y="198" fill="#58a6ff">ObReferenceObjectByHandle</text>
+<text class="h2" x="655" y="198">Handle → pointer</text>
+<text class="c" x="435" y="218" fill="#58a6ff">ObReferenceObjectByName</text>
+<text class="h2" x="650" y="218">Name → pointer (no handle)</text>
+<text class="c" x="435" y="238" fill="#58a6ff">ObDereferenceObject</text>
+<text class="h2" x="620" y="238">Drop reference</text>
+<text class="c" x="435" y="258" fill="#58a6ff">ObCloseHandle</text>
+<text class="h2" x="580" y="258">Reverse of ObInsertObject</text>
+<text class="c" x="435" y="278" fill="#58a6ff">ObSetHandleAttributes</text>
+<text class="h2" x="630" y="278">Toggle inherit/protect</text>
+<text class="c" x="435" y="298" fill="#58a6ff">ObRegisterCallbacks</text>
+<text class="h2" x="625" y="298">EDR hook surface</text>
+<text class="c" x="435" y="322" fill="#8b949e">9 documented entry points for driver writers</text>
+<text class="c" x="435" y="342" fill="#8b949e">Type safety via expected-type parameter</text>
+
+<!-- Obp* PRIVATE SURFACE -->
+<rect class="priv" x="810" y="70" width="360" height="280" rx="8"/>
+<text class="h" x="990" y="95" text-anchor="middle" fill="#f85149">Obp* — Private Internals</text>
+<text class="c" x="825" y="118" fill="#f85149">ObpAllocateObject</text>
+<text class="h2" x="980" y="118">Memory layout workhorse</text>
+<text class="c" x="825" y="138" fill="#f85149">ObpLookupObjectName</text>
+<text class="h2" x="990" y="138">Namespace walk engine</text>
+<text class="c" x="825" y="158" fill="#f85149">ObpParseSymbolicLink</text>
+<text class="h2" x="995" y="158">Symlink rewrite + restart</text>
+<text class="c" x="825" y="178" fill="#f85149">ObpCreateHandle</text>
+<text class="h2" x="975" y="178">Handle table insertion</text>
+<text class="c" x="825" y="198" fill="#f85149">ObpIncrementHandleCount</text>
+<text class="h2" x="1010" y="198">Atomic bump</text>
+<text class="c" x="825" y="218" fill="#f85149">ObpCallParseProcedure</text>
+<text class="h2" x="1000" y="218">Dispatch to type parse</text>
+<text class="c" x="825" y="238" fill="#f85149">ObpCallSecurityProcedure</text>
+<text class="h2" x="1010" y="238">DACL check</text>
+<text class="c" x="825" y="258" fill="#f85149">ObpRemoveObjectRoutine</text>
+<text class="h2" x="1000" y="258">Delete chain</text>
+<text class="c" x="825" y="278" fill="#f85149">ObpDeferObjectDeletion</text>
+<text class="h2" x="1000" y="278">Lazy cleanup</text>
+<text class="c" x="825" y="298" fill="#f85149">ObpChargeQuota</text>
+<text class="h2" x="965" y="298">Pool quota accounting</text>
+<text class="c" x="825" y="322" fill="#8b949e">Unexported — only visible in disassembly</text>
+<text class="c" x="825" y="342" fill="#8b949e">Essential for stack trace interpretation</text>
+
+<!-- ObpAllocateObject FLOW -->
+<rect class="flow" x="30" y="370" width="560" height="155" rx="8"/>
+<text class="h" x="310" y="395" text-anchor="middle" fill="#f0883e">ObpAllocateObject — Allocation Flow</text>
+<text class="c" x="45" y="418">1. Compute total size = sum(optional hdrs) + sizeof(_OBJECT_HEADER) + BodySize</text>
+<text class="c" x="45" y="438">2. ExAllocatePoolWithTag(pool_type, total, type_tag)</text>
+<text class="c" x="45" y="458" fill="#f0883e">   Pool tags: 'corP' = Process, 'eliF' = File, 'nevE' = Event (reversed)</text>
+<text class="c" x="45" y="478">3. Zero buffer, compute header pointer (buf + optional_header_total)</text>
+<text class="c" x="45" y="498">4. Stamp TypeIndex (XOR'd with ObHeaderCookie), Flags, InfoMask</text>
+<text class="c" x="45" y="518">5. PointerCount = 1 (creator's implicit reference) → return body pointer</text>
+
+<!-- ObpLookupObjectName FLOW -->
+<rect class="flow" x="610" y="370" width="560" height="155" rx="8"/>
+<text class="h" x="890" y="395" text-anchor="middle" fill="#f0883e">ObpLookupObjectName — Parse Walk</text>
+<text class="c" x="625" y="418">1. Snapshot ObpRootDirectoryObject</text>
+<text class="c" x="625" y="438">2. Slice leading component (RtlpFindUnicodeSubstring on '\\')</text>
+<text class="c" x="625" y="458">3. Hash into 37 buckets → walk per-bucket chain</text>
+<text class="c" x="625" y="478">4. Match: Directory → recurse | SymLink → rewrite + restart</text>
+<text class="c" x="625" y="498">5. Match: has ParseProcedure → hand residual to it</text>
+<text class="c" x="625" y="518" fill="#f0883e">   _DEVICE_OBJECT → IopParseDevice | _CM_KEY_BODY → CmpParseKey</text>
+
+<!-- TYPE REGISTRATION -->
+<rect class="type" x="30" y="545" width="560" height="125" rx="8"/>
+<text class="h" x="310" y="570" text-anchor="middle" fill="#d2a8ff">Object Type Registration</text>
+<text class="c" x="45" y="593" fill="#d2a8ff">ObCreateObjectType(name, TypeInfo, type_out)</text>
+<text class="c" x="45" y="613">  TypeInfo.OpenProcedure     → called on handle create</text>
+<text class="c" x="45" y="633">  TypeInfo.CloseProcedure    → called on handle close</text>
+<text class="c" x="45" y="653">  TypeInfo.DeleteProcedure   → called when refcount hits 0</text>
+<text class="c" x="45" y="663" fill="#d2a8ff">  TypeInfo.ParseProcedure    → called during name resolution</text>
+
+<!-- LIFETIME -->
+<rect class="info" x="610" y="545" width="560" height="125" rx="8"/>
+<text class="h" x="890" y="570" text-anchor="middle">Object Lifetime — Two Counters</text>
+<text class="c" x="625" y="593">PointerCount: kernel refs + handle count</text>
+<text class="c" x="625" y="613">HandleCount:  open handles only</text>
+<text class="c" x="625" y="637" fill="#3fb950">ObReferenceObject   → PointerCount++</text>
+<text class="c" x="625" y="657" fill="#f85149">ObDereferenceObject → PointerCount--</text>
+<text class="c" x="625" y="663" fill="#8b949e">Both == 0 → Type.DeleteProcedure → ExFreePoolWithTag</text>
+
+<!-- OBJ_* FLAGS SUMMARY -->
+<rect class="info" x="30" y="690" width="1140" height="75" rx="8"/>
+<text class="h" x="600" y="715" text-anchor="middle">Key OBJ_* Attribute Flags</text>
+<text class="c" x="45" y="738" fill="#58a6ff">OBJ_KERNEL_HANDLE (0x200)</text>
+<text class="h2" x="260" y="738">Kernel handle table — CRITICAL for drivers</text>
+<text class="c" x="435" y="738" fill="#f0883e">OBJ_CASE_INSENSITIVE (0x40)</text>
+<text class="h2" x="650" y="738">Case-insensitive name lookup</text>
+<text class="c" x="825" y="738" fill="#d2a8ff">OBJ_PERMANENT (0x10)</text>
+<text class="h2" x="1000" y="738">Survives all refs dropped</text>
+<text class="c" x="45" y="758" fill="#f85149">OBJ_FORCE_ACCESS_CHECK (0x400)</text>
+<text class="h2" x="300" y="758">Enforce DACL even from KernelMode</text>
+<text class="c" x="500" y="758" fill="#3fb950">OBJ_DONT_REPARSE (0x1000)</text>
+<text class="h2" x="710" y="758">Fail on symlink (anti-symlink-attack)</text>
+
+<text class="cap" x="600" y="790" text-anchor="middle">Lesson 01 — Supplementary: _OBJECT_HEADER, Ob*/Obp* surface, allocation flow, parse walk, type registration, lifetime</text>
+</svg>

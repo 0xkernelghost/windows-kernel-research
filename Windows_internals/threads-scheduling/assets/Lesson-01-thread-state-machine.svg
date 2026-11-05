@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="Consolas, monospace">
+  <rect width="1200" height="700" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">_KTHREAD.State — Thread State Machine</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">10 states | per-CPU ready queues | Win 7+ per-CPU lock granularity</text>
+
+  <defs>
+    <marker id="ab1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ag1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+    <marker id="ap1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker>
+    <marker id="ao1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker>
+  </defs>
+
+  <!-- State boxes -->
+  <!-- 0: Initialized -->
+  <rect x="30" y="80" width="160" height="50" rx="6" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+  <text x="110" y="102" text-anchor="middle" fill="#7d8590" font-size="10" font-weight="bold">0 Initialized</text>
+  <text x="110" y="122" text-anchor="middle" fill="#7d8590" font-size="7">PspAllocateThread</text>
+
+  <!-- 7: DeferredReady -->
+  <rect x="250" y="80" width="160" height="50" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="330" y="102" text-anchor="middle" fill="#f0883e" font-size="10" font-weight="bold">7 DeferredReady</text>
+  <text x="330" y="122" text-anchor="middle" fill="#7d8590" font-size="7">LP not yet picked</text>
+
+  <!-- 1: Ready -->
+  <rect x="480" y="80" width="160" height="50" rx="6" fill="#1f3a2a" stroke="#3fb950" stroke-width="2"/>
+  <text x="560" y="102" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">1 Ready</text>
+  <text x="560" y="122" text-anchor="middle" fill="#7d8590" font-size="7">KPRCB.ReadyListHead[Pri]</text>
+
+  <!-- 3: Standby -->
+  <rect x="710" y="80" width="160" height="50" rx="6" fill="#1a2332" stroke="#58a6ff" stroke-width="2"/>
+  <text x="790" y="102" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="bold">3 Standby</text>
+  <text x="790" y="122" text-anchor="middle" fill="#7d8590" font-size="7">KPRCB.NextThread</text>
+
+  <!-- 2: Running -->
+  <rect x="940" y="80" width="200" height="50" rx="6" fill="#1f3a2a" stroke="#3fb950" stroke-width="3"/>
+  <text x="1040" y="102" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">2 Running</text>
+  <text x="1040" y="122" text-anchor="middle" fill="#7d8590" font-size="7">KPRCB.CurrentThread</text>
+
+  <!-- 5: Waiting -->
+  <rect x="700" y="220" width="200" height="50" rx="6" fill="#3a1f3a" stroke="#d2a8ff" stroke-width="2"/>
+  <text x="800" y="242" text-anchor="middle" fill="#d2a8ff" font-size="10" font-weight="bold">5 Waiting</text>
+  <text x="800" y="262" text-anchor="middle" fill="#7d8590" font-size="7">KiCommitThreadWait</text>
+
+  <!-- 4: Terminated -->
+  <rect x="940" y="220" width="200" height="50" rx="6" fill="#3a1f1f" stroke="#f85149" stroke-width="2"/>
+  <text x="1040" y="242" text-anchor="middle" fill="#f85149" font-size="10" font-weight="bold">4 Terminated</text>
+  <text x="1040" y="262" text-anchor="middle" fill="#7d8590" font-size="7">PspExitThread</text>
+
+  <!-- 6: Transition -->
+  <rect x="460" y="220" width="180" height="50" rx="6" fill="#161b22" stroke="#7d8590" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="550" y="242" text-anchor="middle" fill="#7d8590" font-size="10" font-weight="bold">6 Transition</text>
+  <text x="550" y="262" text-anchor="middle" fill="#7d8590" font-size="7">Kernel stack paged out</text>
+
+  <!-- Arrows: Initialized → DeferredReady -->
+  <line x1="190" y1="105" x2="248" y2="105" stroke="#f0883e" stroke-width="1.5" marker-end="url(#ao1)"/>
+  <text x="219" y="98" text-anchor="middle" fill="#f0883e" font-size="7">KeReadyThread</text>
+
+  <!-- DeferredReady → Ready -->
+  <line x1="410" y1="105" x2="478" y2="105" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ag1)"/>
+  <text x="444" y="98" text-anchor="middle" fill="#3fb950" font-size="7">KiDeferredReadyThread</text>
+
+  <!-- Ready → Standby -->
+  <line x1="640" y1="105" x2="708" y2="105" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab1)"/>
+  <text x="674" y="98" text-anchor="middle" fill="#58a6ff" font-size="7">KiSelectNextThread</text>
+
+  <!-- Standby → Running -->
+  <line x1="870" y1="105" x2="938" y2="105" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ag1)"/>
+  <text x="904" y="98" text-anchor="middle" fill="#3fb950" font-size="7">context switch</text>
+
+  <!-- Running → Waiting -->
+  <line x1="1040" y1="130" x2="900" y2="218" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#ap1)"/>
+  <text x="990" y="170" fill="#d2a8ff" font-size="7">WaitFor*</text>
+
+  <!-- Running → Terminated -->
+  <line x1="1080" y1="130" x2="1080" y2="218" stroke="#f85149" stroke-width="1.5" marker-end="url(#ar1)"/>
+  <text x="1095" y="175" fill="#f85149" font-size="7">ExitThread</text>
+
+  <!-- Waiting → DeferredReady (unblock) -->
+  <line x1="700" y1="245" x2="370" y2="132" stroke="#f0883e" stroke-width="1.5" marker-end="url(#ao1)"/>
+  <text x="510" y="175" fill="#f0883e" font-size="7">signal/timeout → KiUnwaitThread</text>
+
+  <!-- Running → Ready (preempt) -->
+  <path d="M940,120 Q900,160 640,120" fill="none" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ag1)" stroke-dasharray="4,3"/>
+  <text x="780" y="155" fill="#3fb950" font-size="7">preemption</text>
+
+  <!-- Transition → DeferredReady -->
+  <line x1="460" y1="245" x2="370" y2="132" stroke="#f0883e" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#ao1)"/>
+  <text x="390" y="195" fill="#7d8590" font-size="6">stack swapped in</text>
+
+  <!-- Bottom: KPRCB Ready Queue visualization -->
+  <rect x="30" y="310" width="1140" height="170" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="600" y="340" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">_KPRCB.ReadyListHead[32] — Per-CPU Priority Ready Queues</text>
+  <text x="600" y="358" text-anchor="middle" fill="#7d8590" font-size="8">KiSelectNextThread: _BitScanReverse(ReadySummary) → pick head of highest non-empty list</text>
+  <line x1="40" y1="365" x2="1160" y2="365" stroke="#3fb950" stroke-width="0.5"/>
+
+  <!-- Priority slots -->
+  <text x="50" y="385" fill="#7d8590" font-size="8">ReadySummary = 0x80004002</text>
+
+  <rect x="50" y="395" width="60" height="25" rx="3" fill="#161b22" stroke="#7d8590" stroke-width="1" stroke-dasharray="2,2"/>
+  <text x="80" y="412" text-anchor="middle" fill="#7d8590" font-size="7">[0]  empty</text>
+
+  <rect x="120" y="395" width="60" height="25" rx="3" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="150" y="412" text-anchor="middle" fill="#3fb950" font-size="7">[1] Thread</text>
+
+  <rect x="190" y="395" width="60" height="25" rx="3" fill="#161b22" stroke="#7d8590" stroke-width="1" stroke-dasharray="2,2"/>
+  <text x="220" y="412" text-anchor="middle" fill="#7d8590" font-size="7">[2] empty</text>
+
+  <text x="270" y="412" fill="#7d8590" font-size="7">...</text>
+
+  <rect x="310" y="395" width="70" height="25" rx="3" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="345" y="412" text-anchor="middle" fill="#3fb950" font-size="7">[14] Thread</text>
+
+  <text x="400" y="412" fill="#7d8590" font-size="7">...</text>
+
+  <rect x="440" y="395" width="80" height="25" rx="3" fill="#1f3a2a" stroke="#f85149" stroke-width="2"/>
+  <text x="480" y="412" text-anchor="middle" fill="#f85149" font-size="7" font-weight="bold">[31] RT Thread</text>
+
+  <text x="540" y="412" fill="#f85149" font-size="8" font-weight="bold">← picked first!</text>
+
+  <!-- Lock comparison -->
+  <text x="50" y="455" fill="#f0883e" font-size="9" font-weight="bold">Win 7+ Lock Split:</text>
+  <text x="220" y="455" fill="#e6edf3" font-size="8">Per-CPU _KPRCB.PrcbLock</text>
+  <text x="500" y="455" fill="#e6edf3" font-size="8">Per-thread _KTHREAD.ThreadLock</text>
+  <text x="780" y="455" fill="#e6edf3" font-size="8">Per-object DISPATCHER_HEADER lock</text>
+
+  <!-- Bottom: Priority/BasePriority/Saturation -->
+  <rect x="30" y="505" width="550" height="170" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="305" y="530" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">Priority / BasePriority / Saturation</text>
+  <line x1="40" y1="538" x2="570" y2="538" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="50" y="560" fill="#e6edf3" font-size="9">BasePriority = ProcessClass + SetThreadPriority delta</text>
+  <text x="50" y="580" fill="#e6edf3" font-size="9">Priority     = BasePriority + boost (I/O complete, wait satisfy, ...)</text>
+  <text x="50" y="600" fill="#e6edf3" font-size="9">Saturation   = -1 (snap to floor) | 0 (normal) | +1 (snap to ceiling)</text>
+  <text x="50" y="628" fill="#f0883e" font-size="9" font-weight="bold">Decay: Priority → BasePriority, one step per quantum</text>
+  <text x="50" y="655" fill="#7d8590" font-size="8">Levels 0-15 = dynamic (variable priority), 16-31 = real-time (no decay)</text>
+
+  <!-- Bottom right: Stack dual -->
+  <rect x="600" y="505" width="570" height="170" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="885" y="530" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">Dual Stack Architecture</text>
+  <line x1="610" y1="538" x2="1160" y2="538" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <text x="620" y="560" fill="#f85149" font-size="9" font-weight="bold">Kernel Stack (~24 KiB, x64 23H2)</text>
+  <text x="630" y="578" fill="#e6edf3" font-size="8">Non-paged pool, fixed, no guard page, no growth</text>
+  <text x="630" y="596" fill="#e6edf3" font-size="8">Overflow → immediate BSOD (KERNEL_STACK_OVERFLOW)</text>
+  <text x="630" y="614" fill="#e6edf3" font-size="8">KTHREAD.StackBase/StackLimit/KernelStack</text>
+
+  <text x="620" y="640" fill="#58a6ff" font-size="9" font-weight="bold">User Stack (1 MB reserve default)</text>
+  <text x="630" y="658" fill="#e6edf3" font-size="8">Guard page grows downward → EXCEPTION_STACK_OVERFLOW</text>
+  <text x="630" y="676" fill="#e6edf3" font-size="8">TEB.NtTib.StackBase/StackLimit, DeallocationStack</text>
+</svg>

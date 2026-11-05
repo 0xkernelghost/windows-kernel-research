@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Consolas, monospace">
+  <rect width="1200" height="720" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">Detection, Version History, Quick Recipes &amp; APIs</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Red/Blue signals | Win 7→24H2 changes | Quick recipes table | Full API reference</text>
+
+  <!-- DETECTION -->
+  <rect x="30" y="65" width="560" height="230" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="310" y="88" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">Detection / Red-Team / Blue-Team</text>
+  <line x1="40" y1="96" x2="580" y2="96" stroke="#f85149" stroke-width="0.5"/>
+
+  <rect x="45" y="105" width="530" height="50" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="55" y="123" fill="#f85149" font-size="8" font-weight="bold">1. Single-LP Affinity on Long-Lived Workers</text>
+  <text x="55" y="137" fill="#7d8590" font-size="7">Malware CPU-pin for crypto/anti-debug: _KTHREAD.UserAffinity.Mask = single bit</text>
+  <text x="55" y="149" fill="#3fb950" font-size="7">Detect: scan for unusual processes with popcount(UserAffinity.Mask) == 1</text>
+
+  <rect x="45" y="160" width="530" height="42" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="55" y="178" fill="#f85149" font-size="8" font-weight="bold">2. Cross-Group Thread Migration</text>
+  <text x="55" y="192" fill="#7d8590" font-size="7">Exotic, rarely benign on >64 LP systems. EDR: alert on Group field changes for non-system proc</text>
+
+  <rect x="45" y="208" width="530" height="42" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="55" y="226" fill="#f0883e" font-size="8" font-weight="bold">3. NUMA-Node Steering (Side-Channel)</text>
+  <text x="55" y="240" fill="#7d8590" font-size="7">Co-locate victim + snooper on same node → observe cache state. Defense: isolate nodes</text>
+
+  <rect x="45" y="256" width="530" height="35" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="55" y="274" fill="#f0883e" font-size="8" font-weight="bold">4. Core-Parking Abuse</text>
+  <text x="55" y="286" fill="#7d8590" font-size="7">Force threads to parked LPs → dormant. IdealProcessor matches parked LP for non-power code</text>
+
+  <!-- VERSION DIFFERENCES -->
+  <rect x="610" y="65" width="560" height="230" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="890" y="88" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="bold">Version Differences (Win 7 → 24H2)</text>
+  <line x1="620" y1="96" x2="1160" y2="96" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <text x="625" y="114" fill="#58a6ff" font-size="7" font-weight="bold">Win 7</text>
+  <text x="700" y="114" fill="#7d8590" font-size="7">Processor Groups introduced; SetThread/GetThreadGroupAffinity</text>
+
+  <text x="625" y="130" fill="#58a6ff" font-size="7" font-weight="bold">Win 8</text>
+  <text x="700" y="130" fill="#7d8590" font-size="7">KAFFINITY_EX for per-group masks; PROC_THREAD_ATTRIBUTE_NUMA_NODE</text>
+
+  <text x="625" y="146" fill="#58a6ff" font-size="7" font-weight="bold">Win 8.1</text>
+  <text x="700" y="146" fill="#7d8590" font-size="7">Hot-add processor support; SystemAffinityMask can grow</text>
+
+  <text x="625" y="162" fill="#d2a8ff" font-size="7" font-weight="bold">Win 10 1507</text>
+  <text x="720" y="162" fill="#7d8590" font-size="7">VirtualAllocExNuma + large-page on specific nodes</text>
+
+  <text x="625" y="178" fill="#d2a8ff" font-size="7" font-weight="bold">Win 10 1607</text>
+  <text x="720" y="178" fill="#7d8590" font-size="7">_KPROCESS.HeteroSchedulingPolicy; ARM big.LITTLE</text>
+
+  <text x="625" y="194" fill="#d2a8ff" font-size="7" font-weight="bold">Win 10 1809</text>
+  <text x="720" y="194" fill="#7d8590" font-size="7">THREAD_POWER_THROTTLING_STATE for per-thread EcoQoS</text>
+
+  <text x="625" y="210" fill="#d2a8ff" font-size="7" font-weight="bold">Win 10 2004</text>
+  <text x="720" y="210" fill="#7d8590" font-size="7">GetCurrentProcessorNumberEx widened (64-bit group counts)</text>
+
+  <text x="625" y="226" fill="#3fb950" font-size="7" font-weight="bold">Win 11 21H2</text>
+  <text x="720" y="226" fill="#7d8590" font-size="7">Intel Thread Director; KPRCB.HwClassificationFeedback</text>
+
+  <text x="625" y="242" fill="#3fb950" font-size="7" font-weight="bold">Win 11 22H2</text>
+  <text x="720" y="242" fill="#7d8590" font-size="7">GetNumaDistance exposed for inter-node latency queries</text>
+
+  <text x="625" y="258" fill="#3fb950" font-size="7" font-weight="bold">Server 2022</text>
+  <text x="720" y="258" fill="#7d8590" font-size="7">Processes group-aware by default; CreateThread picks any group</text>
+
+  <text x="625" y="274" fill="#f0883e" font-size="7" font-weight="bold">Win 11 24H2</text>
+  <text x="720" y="274" fill="#7d8590" font-size="7">Improved E-core preference for BG workloads on Snapdragon X</text>
+
+  <!-- QUICK RECIPES -->
+  <rect x="30" y="310" width="560" height="200" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="310" y="333" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">Quick Recipes</text>
+  <line x1="40" y1="341" x2="580" y2="341" stroke="#3fb950" stroke-width="0.5"/>
+
+  <text x="50" y="360" fill="#3fb950" font-size="7" font-weight="bold">Goal</text>
+  <text x="280" y="360" fill="#58a6ff" font-size="7" font-weight="bold">API Call</text>
+
+  <line x1="40" y1="366" x2="580" y2="366" stroke="#30363d" stroke-width="0.5"/>
+  <text x="50" y="380" fill="#e6edf3" font-size="7">Restrict to LP 0 of current group</text>
+  <text x="280" y="380" fill="#7d8590" font-size="7">SetThreadAffinityMask(h, 1)</text>
+
+  <text x="50" y="396" fill="#e6edf3" font-size="7">Restrict to all LPs of group 1</text>
+  <text x="280" y="396" fill="#7d8590" font-size="7">SetThreadGroupAffinity(h, &amp;{Group=1, Mask=~0})</text>
+
+  <text x="50" y="412" fill="#e6edf3" font-size="7">Pin to NUMA node 2's LPs</text>
+  <text x="280" y="412" fill="#7d8590" font-size="7">Enumerate RelationNumaNode → SetThreadGroupAffinity</text>
+
+  <text x="50" y="428" fill="#e6edf3" font-size="7">Allocate on local NUMA node</text>
+  <text x="280" y="428" fill="#7d8590" font-size="7">VirtualAllocExNuma(p, NULL, sz, ..., node)</text>
+
+  <text x="50" y="444" fill="#e6edf3" font-size="7">Hint ideal LP</text>
+  <text x="280" y="444" fill="#7d8590" font-size="7">SetThreadIdealProcessorEx(h, &amp;{Group, Num, 0})</text>
+
+  <text x="50" y="460" fill="#e6edf3" font-size="7">Force background scheduling</text>
+  <text x="280" y="460" fill="#7d8590" font-size="7">SetThreadPriority(h, THREAD_MODE_BACKGROUND_BEGIN)</text>
+
+  <text x="50" y="476" fill="#e6edf3" font-size="7">EcoQoS (E-core bias)</text>
+  <text x="280" y="476" fill="#7d8590" font-size="7">SetThreadInformation(h, ThreadPowerThrottling, ...)</text>
+
+  <text x="50" y="500" fill="#f0883e" font-size="7">Prefer SetThreadGroupAffinity over SetThreadAffinityMask on any multi-group system</text>
+
+  <!-- API REFERENCE -->
+  <rect x="610" y="310" width="560" height="200" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="890" y="333" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">API Reference (11 APIs)</text>
+  <line x1="620" y1="341" x2="1160" y2="341" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <text x="625" y="358" fill="#58a6ff" font-size="7" font-weight="bold">Win32 — User Mode:</text>
+  <text x="635" y="374" fill="#e6edf3" font-size="7">SetThreadAffinityMask        → single-group, group-0 implicit</text>
+  <text x="635" y="388" fill="#e6edf3" font-size="7">SetThreadGroupAffinity       → multi-group, explicit GROUP_AFFINITY</text>
+  <text x="635" y="402" fill="#e6edf3" font-size="7">GetThreadGroupAffinity       → read current affinity</text>
+  <text x="635" y="416" fill="#e6edf3" font-size="7">SetProcessAffinityMask       → process-wide (group-0)</text>
+  <text x="635" y="430" fill="#e6edf3" font-size="7">SetThreadIdealProcessor      → hint, not strict</text>
+  <text x="635" y="444" fill="#e6edf3" font-size="7">SetThreadIdealProcessorEx    → group-aware hint</text>
+  <text x="635" y="458" fill="#e6edf3" font-size="7">GetCurrentProcessorNumber(Ex)→ current LP query</text>
+  <text x="635" y="472" fill="#e6edf3" font-size="7">GetNumaProcessorNodeEx       → LP → NUMA node</text>
+  <text x="635" y="486" fill="#e6edf3" font-size="7">VirtualAllocExNuma           → alloc on specific NUMA node</text>
+
+  <text x="625" y="500" fill="#f85149" font-size="7" font-weight="bold">Kernel — Driver:</text>
+  <text x="635" y="512" fill="#e6edf3" font-size="7">KeSetSystemGroupAffinityThread → driver-side affinity</text>
+  <text x="635" y="526" fill="#e6edf3" font-size="7">KeQueryNodeActiveAffinity      → NUMA query from kernel</text>
+
+  <!-- PRACTICAL PATTERNS -->
+  <rect x="30" y="525" width="1140" height="180" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="600" y="548" text-anchor="middle" fill="#f0883e" font-size="12" font-weight="bold">Practical Patterns &amp; MMCSS</text>
+  <line x1="40" y1="556" x2="1160" y2="556" stroke="#f0883e" stroke-width="0.5"/>
+
+  <!-- Pattern 1 -->
+  <rect x="45" y="565" width="350" height="55" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+  <text x="55" y="583" fill="#58a6ff" font-size="8" font-weight="bold">Per-CPU Worker Pool</text>
+  <text x="55" y="597" fill="#7d8590" font-size="7">1 thread per LP, each pinned</text>
+  <text x="55" y="611" fill="#7d8590" font-size="7">Use: HFT, high-perf databases</text>
+
+  <!-- Pattern 2 -->
+  <rect x="410" y="565" width="350" height="55" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="420" y="583" fill="#3fb950" font-size="8" font-weight="bold">NUMA-Aware Thread Pool</text>
+  <text x="420" y="597" fill="#7d8590" font-size="7">Workers per node, VirtualAllocExNuma per-node</text>
+  <text x="420" y="611" fill="#7d8590" font-size="7">Use: databases, ML inference</text>
+
+  <!-- Pattern 3 -->
+  <rect x="775" y="565" width="380" height="55" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="785" y="583" fill="#f85149" font-size="8" font-weight="bold">Avoid HT Sibling Contention</text>
+  <text x="785" y="597" fill="#7d8590" font-size="7">Pin compute-intensive to non-sibling LPs</text>
+  <text x="785" y="611" fill="#7d8590" font-size="7">Use RelationProcessorCore + LTP_PC_SMT flag</text>
+
+  <!-- MMCSS -->
+  <rect x="45" y="630" width="1110" height="36" rx="4" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1"/>
+  <text x="55" y="648" fill="#d2a8ff" font-size="8" font-weight="bold">MMCSS (Multimedia Class Scheduler Service)</text>
+  <text x="360" y="648" fill="#7d8590" font-size="7">AvSetMmThreadCharacteristics("Audio"/"Games") → privileged scheduling class, CPU reservation</text>
+  <text x="55" y="660" fill="#7d8590" font-size="7">The correct way to do "real-time audio" — guaranteed CPU share without RT priority dangers</text>
+
+  <!-- Affinity vs Ideal -->
+  <text x="50" y="688" fill="#f85149" font-size="8" font-weight="bold">Key distinction:</text>
+  <text x="170" y="688" fill="#e6edf3" font-size="7">SetThreadAffinityMask = PRESCRIPTIVE (only these LPs) | SetThreadIdealProcessor = HINT (prefer this LP)</text>
+  <text x="50" y="704" fill="#f0883e" font-size="7">For most apps: leave scheduling to the kernel. Pin only when measured cache-miss costs or NUMA latency warrant it.</text>
+
+  <text x="600" y="715" text-anchor="middle" fill="#7d8590" font-size="7">WinDbg: dt nt!_KTHREAD UserAffinity Affinity IdealProcessor PreferredNode | dt nt!_KPROCESS HeteroSchedulingPolicy | !topology</text>
+</svg>

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .hw{fill:#1f3a2a;stroke:#7ee787;stroke-width:1.5}
+    .sw{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .tr{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .pf{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .pr{fill:#3a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .dz{fill:#1a2e1a;stroke:#3fb950;stroke-width:1.5}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker>
+  <marker id="ar-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7ee787"/></marker>
+  <marker id="ar-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker>
+  <marker id="ar-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+  <marker id="ar-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+</defs>
+<rect width="1200" height="750" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Software PTE States &amp; _MMPTE Union — State Machine</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Valid=0 encodes 5 software states; Valid=1 = hardware PTE; transitions triggered by page fault / trim / eviction</text>
+
+<!-- HARDWARE PTE -->
+<rect class="hw" x="440" y="75" width="320" height="90" rx="8"/>
+<text class="h" x="600" y="98" text-anchor="middle" fill="#7ee787">_MMPTE_HARDWARE (Valid=1)</text>
+<text class="c" x="455" y="118">PFN[12-51] Write[1] Owner[2]</text>
+<text class="c" x="455" y="134">Accessed[5] Dirty[6] NX[63]</text>
+<text class="c" x="455" y="150">MMU walks this directly → PA</text>
+
+<!-- DEMAND ZERO -->
+<rect class="dz" x="40" y="230" width="260" height="100" rx="8"/>
+<text class="h" x="170" y="255" text-anchor="middle" fill="#3fb950">Demand-Zero PTE</text>
+<text class="c" x="55" y="275">Valid=0, PFN=0, Prot bits set</text>
+<text class="c" x="55" y="291">OR: all 64 bits = 0 (VAD says DZ)</text>
+<text class="c" x="55" y="307">→ MiResolveDemandZeroFault</text>
+
+<!-- TRANSITION -->
+<rect class="tr" x="340" y="230" width="260" height="100" rx="8"/>
+<text class="h" x="470" y="255" text-anchor="middle" fill="#f0883e">Transition PTE</text>
+<text class="c" x="355" y="275">Valid=0, Transition=1, Proto=0</text>
+<text class="c" x="355" y="291">PFN still valid (Standby/Mod)</text>
+<text class="c" x="355" y="307">Cheap reclaim: set Valid=1</text>
+
+<!-- PROTOTYPE -->
+<rect class="pr" x="640" y="230" width="260" height="100" rx="8"/>
+<text class="h" x="770" y="255" text-anchor="middle" fill="#d2a8ff">Prototype PTE</text>
+<text class="c" x="655" y="275">Valid=0, Prototype=1</text>
+<text class="c" x="655" y="291">ProtoAddress[15-47] → SEGMENT</text>
+<text class="c" x="655" y="307">Shared file-backed mappings</text>
+
+<!-- PAGEFILE -->
+<rect class="pf" x="940" y="230" width="230" height="100" rx="8"/>
+<text class="h" x="1055" y="255" text-anchor="middle" fill="#f85149">Pagefile PTE</text>
+<text class="c" x="955" y="275">Valid=0, Proto=0, Trans=0</text>
+<text class="c" x="955" y="291">PageFileHigh + PageFileLow</text>
+<text class="c" x="955" y="307">→ in-page from pagefile.sys</text>
+
+<!-- SUBSECTION -->
+<rect class="sw" x="40" y="400" width="260" height="80" rx="8"/>
+<text class="h" x="170" y="425" text-anchor="middle" fill="#58a6ff">Subsection PTE</text>
+<text class="c" x="55" y="445">Valid=0, Proto=1 (special)</text>
+<text class="c" x="55" y="461">SubsectionAddr[16-49]</text>
+
+<!-- ARROWS: Hardware → Transition (trim) -->
+<line x1="500" y1="165" x2="470" y2="228" stroke="#f0883e" stroke-width="1.5" marker-end="url(#ar-o)"/>
+<text class="cap" x="445" y="200" fill="#f0883e">trim</text>
+
+<!-- Transition → Hardware (soft fault / reclaim) -->
+<line x1="520" y1="230" x2="550" y2="167" stroke="#7ee787" stroke-width="1.5" marker-end="url(#ar-g)"/>
+<text class="cap" x="555" y="200" fill="#7ee787">soft fault</text>
+
+<!-- Demand-Zero → Hardware -->
+<line x1="170" y1="230" x2="440" y2="145" stroke="#7ee787" stroke-width="1.5" marker-end="url(#ar-g)"/>
+<text class="cap" x="260" y="175" fill="#7ee787">alloc + zero</text>
+
+<!-- Transition → Pagefile (evicted) -->
+<line x1="600" y1="290" x2="938" y2="275" stroke="#f85149" stroke-width="1.5" marker-end="url(#ar-r)"/>
+<text class="cap" x="740" y="268" fill="#f85149">evict to disk</text>
+
+<!-- Pagefile → Hardware (hard fault) -->
+<line x1="1000" y1="230" x2="762" y2="145" stroke="#7ee787" stroke-width="1.5" marker-end="url(#ar-g)"/>
+<text class="cap" x="870" y="175" fill="#7ee787">hard fault (I/O)</text>
+
+<!-- Prototype → Hardware -->
+<line x1="770" y1="230" x2="700" y2="167" stroke="#7ee787" stroke-width="1.5" marker-end="url(#ar-g)"/>
+<text class="cap" x="750" y="195" fill="#d2a8ff">resolve proto</text>
+
+<!-- COW BOX -->
+<rect class="tr" x="340" y="400" width="260" height="80" rx="8"/>
+<text class="h" x="470" y="425" text-anchor="middle" fill="#f0883e">Copy-On-Write Path</text>
+<text class="c" x="355" y="445">Valid=1, Write=0, COW=1</text>
+<text class="c" x="355" y="461">→ MiCopyOnWrite → new page</text>
+
+<!-- COW → Hardware -->
+<line x1="470" y1="400" x2="560" y2="167" stroke="#f0883e" stroke-width="1.5" marker-end="url(#ar-o)"/>
+<text class="cap" x="530" y="385" fill="#f0883e">copy + new PTE</text>
+
+<!-- _MMPTE UNION DETAIL -->
+<rect x="640" y="390" width="530" height="180" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+<text class="h" x="905" y="415" text-anchor="middle" fill="#58a6ff">_MMPTE Union — 5 Variant Structs (one 64-bit word)</text>
+<line x1="650" y1="422" x2="1160" y2="422" stroke="#58a6ff" stroke-width="0.5"/>
+<text class="c" x="660" y="442" fill="#7ee787">_MMPTE_HARDWARE   Valid=1  PFN[12:51] Write Accessed Dirty NX</text>
+<text class="c" x="660" y="460" fill="#f0883e">_MMPTE_TRANSITION  Valid=0 Trans=1 Proto=0  PFN still valid</text>
+<text class="c" x="660" y="478" fill="#d2a8ff">_MMPTE_PROTOTYPE   Valid=0 Proto=1  ProtoAddress[15:47]</text>
+<text class="c" x="660" y="496" fill="#f85149">_MMPTE_SOFTWARE    Valid=0 Trans=0 Proto=0  PageFile encoded</text>
+<text class="c" x="660" y="514" fill="#58a6ff">_MMPTE_SUBSECTION  Valid=0 Proto=1 (special) SubsectionAddr</text>
+<text class="c" x="660" y="540">All share the same 8-byte slot — kernel decodes by flag bits</text>
+<text class="c" x="660" y="558">dt nt!_MMPTE / dt nt!_MMPTE_HARDWARE / dt nt!_MMPTE_SOFTWARE</text>
+
+<!-- FAULT RESOLUTION SUMMARY -->
+<rect x="40" y="510" width="560" height="220" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1"/>
+<text class="h" x="320" y="535" text-anchor="middle" fill="#3fb950">MmAccessFault Resolution Paths</text>
+<line x1="50" y1="542" x2="590" y2="542" stroke="#3fb950" stroke-width="0.5"/>
+<text class="c" x="55" y="562" fill="#3fb950">1. Demand-Zero → MiResolveDemandZeroFault</text>
+<text class="c" x="55" y="580" fill="#3fb950">   Pop MmZeroedPageListHead → build HW PTE → WSLE insert → ~1µs</text>
+<text class="c" x="55" y="602" fill="#f0883e">2. Transition  → reclaim from Standby/Modified list</text>
+<text class="c" x="55" y="620" fill="#f0883e">   PFN still in RAM → set Valid=1 → no I/O → ~0.5µs</text>
+<text class="c" x="55" y="642" fill="#d2a8ff">3. Prototype   → MiResolveProtoPteFault</text>
+<text class="c" x="55" y="660" fill="#d2a8ff">   Resolve shared section → CcPinRead if needed → I/O possible</text>
+<text class="c" x="55" y="682" fill="#f85149">4. Pagefile    → MiResolvePageFileFault</text>
+<text class="c" x="55" y="700" fill="#f85149">   NtReadFile(pagefile.sys) → thread waits on KEVENT → ~ms</text>
+<text class="c" x="55" y="722" fill="#f0883e">5. COW         → MiCopyOnWrite → alloc + copy 4KB → new PTE</text>
+
+<!-- WinDbg footer -->
+<text class="cap" x="640" y="600" fill="#8b949e">WinDbg: !pte &lt;VA&gt; shows decoded state | bp nt!MmAccessFault</text>
+<text class="cap" x="640" y="618" fill="#8b949e">bp nt!MiResolveDemandZeroFault | bp nt!MiCopyOnWrite</text>
+<text class="cap" x="640" y="636" fill="#8b949e">!pfn &lt;PFN&gt; shows PageLocation + ShareCount + state</text>
+
+<text class="cap" x="600" y="745" text-anchor="middle">Lesson 03 — Supplementary: PTE state encoding, union variants, and fault resolution paths</text>
+</svg>

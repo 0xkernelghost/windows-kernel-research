@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920" width="1200" height="920">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .dacl{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .edr{fill:#1f3a3a;stroke:#56d4dd;stroke-width:1.5}
+    .pit{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .ver{fill:#161b22;stroke:#30363d;stroke-width:1}
+    .dbg{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .code{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+</defs>
+<rect width="1200" height="920" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">DACLs, EDR Detection, Pitfalls &amp; Versions</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Port DACLs | 4 EDR angles | 7 pitfalls | Version timeline | WinDbg | NTSTATUS codes</text>
+
+<!-- PORT DACLs -->
+<rect class="dacl" x="30" y="65" width="560" height="165" rx="8"/>
+<text class="h" x="310" y="90" text-anchor="middle" fill="#58a6ff">Common Port DACLs</text>
+<text class="c" x="45" y="115" fill="#58a6ff">\Windows\ApiPort</text><text class="c" x="280" y="115">Everyone CONNECT; csrss SYSTEM full</text>
+<text class="c" x="45" y="135" fill="#58a6ff">\RPC Control\LRPC-*</text><text class="c" x="280" y="135">Per-RPC-endpoint (RpcServerUseAllProtseqs)</text>
+<text class="c" x="45" y="155" fill="#58a6ff">\LsaAuthenticationPort</text><text class="c" x="280" y="155">Authenticated Users CONNECT</text>
+<text class="c" x="45" y="175" fill="#f85149">\SeRmCommandPort</text><text class="c" x="280" y="175">SYSTEM ONLY — no one else</text>
+<text class="c" x="45" y="195" fill="#58a6ff">\PdcPort</text><text class="c" x="280" y="195">PDC service, SYSTEM only</text>
+<text class="c" x="45" y="220" fill="#f0883e">SeRmCommandPort is most restricted — security ref monitor isolated</text>
+
+<!-- NTSTATUS CODES -->
+<rect class="code" x="610" y="65" width="560" height="165" rx="8"/>
+<text class="h" x="890" y="90" text-anchor="middle" fill="#d2a8ff">ALPC NTSTATUS Error Codes</text>
+<text class="c" x="625" y="115" fill="#d2a8ff">Status         Constant                     Meaning</text>
+<text class="c" x="625" y="138" fill="#f85149">0xC0000034</text><text class="c" x="750" y="138">STATUS_OBJECT_NAME_NOT_FOUND  Port gone</text>
+<text class="c" x="625" y="158" fill="#f85149">0xC0000022</text><text class="c" x="750" y="158">STATUS_ACCESS_DENIED          DACL denies</text>
+<text class="c" x="625" y="178" fill="#f85149">0xC000020F</text><text class="c" x="750" y="178">STATUS_PORT_DISCONNECTED      Server died</text>
+<text class="c" x="625" y="198" fill="#f85149">0xC0000056</text><text class="c" x="750" y="198">STATUS_DELETE_PENDING         Port teardown</text>
+<text class="c" x="625" y="222" fill="#3fb950">Probe tip: Use SecurityIdentification (not Impersonation)</text>
+<text class="c" x="625" y="225" fill="#8b949e"/>
+
+<!-- EDR DETECTION -->
+<rect class="edr" x="30" y="245" width="1140" height="145" rx="8"/>
+<text class="h" x="600" y="270" text-anchor="middle" fill="#56d4dd">Detection / EDR Angles (4)</text>
+<text class="c" x="45" y="295" fill="#56d4dd">1. Cross-session ALPC connects:</text>
+<text class="c" x="340" y="295">Session 1 → Session 0 service: normal for system, flagged for unusual targets</text>
+<text class="c" x="45" y="318" fill="#56d4dd">2. NtAlpcImpersonateClientOfPort abuse:</text>
+<text class="c" x="340" y="318">ALPC pipe-impersonation equivalent; basis of multiple CVEs (PrintNightmare follow-ups)</text>
+<text class="c" x="45" y="341" fill="#56d4dd">3. Unusual ALPC port DACLs:</text>
+<text class="c" x="340" y="341">WRITE to non-SYSTEM principals → unprivileged access to privileged service</text>
+<text class="c" x="45" y="364" fill="#f85149">4. NtAlpcSendWaitReceivePort + VIEW_ATTRIBUTE to lsass:</text>
+<text class="c" x="340" y="364">Shared section to lsass = credential-theft pattern — CRITICAL ALERT</text>
+<text class="c" x="45" y="385" fill="#8b949e">Sysmon: ProcessAccess provider logs ALPC connects; Defender does natively</text>
+
+<!-- PITFALLS -->
+<rect class="pit" x="30" y="405" width="1140" height="200" rx="8"/>
+<text class="h" x="600" y="430" text-anchor="middle" fill="#f0883e">Pitfalls (7)</text>
+<text class="c" x="45" y="455" fill="#f0883e">1.</text><text class="c" x="65" y="455">Wrong DataLength/TotalLength math: DataLength = payload only, TotalLength = sizeof(PORT_MESSAGE) + payload</text>
+<text class="c" x="45" y="478" fill="#f0883e">2.</text><text class="c" x="65" y="478">Forgetting ZeroInit: u2.ZeroInit non-zero → unpredictable Type interpretation. Always zero-init header</text>
+<text class="c" x="45" y="501" fill="#f0883e">3.</text><text class="c" x="65" y="501">Closing comm port before reading disconnect notification → minor pool leak on server side</text>
+<text class="c" x="45" y="524" fill="#f0883e">4.</text><text class="c" x="65" y="524">NtAlpcImpersonateClientOfPort without RevertToSelf → server runs as client FOREVER (priv esc)</text>
+<text class="c" x="45" y="547" fill="#f0883e">5.</text><text class="c" x="65" y="547">Handle attribute without ALPC_PORTFLG_ALLOW_DUP_OBJECT → STATUS_NOT_SUPPORTED</text>
+<text class="c" x="45" y="570" fill="#f0883e">6.</text><text class="c" x="65" y="570">Trusting ClientId from captured messages: kernel-set on send, but kernel exploits can fake via pool writes</text>
+<text class="c" x="45" y="593" fill="#f0883e">7.</text><text class="c" x="65" y="593">Not handling STATUS_PORT_DISCONNECTED: server crash → all pending clients get garbage reply buffers</text>
+
+<!-- VERSION TIMELINE -->
+<rect class="ver" x="30" y="620" width="560" height="180" rx="8"/>
+<text class="h" x="310" y="645" text-anchor="middle">Version Timeline (7)</text>
+<text class="c" x="45" y="670" fill="#d2a8ff">NT 3.x–XP</text><text class="c" x="175" y="670">LPC (legacy) — simple synchronous IPC</text>
+<text class="c" x="45" y="690" fill="#d2a8ff">Vista</text><text class="c" x="175" y="690">ALPC replaces LPC — multi-attribute, async</text>
+<text class="c" x="45" y="710" fill="#d2a8ff">Win 7</text><text class="c" x="175" y="710">_ALPC_COMPLETION_LIST (IOCP-style async)</text>
+<text class="c" x="45" y="730" fill="#d2a8ff">Win 8</text><text class="c" x="175" y="730">ACCEPT_DUP_HANDLES flag for handle xfer</text>
+<text class="c" x="45" y="750" fill="#d2a8ff">Win 10 1607</text><text class="c" x="175" y="750">Per-process port quota (anti-DoS)</text>
+<text class="c" x="45" y="770" fill="#d2a8ff">Win 10 1809</text><text class="c" x="175" y="770">Win32k filtering integration</text>
+<text class="c" x="45" y="790" fill="#d2a8ff">Win 11</text><text class="c" x="175" y="790">ALPC handle table independent of process</text>
+
+<!-- WINDBG COMMANDS -->
+<rect class="dbg" x="610" y="620" width="560" height="180" rx="8"/>
+<text class="h" x="890" y="645" text-anchor="middle" fill="#3fb950">WinDbg ALPC Commands</text>
+<text class="c" x="625" y="670" fill="#3fb950">!alpc /lpc \Windows\ApiPort</text><text class="c" x="880" y="670">Listener + children</text>
+<text class="c" x="625" y="690" fill="#3fb950">!alpc /p &lt;port_addr&gt;</text><text class="c" x="880" y="690">Inspect port object</text>
+<text class="c" x="625" y="710" fill="#3fb950">dt nt!_ALPC_PORT &lt;addr&gt;</text><text class="c" x="880" y="710">Dump port struct</text>
+<text class="c" x="625" y="730" fill="#3fb950">!object \RPC Control</text><text class="c" x="880" y="730">List all RPC ports</text>
+<text class="c" x="625" y="750" fill="#3fb950">dt nt!_PORT_MESSAGE &lt;addr&gt;</text><text class="c" x="880" y="750">Dump message header</text>
+<text class="c" x="625" y="770" fill="#3fb950">!alpc /msg &lt;msg_addr&gt;</text><text class="c" x="880" y="770">Inspect specific msg</text>
+<text class="c" x="625" y="790" fill="#3fb950">!handle 0 7 &lt;pid&gt; ALPC Port</text><text class="c" x="880" y="790">All port handles</text>
+
+<!-- CODE SUMMARY -->
+<rect class="info" x="30" y="815" width="1140" height="90" rx="8"/>
+<text class="h" x="600" y="840" text-anchor="middle">Code Templates</text>
+<text class="c" x="45" y="862" fill="#58a6ff">alpc_demo.cpp (doc)</text><text class="c" x="250" y="862">End-to-end ALPC: server thread + client main, single process</text>
+<text class="c" x="45" y="880" fill="#58a6ff">alpc_probe.cpp (doc)</text><text class="c" x="250" y="880">Port connectivity probe with NTSTATUS decoding (0xC0000034, 0xC0000022, etc.)</text>
+<text class="c" x="45" y="898" fill="#3fb950">alpc_port_enumerator.cpp (extra)</text><text class="c" x="340" y="898">Enumerate \RPC Control + \Windows directories for ALPC ports</text>
+
+<text class="cap" x="600" y="915" text-anchor="middle">Lesson 10 — DACLs, 4 EDR angles, 7 pitfalls, version timeline, WinDbg, NTSTATUS codes</text>
+</svg>

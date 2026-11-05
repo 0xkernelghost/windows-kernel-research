@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920" width="1200" height="920">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .kwt{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .edr{fill:#1f3a3a;stroke:#56d4dd;stroke-width:1.5}
+    .pit{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .ver{fill:#161b22;stroke:#30363d;stroke-width:1}
+    .dbg{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+</defs>
+<rect width="1200" height="920" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">KWAIT_REASON, EDR Detection &amp; Pitfalls</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Full enum (41 values) | 4 EDR angles | 7 pitfalls | Version timeline | WinDbg commands</text>
+
+<!-- KWAIT_REASON LEFT COLUMN -->
+<rect class="kwt" x="30" y="65" width="560" height="410" rx="8"/>
+<text class="h" x="310" y="90" text-anchor="middle" fill="#58a6ff">KWAIT_REASON Enumeration (Win 11 23H2)</text>
+<text class="c" x="45" y="115" fill="#58a6ff"> 0 Executive</text><text class="c" x="230" y="115">Default KeWait reason</text>
+<text class="c" x="45" y="133" fill="#58a6ff"> 1 FreePage</text><text class="c" x="230" y="133">MM free page list wait</text>
+<text class="c" x="45" y="151" fill="#58a6ff"> 2 PageIn</text><text class="c" x="230" y="151">Soft page fault</text>
+<text class="c" x="45" y="169" fill="#58a6ff"> 3 PoolAllocation</text><text class="c" x="230" y="169">Pool low-memory</text>
+<text class="c" x="45" y="187" fill="#3fb950"> 4 DelayExecution</text><text class="c" x="230" y="187">Sleep / SleepEx</text>
+<text class="c" x="45" y="205" fill="#f85149"> 5 Suspended</text><text class="c" x="230" y="205">NtSuspendThread</text>
+<text class="c" x="45" y="223" fill="#3fb950"> 6 UserRequest</text><text class="c" x="230" y="223">WaitFor* (user-mode)</text>
+<text class="c" x="45" y="241" fill="#58a6ff"> 7-13 Wr*</text><text class="c" x="230" y="241">Suspended variants of 0-6</text>
+<text class="c" x="45" y="259" fill="#58a6ff">14 WrEventPair</text><text class="c" x="230" y="259">(legacy)</text>
+<text class="c" x="45" y="277" fill="#d2a8ff">15 WrQueue</text><text class="c" x="230" y="277">I/O completion port (IOCP)</text>
+<text class="c" x="45" y="295" fill="#d2a8ff">16 WrLpcReceive</text><text class="c" x="230" y="295">ALPC receive</text>
+<text class="c" x="45" y="313" fill="#d2a8ff">17 WrLpcReply</text><text class="c" x="230" y="313">ALPC reply wait</text>
+<text class="c" x="45" y="331" fill="#58a6ff">18-20</text><text class="c" x="230" y="331">VirtualMemory, PageOut, Rendezvous</text>
+<text class="c" x="45" y="349" fill="#58a6ff">21 WrKeyedEvent</text><text class="c" x="230" y="349">(legacy) keyed event</text>
+<text class="c" x="45" y="367" fill="#58a6ff">22-26</text><text class="c" x="230" y="367">Terminated, ProcessInSwap, CpuRate,</text>
+<text class="c" x="230" y="385">CalloutStack, Kernel</text>
+<text class="c" x="45" y="403" fill="#f0883e">27 WrResource</text><text class="c" x="230" y="403">ERESOURCE wait</text>
+<text class="c" x="45" y="421" fill="#f0883e">28 WrPushLock</text><text class="c" x="230" y="421">EX_PUSH_LOCK contention</text>
+<text class="c" x="45" y="439" fill="#f0883e">29 WrMutex</text><text class="c" x="230" y="439">KMUTANT wait</text>
+<text class="c" x="45" y="457" fill="#58a6ff">30-36</text><text class="c" x="230" y="457">QuantumEnd, DispatchInt, Preempted,</text>
+<text class="c" x="230" y="468">YieldExecution, FastMutex, GuardedMutex, Rundown</text>
+
+<!-- KWAIT_REASON RIGHT COLUMN -->
+<rect class="kwt" x="610" y="65" width="560" height="140" rx="8"/>
+<text class="h" x="890" y="90" text-anchor="middle" fill="#58a6ff">KWAIT_REASON — Key Values (continued)</text>
+<text class="c" x="625" y="115" fill="#3fb950">37 WrAlertByThreadId</text><text class="c" x="830" y="115">WaitOnAddress / SRW slow path</text>
+<text class="c" x="625" y="133" fill="#58a6ff">38 WrDeferredPreempt</text><text class="c" x="830" y="133">Deferred preemption</text>
+<text class="c" x="625" y="151" fill="#58a6ff">39 WrPhysicalFault</text><text class="c" x="830" y="151">Hardware fault wait</text>
+<text class="c" x="625" y="169" fill="#3fb950">40 WrIoRing</text><text class="c" x="830" y="169">IoRing API wait (newest)</text>
+<text class="c" x="625" y="194" fill="#8b949e">!thread shows reason in human-readable form</text>
+<text class="c" x="625" y="198" fill="#8b949e"/>
+
+<!-- EDR DETECTION -->
+<rect class="edr" x="610" y="220" width="560" height="150" rx="8"/>
+<text class="h" x="890" y="245" text-anchor="middle" fill="#56d4dd">Detection / EDR Angles (4)</text>
+<text class="c" x="625" y="270" fill="#56d4dd">1.</text><text class="c" x="645" y="270">NtWaitForMultipleObjects N=64 repeatedly</text>
+<text class="c" x="645" y="288" fill="#8b949e">  Rare in well-designed code → possible fan-in attack</text>
+<text class="c" x="625" y="308" fill="#56d4dd">2.</text><text class="c" x="645" y="308">Alertable wait on stdin from non-console process</text>
+<text class="c" x="645" y="326" fill="#8b949e">  C2 pipe-redirect pattern</text>
+<text class="c" x="625" y="346" fill="#56d4dd">3.</text><text class="c" x="645" y="346">MsgWait in a service (session 0 = no UI)</text>
+<text class="c" x="625" y="362" fill="#56d4dd">4.</text><text class="c" x="645" y="362">Long thread-handle waits → orphaned workers (WCT walk)</text>
+
+<!-- PITFALLS -->
+<rect class="pit" x="30" y="490" width="1140" height="180" rx="8"/>
+<text class="h" x="600" y="515" text-anchor="middle" fill="#f0883e">Pitfalls (7)</text>
+<text class="c" x="45" y="540" fill="#f0883e">1.</text><text class="c" x="65" y="540">WAIT_ALL + auto-reset events: consumed on first satisfaction → blocks forever</text>
+<text class="c" x="45" y="560" fill="#f0883e">2.</text><text class="c" x="65" y="560">Missing bAlertable for ReadFileEx/WriteFileEx: APC queued forever, never delivered</text>
+<text class="c" x="45" y="580" fill="#f0883e">3.</text><text class="c" x="65" y="580">KeWaitFor* at DISPATCH_LEVEL: BugCheck (IRQL_NOT_LESS_OR_EQUAL)</text>
+<text class="c" x="45" y="600" fill="#f0883e">4.</text><text class="c" x="65" y="600">WaitForSingleObject(self_thread, INFINITE): deadlock — kernel doesn't detect self-waits</text>
+<text class="c" x="45" y="620" fill="#f0883e">5.</text><text class="c" x="65" y="620">Treating WAIT_TIMEOUT as error: it's normal expiry, don't unwind unless INFINITE expected</text>
+<text class="c" x="45" y="640" fill="#f0883e">6.</text><text class="c" x="65" y="640">NULL handle in WaitForMultipleObjects array: WAIT_FAILED + ERROR_INVALID_HANDLE</text>
+<text class="c" x="45" y="660" fill="#f0883e">7.</text><text class="c" x="65" y="660">Holding lock across WaitFor*: classic deadlock — use CONDITION_VARIABLE instead</text>
+
+<!-- WINDBG COMMANDS -->
+<rect class="dbg" x="30" y="685" width="560" height="130" rx="8"/>
+<text class="h" x="310" y="710" text-anchor="middle" fill="#3fb950">WinDbg Commands</text>
+<text class="c" x="45" y="735" fill="#3fb950">!thread &lt;addr&gt;</text><text class="c" x="230" y="735">WaitReason, WaitBlockList, State</text>
+<text class="c" x="45" y="753" fill="#3fb950">dt nt!_KWAIT_BLOCK &lt;a&gt;</text><text class="c" x="270" y="753">Object, WaitType, Thread</text>
+<text class="c" x="45" y="771" fill="#3fb950">!process &lt;ep&gt; 2</text><text class="c" x="230" y="771">All threads + wait reasons</text>
+<text class="c" x="45" y="789" fill="#3fb950">dt nt!_DISPATCHER_HEADER</text><text class="c" x="270" y="789">Type, SignalState, WaitListHead</text>
+<text class="c" x="45" y="807" fill="#3fb950">!wctx &lt;tid&gt;</text><text class="c" x="230" y="807">Wait Chain Traversal</text>
+
+<!-- VERSION TIMELINE -->
+<rect class="ver" x="610" y="685" width="560" height="130" rx="8"/>
+<text class="h" x="890" y="710" text-anchor="middle">Version Timeline</text>
+<text class="c" x="625" y="735" fill="#d2a8ff">NT 3.x</text><text class="c" x="730" y="735">WaitForSingleObject / WaitForMultipleObjects</text>
+<text class="c" x="625" y="753" fill="#d2a8ff">NT 4</text><text class="c" x="730" y="753">MsgWaitForMultipleObjects (UI support)</text>
+<text class="c" x="625" y="771" fill="#d2a8ff">Win 2000</text><text class="c" x="730" y="771">RegisterWaitForSingleObject (threadpool)</text>
+<text class="c" x="625" y="789" fill="#d2a8ff">Win 8</text><text class="c" x="730" y="789">WaitOnAddress (futex-like, WrAlertByThreadId)</text>
+<text class="c" x="625" y="807" fill="#d2a8ff">Win 11</text><text class="c" x="730" y="807">Reduced kernel transition cost, fast-path stubs</text>
+
+<!-- LINQ QUERY -->
+<rect class="info" x="30" y="830" width="1140" height="75" rx="8"/>
+<text class="h" x="600" y="855" text-anchor="middle">Advanced WinDbg LINQ — Find All Waiting Threads</text>
+<text class="c" x="45" y="878" fill="#3fb950">dx @$cursession.Processes[&lt;pid&gt;].Threads.Where(t =&gt; t.KernelObject.State == 5)</text>
+<text class="c" x="45" y="896" fill="#8b949e">State == 5 means Waiting | Combine with .Select(t =&gt; t.KernelObject.WaitReason) for reason breakdown</text>
+
+<text class="cap" x="600" y="915" text-anchor="middle">Lesson 08 — KWAIT_REASON enum, EDR detection, 7 pitfalls, WinDbg commands, version timeline</text>
+</svg>

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .wait{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .sig{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .bypass{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .block{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .kw{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker>
+</defs>
+<rect width="1200" height="900" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Wait Flow, Signal Flow &amp; Lockless Bypass</text>
+<text class="cap" x="600" y="52" text-anchor="middle">KeWaitForSingleObject | KeWaitForMultipleObjects | KeSetEvent/KiWaitTest | Win 8+ BlockState Bypass | KWAIT_BLOCK chain</text>
+
+<!-- WAIT FLOW -->
+<rect class="wait" x="30" y="65" width="560" height="290" rx="8"/>
+<text class="h" x="310" y="90" text-anchor="middle" fill="#58a6ff">KeWaitForSingleObject — Wait Flow</text>
+<text class="c" x="45" y="115" fill="#58a6ff">1.</text><text class="c" x="65" y="115">Acquire dispatcher lock (raise to DISPATCH_LEVEL)</text>
+<text class="c" x="45" y="135" fill="#58a6ff">2.</text><text class="c" x="65" y="135">Check Object->Header.SignalState</text>
+<text class="c" x="80" y="153" fill="#3fb950">Satisfied? → consume signal → return STATUS_SUCCESS</text>
+<text class="c" x="80" y="171" fill="#f85149">Not satisfied? → continue to step 3</text>
+<text class="c" x="45" y="193" fill="#58a6ff">3.</text><text class="c" x="65" y="193">Allocate KWAIT_BLOCK (from KTHREAD.WaitBlock[0..3])</text>
+<text class="c" x="80" y="211">Block.Object = Object</text>
+<text class="c" x="80" y="229">Block.Thread = CurrentThread</text>
+<text class="c" x="80" y="247">Block.WaitKey = 0 (or array index for WFMO)</text>
+<text class="c" x="80" y="265">Block.BlockState = WaitBlockActive (4)</text>
+<text class="c" x="45" y="287" fill="#58a6ff">4.</text><text class="c" x="65" y="287">Link block → Object.WaitListHead (doubly-linked)</text>
+<text class="c" x="65" y="305">Link block → Thread.WaitBlockList</text>
+<text class="c" x="45" y="325" fill="#58a6ff">5.</text><text class="c" x="65" y="325">Thread.State = Waiting; release lock</text>
+<text class="c" x="45" y="345" fill="#f0883e">6.</text><text class="c" x="65" y="345">KiSwapContext() → context switch out → sleep</text>
+
+<!-- SIGNAL FLOW -->
+<rect class="sig" x="610" y="65" width="560" height="290" rx="8"/>
+<text class="h" x="890" y="90" text-anchor="middle" fill="#3fb950">KeSetEvent — Signal Flow</text>
+<text class="c" x="625" y="115" fill="#3fb950">1.</text><text class="c" x="645" y="115">Acquire dispatcher lock</text>
+<text class="c" x="625" y="135" fill="#3fb950">2.</text><text class="c" x="645" y="135">Event->Header.SignalState = 1</text>
+<text class="c" x="625" y="157" fill="#3fb950">3.</text><text class="c" x="645" y="157">If WaitListHead not empty → KiWaitTest:</text>
+<text class="c" x="665" y="177">Walk each KWAIT_BLOCK in WaitListHead:</text>
+<text class="c" x="680" y="197" fill="#58a6ff">WaitAny → this single object is enough</text>
+<text class="c" x="680" y="217" fill="#f0883e">WaitAll → check ALL objects in thread's list</text>
+<text class="c" x="665" y="239">If thread's wait satisfied:</text>
+<text class="c" x="680" y="259" fill="#3fb950">KiUnwaitThread(Thread, WAIT_OBJECT_0 + Key, Incr)</text>
+<text class="c" x="680" y="277">  Unlink ALL wait blocks for that thread</text>
+<text class="c" x="680" y="295">  Cancel timeout timer if set</text>
+<text class="c" x="680" y="313">  Thread.State = Ready → KiReadyThread</text>
+<text class="c" x="625" y="340" fill="#3fb950">4.</text><text class="c" x="645" y="340">Release lock; return previous SignalState</text>
+
+<!-- KWAIT_BLOCK CHAIN VISUAL -->
+<rect class="block" x="30" y="370" width="1140" height="160" rx="8"/>
+<text class="h" x="600" y="395" text-anchor="middle" fill="#f0883e">KWAIT_BLOCK Chain — WaitForMultipleObjects(3, {evtA, evtB, evtC}, WaitAny, ...)</text>
+
+<!-- Thread box -->
+<rect fill="#1f3a5f" stroke="#58a6ff" x="50" y="415" width="140" height="50" rx="5"/>
+<text class="c" x="120" y="435" text-anchor="middle" fill="#58a6ff">KTHREAD</text>
+<text class="c" x="120" y="450" text-anchor="middle">WaitBlockList</text>
+
+<!-- Block 0 -->
+<rect fill="#3a2f1f" stroke="#f0883e" x="240" y="410" width="200" height="60" rx="5"/>
+<text class="c" x="340" y="430" text-anchor="middle" fill="#f0883e">KWAIT_BLOCK[0]</text>
+<text class="c" x="340" y="448" text-anchor="middle">Key=0 Object=evtA</text>
+<text class="c" x="340" y="463" text-anchor="middle">BlockState=Active(4)</text>
+
+<!-- Block 1 -->
+<rect fill="#3a2f1f" stroke="#f0883e" x="490" y="410" width="200" height="60" rx="5"/>
+<text class="c" x="590" y="430" text-anchor="middle" fill="#f0883e">KWAIT_BLOCK[1]</text>
+<text class="c" x="590" y="448" text-anchor="middle">Key=1 Object=evtB</text>
+<text class="c" x="590" y="463" text-anchor="middle">BlockState=Active(4)</text>
+
+<!-- Block 2 -->
+<rect fill="#3a2f1f" stroke="#f0883e" x="740" y="410" width="200" height="60" rx="5"/>
+<text class="c" x="840" y="430" text-anchor="middle" fill="#f0883e">KWAIT_BLOCK[2]</text>
+<text class="c" x="840" y="448" text-anchor="middle">Key=2 Object=evtC</text>
+<text class="c" x="840" y="463" text-anchor="middle">BlockState=Active(4)</text>
+
+<!-- Arrows Thread → Block0 → Block1 → Block2 -->
+<line x1="190" y1="440" x2="238" y2="440" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+<line x1="440" y1="440" x2="488" y2="440" stroke="#f0883e" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="690" y1="440" x2="738" y2="440" stroke="#f0883e" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<!-- Dispatcher objects below -->
+<rect fill="#3a1f1f" stroke="#ff7b72" x="260" y="485" width="160" height="35" rx="5"/>
+<text class="c" x="340" y="507" text-anchor="middle">evtA.WaitListHead</text>
+<rect fill="#3a1f1f" stroke="#ff7b72" x="510" y="485" width="160" height="35" rx="5"/>
+<text class="c" x="590" y="507" text-anchor="middle">evtB.WaitListHead</text>
+<rect fill="#3a1f1f" stroke="#ff7b72" x="760" y="485" width="160" height="35" rx="5"/>
+<text class="c" x="840" y="507" text-anchor="middle">evtC.WaitListHead</text>
+
+<!-- Block → Dispatcher arrows -->
+<line x1="340" y1="470" x2="340" y2="483" stroke="#ff7b72" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="590" y1="470" x2="590" y2="483" stroke="#ff7b72" stroke-width="1" marker-end="url(#ar)"/>
+<line x1="840" y1="470" x2="840" y2="483" stroke="#ff7b72" stroke-width="1" marker-end="url(#ar)"/>
+
+<text class="cap" x="995" y="435">When evtB fires (WaitAny):</text>
+<text class="cap" x="995" y="453">→ ALL 3 blocks removed</text>
+<text class="cap" x="995" y="471">→ return WAIT_OBJECT_0+1</text>
+
+<!-- WIN 8+ BYPASS -->
+<rect class="bypass" x="30" y="545" width="560" height="175" rx="8"/>
+<text class="h" x="310" y="570" text-anchor="middle" fill="#d2a8ff">Win 8+ Lockless Bypass (BlockState Fast Path)</text>
+<text class="c" x="45" y="595" fill="#d2a8ff">Waiter:</text>
+<text class="c" x="130" y="595">Block.BlockState = WaitBlockBypassStart (0)</text>
+<text class="c" x="130" y="613">// before acquiring dispatcher lock</text>
+<text class="c" x="45" y="638" fill="#d2a8ff">Signaller:</text>
+<text class="c" x="130" y="638">Observes BypassStart → CAS to BypassComplete (1)</text>
+<text class="c" x="130" y="656">Thread becomes runnable WITHOUT dispatcher lock</text>
+<text class="c" x="45" y="683" fill="#3fb950">Result: uncontended wait completes in ~75-150 ns</text>
+<text class="c" x="45" y="701" fill="#3fb950">  (vs ~150-300 ns with lock acquisition)</text>
+<text class="c" x="45" y="716" fill="#8b949e">Only works for uncontended case; contested falls back to lock</text>
+
+<!-- SIGNAL STATE SEMANTICS -->
+<rect class="info" x="610" y="545" width="560" height="175" rx="8"/>
+<text class="h" x="890" y="570" text-anchor="middle">SignalState Consumption per Type</text>
+<text class="c" x="625" y="595" fill="#3fb950">Event (notification):</text>
+<text class="c" x="800" y="595">stays 1 → all waiters pass</text>
+<text class="c" x="625" y="615" fill="#58a6ff">Event (sync):</text>
+<text class="c" x="800" y="615">reset to 0 → ONE waiter passes</text>
+<text class="c" x="625" y="635" fill="#d2a8ff">Mutant:</text>
+<text class="c" x="800" y="635">decrement (recursion count)</text>
+<text class="c" x="625" y="655" fill="#f0883e">Semaphore:</text>
+<text class="c" x="800" y="655">SignalState-- (one slot consumed)</text>
+<text class="c" x="625" y="675" fill="#f85149">Timer:</text>
+<text class="c" x="800" y="675">notification stays; sync resets</text>
+<text class="c" x="625" y="695" fill="#8b949e">Process/Thread:</text>
+<text class="c" x="800" y="695">stays signaled forever after exit</text>
+
+<!-- KTHREAD WAIT STATE -->
+<rect class="wait" x="30" y="735" width="560" height="150" rx="8"/>
+<text class="h" x="310" y="760" text-anchor="middle" fill="#58a6ff">KTHREAD Wait State Fields</text>
+<text class="c" x="45" y="783">WaitBlockList   : KWAIT_BLOCK *   ← head of chain</text>
+<text class="c" x="45" y="801">WaitStatus      : NTSTATUS         ← set by KiUnwaitThread</text>
+<text class="c" x="45" y="819">Alertable       : BOOLEAN          ← can be alerted?</text>
+<text class="c" x="45" y="837">WaitMode        : KPROCESSOR_MODE  ← UserMode/KernelMode</text>
+<text class="c" x="45" y="855">WaitReason      : KWAIT_REASON     ← visible in !thread</text>
+<text class="c" x="45" y="873">WaitBlock[4]    : KWAIT_BLOCK      ← stack-allocated cache</text>
+
+<!-- WFMO LIMITS -->
+<rect class="kw" x="610" y="735" width="560" height="150" rx="8"/>
+<text class="h" x="890" y="760" text-anchor="middle" fill="#f85149">WaitForMultipleObjects Limits &amp; Allocation</text>
+<text class="c" x="625" y="783" fill="#3fb950">Count &lt;= 4:</text>
+<text class="c" x="740" y="783">Use KTHREAD.WaitBlock[0..3] (stack, fast)</text>
+<text class="c" x="625" y="803" fill="#f0883e">Count 5..64:</text>
+<text class="c" x="740" y="803">Heap-allocate (WaitBlockAllocated=6)</text>
+<text class="c" x="625" y="823" fill="#f85149">Count &gt; 64:</text>
+<text class="c" x="740" y="823">INVALID — STATUS_INVALID_PARAMETER_1</text>
+<text class="c" x="625" y="848">WaitKey in each block = array index</text>
+<text class="c" x="625" y="866">→ return value = WAIT_OBJECT_0 + Key</text>
+<text class="c" x="625" y="884" fill="#8b949e">Ghost blocks: WaitBlockInactive(5) may linger in WaitListHead</text>
+
+<text class="cap" x="600" y="898" text-anchor="middle">Lesson 05 — Supplementary: Wait/Signal flow, KWAIT_BLOCK chain layout, Win 8+ lockless bypass, SignalState consumption, WFMO limits</text>
+</svg>

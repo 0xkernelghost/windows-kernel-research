@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h2{font:600 13px "Segoe UI",sans-serif;fill:#8b949e}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .opt{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .hdr{fill:#3a1f1f;stroke:#ff7b72;stroke-width:1.5}
+    .body{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .tbl{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .xor{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker>
+</defs>
+<rect width="1200" height="800" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Object Header Layout, InfoMask &amp; TypeIndex Decode</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Memory layout (low→high address), optional header sizing, ObpInfoMaskToOffset, TypeIndex XOR pipeline</text>
+
+<!-- MEMORY LAYOUT (vertical stack, low addr at top) -->
+<text class="h" x="170" y="80" text-anchor="middle" fill="#f0883e">Memory Layout (Low → High Address)</text>
+
+<rect class="opt" x="30" y="90" width="280" height="30" rx="4"/>
+<text class="c" x="40" y="110">PaddingInfo     (bit 7)  0x10</text>
+
+<rect class="opt" x="30" y="125" width="280" height="30" rx="4"/>
+<text class="c" x="40" y="145">AuditInfo       (bit 5)  0x10</text>
+
+<rect class="opt" x="30" y="160" width="280" height="30" rx="4"/>
+<text class="c" x="40" y="180">ExtendedInfo    (bit 6)  varies</text>
+
+<rect class="opt" x="30" y="195" width="280" height="30" rx="4"/>
+<text class="c" x="40" y="215">HandleInfo      (bit 2)  0x10</text>
+
+<rect class="opt" x="30" y="230" width="280" height="30" rx="4"/>
+<text class="c" x="40" y="250">QuotaInfo       (bit 3)  0x20</text>
+
+<rect class="opt" x="30" y="265" width="280" height="30" rx="4"/>
+<text class="c" x="40" y="285">ProcessInfo     (bit 4)  0x10</text>
+
+<rect class="opt" x="30" y="300" width="280" height="30" rx="4"/>
+<text class="c" x="40" y="320">NameInfo        (bit 1)  0x20</text>
+
+<rect class="opt" x="30" y="335" width="280" height="30" rx="4"/>
+<text class="c" x="40" y="355">CreatorInfo     (bit 0)  0x20</text>
+
+<rect class="hdr" x="30" y="375" width="280" height="110" rx="4"/>
+<text class="h" x="170" y="395" text-anchor="middle" fill="#ff7b72">_OBJECT_HEADER (0x30 bytes)</text>
+<text class="c" x="40" y="415">+0x00 PointerCount  : INT64</text>
+<text class="c" x="40" y="432">+0x08 HandleCount   : INT64</text>
+<text class="c" x="40" y="449">+0x18 TypeIndex     : UCHAR (XOR)</text>
+<text class="c" x="40" y="466">+0x1A InfoMask      : UCHAR</text>
+<text class="c" x="40" y="479">+0x28 SecurityDesc  : PVOID</text>
+
+<rect class="body" x="30" y="490" width="280" height="45" rx="4"/>
+<text class="h" x="170" y="512" text-anchor="middle" fill="#3fb950">Object Body ← HANDLE points here</text>
+<text class="c" x="40" y="530">_EPROCESS, _FILE_OBJECT, _KEVENT…</text>
+
+<!-- Arrow showing OBJECT_TO_OBJECT_HEADER -->
+<line x1="315" y1="512" x2="355" y2="512" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ag)"/>
+<text class="c" x="360" y="508" fill="#3fb950">OBJECT_TO_OBJECT_HEADER(body)</text>
+<text class="c" x="360" y="524" fill="#3fb950">= (POBJECT_HEADER)(body - 0x30)</text>
+
+<text class="cap" x="170" y="555" text-anchor="middle">Optional headers present ONLY if InfoMask bit set</text>
+
+<!-- INFOMASK DETAIL TABLE -->
+<rect class="tbl" x="340" y="70" width="430" height="245" rx="8"/>
+<text class="h" x="555" y="95" text-anchor="middle" fill="#58a6ff">InfoMask Bit → Header → Size (x64)</text>
+<text class="c" x="355" y="118" fill="#58a6ff">Bit  Mask   Header                   Size</text>
+<text class="c" x="355" y="138"> 0   0x01   CREATOR_INFO              0x20</text>
+<text class="c" x="355" y="155"> 1   0x02   NAME_INFO                 0x20</text>
+<text class="c" x="355" y="172"> 2   0x04   HANDLE_INFO               0x10</text>
+<text class="c" x="355" y="189"> 3   0x08   QUOTA_INFO                0x20</text>
+<text class="c" x="355" y="206"> 4   0x10   PROCESS_INFO              0x10</text>
+<text class="c" x="355" y="223"> 5   0x20   AUDIT_INFO                0x10</text>
+<text class="c" x="355" y="240"> 6   0x40   EXTENDED_INFO             var</text>
+<text class="c" x="355" y="257"> 7   0x80   PADDING_INFO              0x10</text>
+<text class="c" x="355" y="280" fill="#8b949e">  Walk order: highest set bit closest to header</text>
+<text class="c" x="355" y="297" fill="#8b949e">  Lowest set bit at front of allocation (furthest)</text>
+
+<!-- ObpInfoMaskToOffset EXPLANATION -->
+<rect class="info" x="340" y="325" width="430" height="120" rx="8"/>
+<text class="h" x="555" y="350" text-anchor="middle">ObpInfoMaskToOffset — Walkback Table</text>
+<text class="c" x="355" y="373">256-entry lookup table (fits one cache line)</text>
+<text class="c" x="355" y="393">ObpInfoMaskToOffset[mask] = cumulative byte</text>
+<text class="c" x="355" y="413">  offset of all sub-headers selected by mask</text>
+<text class="c" x="355" y="433" fill="#f0883e">Example: InfoMask=0x07, want NameInfo (bit 1):</text>
+
+<!-- Address calculation box -->
+<rect class="info" x="340" y="450" width="430" height="80" rx="8"/>
+<text class="c" x="355" y="475" fill="#f0883e">offset = ObpInfoMaskToOffset[0x07 &amp; 0x01]</text>
+<text class="c" x="355" y="495" fill="#f0883e">       + sizeof(NAME_INFO);  // + 0x20</text>
+<text class="c" x="355" y="515" fill="#f0883e">nameInfo = (PCHAR)Header - offset;</text>
+
+<!-- TypeIndex XOR PIPELINE -->
+<rect class="xor" x="30" y="570" width="740" height="200" rx="8"/>
+<text class="h" x="400" y="595" text-anchor="middle" fill="#d2a8ff">TypeIndex XOR Decode Pipeline (Win 10 1607+)</text>
+
+<!-- Pipeline boxes -->
+<rect fill="#3a1f3a" stroke="#d2a8ff" x="50" y="615" width="150" height="50" rx="4"/>
+<text class="c" x="125" y="637" text-anchor="middle" fill="#d2a8ff">Encoded Byte</text>
+<text class="c" x="125" y="655" text-anchor="middle">Header.TypeIndex</text>
+
+<text class="h" x="225" y="645" text-anchor="middle" fill="#d2a8ff">XOR</text>
+<line x1="200" y1="640" x2="217" y2="640" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#ap)"/>
+
+<rect fill="#3a1f3a" stroke="#d2a8ff" x="240" y="615" width="150" height="50" rx="4"/>
+<text class="c" x="315" y="637" text-anchor="middle" fill="#d2a8ff">ObHeaderCookie</text>
+<text class="c" x="315" y="655" text-anchor="middle">1 byte, random/boot</text>
+
+<text class="h" x="415" y="645" text-anchor="middle" fill="#d2a8ff">XOR</text>
+<line x1="390" y1="640" x2="407" y2="640" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#ap)"/>
+
+<rect fill="#3a1f3a" stroke="#d2a8ff" x="430" y="615" width="150" height="50" rx="4"/>
+<text class="c" x="505" y="637" text-anchor="middle" fill="#d2a8ff">Address Byte</text>
+<text class="c" x="505" y="655" text-anchor="middle">(headerAddr&gt;&gt;8)&amp;0xFF</text>
+
+<text class="h" x="610" y="645" text-anchor="middle" fill="#d2a8ff">=</text>
+<line x1="580" y1="640" x2="600" y2="640" stroke="#d2a8ff" stroke-width="1.5" marker-end="url(#ap)"/>
+
+<rect fill="#1f3a2a" stroke="#3fb950" x="620" y="615" width="130" height="50" rx="4"/>
+<text class="c" x="685" y="637" text-anchor="middle" fill="#3fb950">Real TypeIndex</text>
+<text class="c" x="685" y="655" text-anchor="middle" fill="#3fb950">→ ObTypeIndexTable</text>
+
+<!-- ObTypeIndexTable layout -->
+<text class="c" x="50" y="690" fill="#d2a8ff">ObTypeIndexTable:</text>
+<text class="c" x="50" y="710">[0]=NULL (invalid)  [1]=_OBJECT_TYPE (metaclass)  [2+]=registered types</text>
+
+<text class="c" x="50" y="740" fill="#8b949e">Same type at different addresses → different encoded bytes</text>
+<text class="c" x="50" y="758" fill="#8b949e">Defeats: pool spray with constant TypeIndex, blind 1-byte overwrite</text>
+
+<!-- MACRO BOX -->
+<rect class="info" x="790" y="70" width="380" height="130" rx="8"/>
+<text class="h" x="980" y="95" text-anchor="middle">OBJECT_TO_OBJECT_HEADER Macro</text>
+<text class="c" x="805" y="120">#define OBJECT_TO_OBJECT_HEADER(o) \</text>
+<text class="c" x="805" y="140">  CONTAINING_RECORD(o,</text>
+<text class="c" x="805" y="158">    OBJECT_HEADER, Body)</text>
+<text class="c" x="805" y="182" fill="#3fb950">= (POBJECT_HEADER)((PCHAR)(o) - 0x30)</text>
+<text class="c" x="805" y="196" fill="#8b949e">Always 0x30 — optionals sit before header</text>
+
+<!-- KEY SUB-HEADERS -->
+<rect class="info" x="790" y="210" width="380" height="210" rx="8"/>
+<text class="h" x="980" y="235" text-anchor="middle">Key Optional Header Details</text>
+<text class="c" x="805" y="258" fill="#f0883e">_OBJECT_HEADER_NAME_INFO (0x20)</text>
+<text class="c" x="805" y="276">  +0x00 Directory : _OBJECT_DIRECTORY*</text>
+<text class="c" x="805" y="294">  +0x08 Name      : UNICODE_STRING</text>
+<text class="c" x="805" y="312">  +0x18 RefCount  : LONG</text>
+<text class="c" x="805" y="338" fill="#f0883e">_OBJECT_HEADER_CREATOR_INFO (0x20)</text>
+<text class="c" x="805" y="356">  +0x00 TypeList  : LIST_ENTRY</text>
+<text class="c" x="805" y="374">  +0x10 CreatorPID: HANDLE</text>
+<text class="c" x="805" y="398" fill="#8b949e">  MaintainTypeList=TRUE → !objects works</text>
+
+<!-- WinDbg walkback -->
+<rect class="info" x="790" y="430" width="380" height="140" rx="8"/>
+<text class="h" x="980" y="455" text-anchor="middle">WinDbg: Navigate Sub-Headers</text>
+<text class="c" x="805" y="478" fill="#58a6ff">dx -r1 ((nt!_OBJECT_HEADER*)&lt;a&gt;)</text>
+<text class="c" x="805" y="496" fill="#58a6ff">  ->NameInfo   (auto table lookup)</text>
+<text class="c" x="805" y="520">dt nt!_OBJECT_HEADER_NAME_INFO &lt;a&gt;</text>
+<text class="c" x="805" y="540">dt nt!_OBJECT_HEADER_CREATOR_INFO &lt;a&gt;</text>
+<text class="c" x="805" y="558" fill="#8b949e">Always check InfoMask bits before walking</text>
+
+<text class="cap" x="600" y="790" text-anchor="middle">Lesson 02 — Supplementary: Memory layout, InfoMask sizing, ObpInfoMaskToOffset, TypeIndex XOR pipeline, sub-header navigation</text>
+</svg>

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" font-family="Consolas, monospace">
+  <rect width="1200" height="750" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">Priority — Detection Signals, Pitfalls &amp; Win32PrioritySeparation</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Red-team / Blue-team priority abuse | Common mistakes | Foreground boost control</text>
+
+  <!-- DETECTION SIGNALS -->
+  <rect x="30" y="65" width="560" height="310" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="310" y="90" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">Detection / Red-Team Signals</text>
+  <line x1="40" y1="98" x2="580" y2="98" stroke="#f85149" stroke-width="0.5"/>
+
+  <rect x="50" y="108" width="530" height="42" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="60" y="126" fill="#f85149" font-size="8" font-weight="bold">1. RT-Class Abuse</text>
+  <text x="60" y="142" fill="#7d8590" font-size="7">BasePriority >= 16 AND ProcessName NOT IN (audiodg, csrss, mmcss-managed, media clients)</text>
+
+  <rect x="50" y="156" width="530" height="42" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+  <text x="60" y="174" fill="#f85149" font-size="8" font-weight="bold">2. Priority Inversion as EDR Bypass</text>
+  <text x="60" y="190" fill="#7d8590" font-size="7">Attacker thread at TIME_CRITICAL starves EDR scanner at NORMAL. Check: scanner Ready time correlation</text>
+
+  <rect x="50" y="204" width="530" height="42" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="60" y="222" fill="#f0883e" font-size="8" font-weight="bold">3. AutoBoost Side-Channel</text>
+  <text x="60" y="238" fill="#7d8590" font-size="7">Attacker holds lock, victim waits → attacker's Priority > BasePriority + 2 (not from I/O)</text>
+
+  <rect x="50" y="252" width="530" height="42" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="60" y="270" fill="#f0883e" font-size="8" font-weight="bold">4. SeIncreaseBasePriorityPrivilege</text>
+  <text x="60" y="286" fill="#7d8590" font-size="7">Rarely needed by legit apps. Alert: user processes holding this at runtime outside media/industrial</text>
+
+  <rect x="50" y="300" width="530" height="42" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+  <text x="60" y="318" fill="#58a6ff" font-size="8" font-weight="bold">5. Saturation as Red-Team Signal</text>
+  <text x="60" y="334" fill="#7d8590" font-size="7">_KTHREAD.Saturation == +1 outside (audio@15, game-engine). Hunting: walk all threads for Sat != 0</text>
+
+  <text x="50" y="362" fill="#3fb950" font-size="8" font-weight="bold">WinDbg hunt query:</text>
+  <text x="50" y="375" fill="#e6edf3" font-size="7">dx @$cursession.Processes.Where(p => p.Threads.Any(t => t.KernelObject.Saturation != 0))</text>
+
+  <!-- PITFALLS -->
+  <rect x="610" y="65" width="560" height="310" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="890" y="90" text-anchor="middle" fill="#f0883e" font-size="12" font-weight="bold">7 Pitfalls</text>
+  <line x1="620" y1="98" x2="1160" y2="98" stroke="#f0883e" stroke-width="0.5"/>
+
+  <text x="625" y="118" fill="#f85149" font-size="8" font-weight="bold">1. RT on chatty thread</text>
+  <text x="635" y="133" fill="#7d8590" font-size="7">Unbounded user code at RT → starves csrss → UI freeze in seconds</text>
+
+  <text x="625" y="153" fill="#f85149" font-size="8" font-weight="bold">2. SetThreadPriority silently saturates</text>
+  <text x="635" y="168" fill="#7d8590" font-size="7">+15 in IDLE class caps to legal max; always GetThreadPriority after Set</text>
+
+  <text x="625" y="188" fill="#f0883e" font-size="8" font-weight="bold">3. Background mode one-way ratchet</text>
+  <text x="635" y="203" fill="#7d8590" font-size="7">BACKGROUND_BEGIN without END → stuck at pri=4, IoPri=1 forever</text>
+
+  <text x="625" y="223" fill="#f0883e" font-size="8" font-weight="bold">4. Cross-class arithmetic surprises</text>
+  <text x="635" y="238" fill="#7d8590" font-size="7">HIGH + HIGHEST = 13+2 = 15 (saturates!); REALTIME + 2 = 26</text>
+
+  <text x="625" y="258" fill="#58a6ff" font-size="8" font-weight="bold">5. AutoBoost masks contention</text>
+  <text x="635" y="273" fill="#7d8590" font-size="7">Lock latency papered over by kernel; use !locks and !critmark</text>
+
+  <text x="625" y="293" fill="#58a6ff" font-size="8" font-weight="bold">6. Win32PrioritySeparation misconfigured</text>
+  <text x="635" y="308" fill="#7d8590" font-size="7">0x18 (server profile) disables foreground boost entirely</text>
+
+  <text x="625" y="328" fill="#58a6ff" font-size="8" font-weight="bold">7. Saturation + decay quirk</text>
+  <text x="635" y="343" fill="#7d8590" font-size="7">TIME_CRITICAL then NORMAL → saturation drops, decay resumes mid-priority</text>
+
+  <!-- WIN32PRIORITYSEPARATION -->
+  <rect x="30" y="390" width="560" height="180" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="310" y="415" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">Win32PrioritySeparation (6-bit field)</text>
+  <line x1="40" y1="423" x2="580" y2="423" stroke="#3fb950" stroke-width="0.5"/>
+
+  <text x="50" y="445" fill="#e6edf3" font-size="8">HKLM\System\CurrentControlSet\Control\PriorityControl</text>
+  <text x="50" y="465" fill="#7d8590" font-size="8">  Bits 0-1: Quantum length (00=short, 01=long, 10=short, 11=long)</text>
+  <text x="50" y="483" fill="#7d8590" font-size="8">  Bits 2-3: Variable/Fixed (00=var, 01=fixed, 10=var, 11=fixed)</text>
+  <text x="50" y="501" fill="#7d8590" font-size="8">  Bits 4-5: Foreground boost (00=off, 01=+1, 10=+2, 11=+2)</text>
+
+  <text x="50" y="527" fill="#3fb950" font-size="8" font-weight="bold">Workstation default: 0x26 (var short, boost +2)</text>
+  <text x="50" y="545" fill="#f85149" font-size="8" font-weight="bold">Server default: 0x18 (fixed long, boost OFF)</text>
+  <text x="50" y="562" fill="#f0883e" font-size="7">Setting 0x18 on workstation kills foreground responsiveness — common "tuning" mistake</text>
+
+  <!-- SCHEDULING CLASS + QUANTUM -->
+  <rect x="610" y="390" width="560" height="180" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="890" y="415" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">Job Scheduling Class (0–9)</text>
+  <line x1="620" y1="423" x2="1160" y2="423" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <text x="625" y="445" fill="#e6edf3" font-size="8">JOBOBJECT_BASIC_LIMIT_INFORMATION.SchedulingClass</text>
+
+  <text x="625" y="470" fill="#58a6ff" font-size="8">Class 0: 6 units  (smallest)  — responsive, low throughput</text>
+  <text x="625" y="488" fill="#58a6ff" font-size="8">Class 5: 36 units (server default)</text>
+  <text x="625" y="506" fill="#58a6ff" font-size="8">Class 9: 60 units (largest)   — high throughput, less responsive</text>
+
+  <text x="625" y="530" fill="#7d8590" font-size="7">Unit ≈ 30 ms (workstation) / 60 ms (server)</text>
+  <text x="625" y="548" fill="#7d8590" font-size="7">Unchanged from Windows 7 through Windows 11</text>
+  <text x="625" y="566" fill="#7d8590" font-size="7">Set via JobObjectGroupInformationEx (Vista+)</text>
+
+  <!-- WHEN TO USE SetThreadPriority -->
+  <rect x="30" y="585" width="1140" height="150" rx="8" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="600" y="610" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">When to Actually Use SetThreadPriority (4 Legitimate Cases)</text>
+  <line x1="40" y1="618" x2="1160" y2="618" stroke="#3fb950" stroke-width="0.5"/>
+
+  <rect x="50" y="630" width="250" height="45" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="175" y="648" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">RT Media</text>
+  <text x="175" y="665" text-anchor="middle" fill="#7d8590" font-size="7">Use AvSetMmThreadCharacteristics</text>
+
+  <rect x="320" y="630" width="250" height="45" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="445" y="648" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">Background Work</text>
+  <text x="445" y="665" text-anchor="middle" fill="#7d8590" font-size="7">THREAD_MODE_BACKGROUND_BEGIN</text>
+
+  <rect x="590" y="630" width="250" height="45" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="715" y="648" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">Foreground GUI</text>
+  <text x="715" y="665" text-anchor="middle" fill="#7d8590" font-size="7">Already automatic via FG boost</text>
+
+  <rect x="860" y="630" width="250" height="45" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="985" y="648" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">Benchmarking</text>
+  <text x="985" y="665" text-anchor="middle" fill="#7d8590" font-size="7">TIME_CRITICAL, restore after</text>
+
+  <text x="600" y="715" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">If you need to set priority elsewhere → it's probably an architecture problem (too many threads, wrong sync)</text>
+</svg>

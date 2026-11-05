@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Consolas, monospace">
+  <rect width="1200" height="720" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">UMS Detection, Pitfalls, Concrt/PPL &amp; Code Patterns</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">Probing techniques | 7 pitfalls | Concrt lifecycle | 4 code samples | Legacy dump detection</text>
+
+  <!-- DETECTION / PROBING -->
+  <rect x="30" y="65" width="560" height="240" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="310" y="88" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">UMS Detection — 3-State Probe</text>
+  <line x1="40" y1="96" x2="580" y2="96" stroke="#f85149" stroke-width="0.5"/>
+
+  <rect x="45" y="105" width="165" height="65" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="127" y="123" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">FULLY_SUPPORTED</text>
+  <text x="127" y="138" text-anchor="middle" fill="#e6edf3" font-size="6">GetProcAddress = OK</text>
+  <text x="127" y="150" text-anchor="middle" fill="#e6edf3" font-size="6">CreateUmsCompletionList = OK</text>
+  <text x="127" y="162" text-anchor="middle" fill="#7d8590" font-size="6">Win 7 — 23H2</text>
+
+  <rect x="225" y="105" width="165" height="65" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="307" y="123" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">EXPORTS_ONLY</text>
+  <text x="307" y="138" text-anchor="middle" fill="#e6edf3" font-size="6">GetProcAddress = OK</text>
+  <text x="307" y="150" text-anchor="middle" fill="#e6edf3" font-size="6">Syscall = NOT_SUPPORTED</text>
+  <text x="307" y="162" text-anchor="middle" fill="#7d8590" font-size="6">Some 24H2 builds</text>
+
+  <rect x="405" y="105" width="165" height="65" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="487" y="123" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">REMOVED</text>
+  <text x="487" y="138" text-anchor="middle" fill="#e6edf3" font-size="6">GetProcAddress = NULL</text>
+  <text x="487" y="150" text-anchor="middle" fill="#e6edf3" font-size="6">Export gone from IAT</text>
+  <text x="487" y="162" text-anchor="middle" fill="#7d8590" font-size="6">24H2 / Server 2025</text>
+
+  <text x="50" y="192" fill="#58a6ff" font-size="8" font-weight="bold">Probe Strategy (ums_runtime_probe.cpp):</text>
+  <text x="55" y="207" fill="#e6edf3" font-size="7">1. GetModuleHandle("kernel32.dll") — already loaded</text>
+  <text x="55" y="220" fill="#e6edf3" font-size="7">2. GetProcAddress("CreateUmsCompletionList") — export exists?</text>
+  <text x="55" y="233" fill="#e6edf3" font-size="7">3. Call pCreate(&amp;list) — actually works?</text>
+  <text x="55" y="246" fill="#e6edf3" font-size="7">4. If OK → pDelete(list) cleanup; else check GetLastError</text>
+  <text x="55" y="262" fill="#f0883e" font-size="7">GetProcAddress alone is NOT enough — export can be a stub!</text>
+
+  <text x="55" y="280" fill="#d2a8ff" font-size="7" font-weight="bold">Legacy Dump Detection (WinDbg):</text>
+  <text x="55" y="293" fill="#7d8590" font-size="6">dx Debugger.Sessions.First().Processes.Where(p=&gt;...).Threads → check UmsContext != NULL</text>
+
+  <!-- PITFALLS -->
+  <rect x="610" y="65" width="560" height="240" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="890" y="88" text-anchor="middle" fill="#f0883e" font-size="12" font-weight="bold">7 Pitfalls</text>
+  <line x1="620" y1="96" x2="1160" y2="96" stroke="#f0883e" stroke-width="0.5"/>
+
+  <text x="625" y="116" fill="#f85149" font-size="7" font-weight="bold">1. Link-time IAT on 24H2</text>
+  <text x="635" y="129" fill="#7d8590" font-size="6">Process loads, first UMS call = STATUS_NOT_SUPPORTED. Always dynamic-resolve!</text>
+
+  <text x="625" y="147" fill="#f85149" font-size="7" font-weight="bold">2. IsThreadAFiber != UMS</text>
+  <text x="635" y="160" fill="#7d8590" font-size="6">Fibers ≠ UMS workers. Check GetCurrentUmsThread() (also needs GetProcAddress probe)</text>
+
+  <text x="625" y="178" fill="#f0883e" font-size="7" font-weight="bold">3. Mixing fibers + UMS</text>
+  <text x="635" y="191" fill="#7d8590" font-size="6">Undefined behavior: fiber data on UMS worker becomes stale on migration</text>
+
+  <text x="625" y="209" fill="#f0883e" font-size="7" font-weight="bold">4. _TEB.UmsThreadInfo offset drift</text>
+  <text x="635" y="222" fill="#7d8590" font-size="6">0x1788 (Win 7) → 0x1838 (Win 10+). Use public API, not raw offsets</text>
+
+  <text x="625" y="240" fill="#d2a8ff" font-size="7" font-weight="bold">5. Old EDR rules</text>
+  <text x="635" y="253" fill="#7d8590" font-size="6">KiUmsCallEntry ETW events never fire on 24H2. Retire detection rules!</text>
+
+  <text x="625" y="271" fill="#d2a8ff" font-size="7" font-weight="bold">6. New code calling EnterUmsSchedulingMode</text>
+  <text x="635" y="284" fill="#7d8590" font-size="6">Red flag in code review. API has no future — rewrite before merging</text>
+
+  <text x="925" y="271" fill="#58a6ff" font-size="7" font-weight="bold">7. Perf regression</text>
+  <text x="935" y="284" fill="#7d8590" font-size="6">Thread-pool fallback is heavier.</text>
+  <text x="935" y="297" fill="#7d8590" font-size="6">Profile before/after 24H2 migration</text>
+
+  <!-- CONCRT/PPL WORKED EXAMPLE -->
+  <rect x="30" y="320" width="560" height="190" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="310" y="343" text-anchor="middle" fill="#d2a8ff" font-size="12" font-weight="bold">Concrt/PPL — Only Major UMS Consumer</text>
+  <line x1="40" y1="351" x2="580" y2="351" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <rect x="45" y="360" width="130" height="55" rx="4" fill="#1a1a2e" stroke="#d2a8ff" stroke-width="1"/>
+  <text x="110" y="378" text-anchor="middle" fill="#d2a8ff" font-size="7" font-weight="bold">1. Bootstrap</text>
+  <text x="110" y="393" text-anchor="middle" fill="#7d8590" font-size="6">CSchedulerBase::</text>
+  <text x="110" y="405" text-anchor="middle" fill="#7d8590" font-size="6">Initialize()</text>
+
+  <text x="180" y="390" fill="#f0883e" font-size="10">→</text>
+
+  <rect x="195" y="360" width="130" height="55" rx="4" fill="#1a1a2e" stroke="#d2a8ff" stroke-width="1"/>
+  <text x="260" y="378" text-anchor="middle" fill="#d2a8ff" font-size="7" font-weight="bold">2. Worker Pool</text>
+  <text x="260" y="393" text-anchor="middle" fill="#7d8590" font-size="6">CreateUmsThreadCtx</text>
+  <text x="260" y="405" text-anchor="middle" fill="#7d8590" font-size="6">per logical proc</text>
+
+  <text x="330" y="390" fill="#f0883e" font-size="10">→</text>
+
+  <rect x="345" y="360" width="115" height="55" rx="4" fill="#1a1a2e" stroke="#d2a8ff" stroke-width="1"/>
+  <text x="402" y="378" text-anchor="middle" fill="#d2a8ff" font-size="7" font-weight="bold">3. Sched Loop</text>
+  <text x="402" y="393" text-anchor="middle" fill="#7d8590" font-size="6">Dequeue + Execute</text>
+  <text x="402" y="405" text-anchor="middle" fill="#7d8590" font-size="6">+ work stealing</text>
+
+  <text x="465" y="390" fill="#f0883e" font-size="10">→</text>
+
+  <rect x="475" y="360" width="100" height="55" rx="4" fill="#1a1a2e" stroke="#d2a8ff" stroke-width="1"/>
+  <text x="525" y="378" text-anchor="middle" fill="#d2a8ff" font-size="7" font-weight="bold">4. User Work</text>
+  <text x="525" y="393" text-anchor="middle" fill="#7d8590" font-size="6">PPL task&lt;T&gt;</text>
+  <text x="525" y="405" text-anchor="middle" fill="#7d8590" font-size="6">UmsThreadYield</text>
+
+  <text x="55" y="438" fill="#f85149" font-size="8" font-weight="bold">Result: Never delivered clean 2x speedup over vanilla thread-pool</text>
+  <text x="55" y="454" fill="#7d8590" font-size="7">Corner cases: COM apartments, alertable waits, structured exceptions overwhelmed design</text>
+  <text x="55" y="468" fill="#7d8590" font-size="7">By Win 8, Microsoft pivoting to managed concurrency story</text>
+
+  <text x="55" y="490" fill="#f0883e" font-size="7" font-weight="bold">Surviving artifacts:</text>
+  <text x="55" y="503" fill="#7d8590" font-size="6">&lt;concrt.h&gt; IUMSScheduler* interfaces | _TEB.UmsThreadInfo offset | Retired ETW event IDs | Learn docs (no deprecation banner)</text>
+
+  <!-- CODE PATTERNS -->
+  <rect x="610" y="320" width="560" height="190" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="890" y="343" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">4 Code Samples</text>
+  <line x1="620" y1="351" x2="1160" y2="351" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <rect x="625" y="360" width="255" height="70" rx="4" fill="#0d1117" stroke="#58a6ff" stroke-width="1"/>
+  <text x="752" y="378" text-anchor="middle" fill="#58a6ff" font-size="7" font-weight="bold">ums_probe.cpp</text>
+  <text x="635" y="393" fill="#e6edf3" font-size="6">LoadLibrary + GetProcAddress for 9 UMS exports</text>
+  <text x="635" y="406" fill="#e6edf3" font-size="6">Reports which symbols exist in kernel32</text>
+  <text x="635" y="419" fill="#7d8590" font-size="6">Quick check: present (≤23H2) or missing (24H2)</text>
+
+  <rect x="895" y="360" width="255" height="70" rx="4" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
+  <text x="1022" y="378" text-anchor="middle" fill="#3fb950" font-size="7" font-weight="bold">ums_runtime_probe.cpp</text>
+  <text x="905" y="393" fill="#e6edf3" font-size="6">3-state detection: FULLY / EXPORTS_ONLY / REMOVED</text>
+  <text x="905" y="406" fill="#e6edf3" font-size="6">Actually calls CreateUmsCompletionList</text>
+  <text x="905" y="419" fill="#7d8590" font-size="6">Handles stub exports that fail at runtime</text>
+
+  <rect x="625" y="440" width="255" height="60" rx="4" fill="#0d1117" stroke="#f0883e" stroke-width="1"/>
+  <text x="752" y="458" text-anchor="middle" fill="#f0883e" font-size="7" font-weight="bold">ums_demo.cpp (museum piece)</text>
+  <text x="635" y="473" fill="#e6edf3" font-size="6">Full scheduler: 2 workers, round-robin, Sleep bounce</text>
+  <text x="635" y="486" fill="#f85149" font-size="6">Lab only ≤23H2. Do not ship!</text>
+
+  <rect x="895" y="440" width="255" height="60" rx="4" fill="#0d1117" stroke="#d2a8ff" stroke-width="1"/>
+  <text x="1022" y="458" text-anchor="middle" fill="#d2a8ff" font-size="7" font-weight="bold">ums_self_test.cpp</text>
+  <text x="905" y="473" fill="#e6edf3" font-size="6">One-shot: GetCurrentUmsThread()</text>
+  <text x="905" y="486" fill="#e6edf3" font-size="6">3 states: API missing | NULL | non-NULL</text>
+
+  <!-- FAQ -->
+  <rect x="30" y="525" width="1140" height="180" rx="8" fill="#161b22" stroke="#7d8590" stroke-width="1.5"/>
+  <text x="600" y="548" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="bold">FAQ &amp; Conceptual Takeaways</text>
+  <line x1="40" y1="556" x2="1160" y2="556" stroke="#7d8590" stroke-width="0.5"/>
+
+  <text x="45" y="576" fill="#58a6ff" font-size="7" font-weight="bold">Q: Can UMS be brought back?</text>
+  <text x="55" y="590" fill="#7d8590" font-size="7">No. Kernel support removed — no boot flag, registry key, or compat shim. Recompile against thread pool.</text>
+
+  <text x="45" y="608" fill="#58a6ff" font-size="7" font-weight="bold">Q: 32-bit or ARM64?</text>
+  <text x="55" y="622" fill="#7d8590" font-size="7">No. UMS was x64-only from inception. Tied to x64 trap-frame layout.</text>
+
+  <text x="45" y="640" fill="#58a6ff" font-size="7" font-weight="bold">Q: Security vulns?</text>
+  <text x="55" y="654" fill="#7d8590" font-size="7">Yes — _UMS_CONTROL_BLOCK lifetime bugs (use-after-free). Removal cleared the entire attack surface.</text>
+
+  <text x="600" y="576" fill="#58a6ff" font-size="7" font-weight="bold">Q: WSL1 Pico processes?</text>
+  <text x="610" y="590" fill="#7d8590" font-size="7">Unrelated — PsRegisterPicoProvider, different model entirely.</text>
+
+  <text x="600" y="608" fill="#58a6ff" font-size="7" font-weight="bold">Q: ARM64EC?</text>
+  <text x="610" y="622" fill="#7d8590" font-size="7">No. Inherits modern scheduling only.</text>
+
+  <text x="600" y="645" fill="#3fb950" font-size="8" font-weight="bold">Conceptual Takeaway:</text>
+  <text x="610" y="662" fill="#e6edf3" font-size="7">The same M:N tensions (cooperative vs preemptive, fast switch vs syscall transparency,</text>
+  <text x="610" y="676" fill="#e6edf3" font-size="7">debugger support, exception safety) recur in Go, Java Loom, Rust async, C++ executors.</text>
+  <text x="610" y="690" fill="#f0883e" font-size="7">Knowing how UMS hit each constraint helps you read modern designs with sharper eyes.</text>
+
+  <text x="600" y="715" text-anchor="middle" fill="#7d8590" font-size="8">x nt!KiUmsCallEntry (present ≤23H2, gone 24H2) | dt nt!_KTHREAD @$thread UmsContext | dt nt!_UMS_CONTROL_BLOCK</text>
+</svg>

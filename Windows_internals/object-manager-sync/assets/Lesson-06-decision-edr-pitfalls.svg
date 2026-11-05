@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .dec{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .edr{fill:#1f3a3a;stroke:#56d4dd;stroke-width:1.5}
+    .pit{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .ver{fill:#161b22;stroke:#30363d;stroke-width:1}
+    .faq{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+  <marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+</defs>
+<rect width="1200" height="900" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Decision Tree, EDR Detection &amp; Pitfalls</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Primitive selection flowchart | WCT deadlock detection | EDR angles | 6 pitfalls | Version timeline | FAQ</text>
+
+<!-- DECISION TREE -->
+<rect class="dec" x="30" y="65" width="700" height="310" rx="8"/>
+<text class="h" x="380" y="90" text-anchor="middle" fill="#3fb950">Lock Selection Decision Tree</text>
+
+<text class="c" x="45" y="115" fill="#3fb950">Cross-process?</text>
+<line x1="160" y1="112" x2="200" y2="112" stroke="#3fb950" stroke-width="1" marker-end="url(#ag)"/>
+<text class="c" x="205" y="115">YES → Kernel object (Mutex/Event/Semaphore)</text>
+<line x1="160" y1="118" x2="160" y2="138" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+<text class="c" x="160" y="148" fill="#8b949e">NO ↓</text>
+
+<text class="c" x="45" y="170" fill="#3fb950">Need recursion?</text>
+<line x1="175" y1="167" x2="200" y2="167" stroke="#3fb950" stroke-width="1" marker-end="url(#ag)"/>
+<text class="c" x="205" y="170">YES → CRITICAL_SECTION (only recursive user-mode lock)</text>
+<line x1="160" y1="176" x2="160" y2="193" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+<text class="c" x="160" y="203" fill="#8b949e">NO ↓</text>
+
+<text class="c" x="45" y="225" fill="#3fb950">Reader-heavy workload?</text>
+<line x1="210" y1="222" x2="240" y2="222" stroke="#3fb950" stroke-width="1" marker-end="url(#ag)"/>
+<text class="c" x="245" y="225">YES → SRWLOCK shared mode (concurrent readers)</text>
+<line x1="160" y1="231" x2="160" y2="248" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+<text class="c" x="160" y="258" fill="#8b949e">NO ↓</text>
+
+<text class="c" x="45" y="280" fill="#3fb950">"Wait until addr == X"?</text>
+<line x1="210" y1="277" x2="240" y2="277" stroke="#3fb950" stroke-width="1" marker-end="url(#ag)"/>
+<text class="c" x="245" y="280">YES → WaitOnAddress / WakeByAddress*</text>
+<line x1="160" y1="286" x2="160" y2="303" stroke="#8b949e" stroke-width="1" marker-end="url(#ar)"/>
+<text class="c" x="45" y="313" fill="#58a6ff">Default → SRWLOCK exclusive (smallest, fastest)</text>
+
+<text class="c" x="45" y="340" fill="#d2a8ff">+ Need state-change wait? → CONDITION_VARIABLE with chosen lock</text>
+<text class="c" x="45" y="358" fill="#f85149">+ Need one-time init?    → INIT_ONCE (handles failure cleanly)</text>
+
+<!-- WCT -->
+<rect class="info" x="750" y="65" width="420" height="310" rx="8"/>
+<text class="h" x="960" y="90" text-anchor="middle">Wait Chain Traversal (WCT)</text>
+<text class="c" x="765" y="115">HWCT s = OpenThreadWaitChainSession(0, NULL);</text>
+<text class="c" x="765" y="135">WAITCHAIN_NODE_INFO nodes[WCT_MAX_NODE_COUNT];</text>
+<text class="c" x="765" y="155">DWORD count = WCT_MAX_NODE_COUNT;</text>
+<text class="c" x="765" y="175">BOOL isCycle = FALSE;</text>
+<text class="c" x="765" y="195">GetThreadWaitChain(s, NULL, WCTP_GETINFO_ALL_FLAGS,</text>
+<text class="c" x="765" y="213">    suspectTid, &amp;count, nodes, &amp;isCycle);</text>
+<text class="c" x="765" y="240" fill="#56d4dd">ObjectType enum per node:</text>
+<text class="c" x="765" y="258">  WctCriticalSectionType  WctMutexType</text>
+<text class="c" x="765" y="276">  WctAlpcType             WctComType</text>
+<text class="c" x="765" y="294">  WctSendMessageType      WctThreadWaitType</text>
+<text class="c" x="765" y="318" fill="#3fb950">isCycle == TRUE → DEADLOCK DETECTED</text>
+<text class="c" x="765" y="338" fill="#8b949e">Defender uses WCT every minute on svchost threads</text>
+<text class="c" x="765" y="358" fill="#8b949e">Finds cross-component deadlocks !locks cannot</text>
+
+<!-- EDR DETECTION -->
+<rect class="edr" x="30" y="390" width="1140" height="120" rx="8"/>
+<text class="h" x="600" y="415" text-anchor="middle" fill="#56d4dd">EDR / Detection Angles</text>
+<text class="c" x="45" y="440" fill="#56d4dd">1. NtWaitForAlertByThreadId flood:</text>
+<text class="c" x="320" y="440">WaitOnAddress syscall. 1000s/sec from one process = pathological lock convoy</text>
+<text class="c" x="45" y="460" fill="#56d4dd">2. NtCreateEvent + CS slow path:</text>
+<text class="c" x="320" y="460">CS contended first time → alloc fallback event. Many = system overloaded</text>
+<text class="c" x="45" y="480" fill="#56d4dd">3. SRW overflow pattern:</text>
+<text class="c" x="320" y="480">1000s of pending SRW waiters = deadlocked writer OR runaway acquire loop</text>
+<text class="c" x="45" y="500" fill="#56d4dd">4. WCT cycle detection:</text>
+<text class="c" x="320" y="500">Cross-CS/ALPC/COM deadlocks — invisible to !locks alone</text>
+
+<!-- PITFALLS -->
+<rect class="pit" x="30" y="525" width="560" height="175" rx="8"/>
+<text class="h" x="310" y="550" text-anchor="middle" fill="#f0883e">Pitfalls (6)</text>
+<text class="c" x="45" y="573" fill="#f0883e">1.</text><text class="c" x="65" y="573">Recursive SRW acquire → deadlock (no ownership tracking)</text>
+<text class="c" x="45" y="593" fill="#f0883e">2.</text><text class="c" x="65" y="593">memcpy(CS or SRW) → UB (stack ptrs, debug list breaks)</text>
+<text class="c" x="45" y="613" fill="#f0883e">3.</text><text class="c" x="65" y="613">Release from wrong thread: SRW silent corrupt, CS Win32 error</text>
+<text class="c" x="45" y="633" fill="#f0883e">4.</text><text class="c" x="65" y="633">Leave &gt; Enter count → RecursionCount &lt; 0 → stuck lock</text>
+<text class="c" x="45" y="653" fill="#f0883e">5.</text><text class="c" x="65" y="653">Lock ordering violation → classic deadlock (use WCT/leveling)</text>
+<text class="c" x="45" y="673" fill="#f0883e">6.</text><text class="c" x="65" y="673">Forgot InitializeCriticalSection → Delete frees bogus debug block</text>
+
+<!-- FAQ -->
+<rect class="faq" x="610" y="525" width="560" height="175" rx="8"/>
+<text class="h" x="890" y="550" text-anchor="middle" fill="#d2a8ff">FAQ Highlights</text>
+<text class="c" x="625" y="573" fill="#d2a8ff">CS faster than SRW?</text>
+<text class="c" x="810" y="573">Rarely — only for recursion or tiny sections</text>
+<text class="c" x="625" y="593" fill="#d2a8ff">SRW writer starvation?</text>
+<text class="c" x="810" y="593">Possible — no strict FIFO; "waking" bit biases</text>
+<text class="c" x="625" y="613" fill="#d2a8ff">WaitOnAddress kernel→user?</text>
+<text class="c" x="810" y="613">No — user-mode only; use event/APC for kernel</text>
+<text class="c" x="625" y="633" fill="#d2a8ff">CS in shared memory?</text>
+<text class="c" x="810" y="633">No — per-process handle + TID, not cross-proc</text>
+<text class="c" x="625" y="653" fill="#d2a8ff">InitOnce callback why?</text>
+<text class="c" x="810" y="653">Failure → revert to uninit → next caller retries</text>
+<text class="c" x="625" y="673" fill="#d2a8ff">Signal-safe?</text>
+<text class="c" x="810" y="673">No POSIX signals on Win; SEH read-safe, not mutate</text>
+
+<!-- VERSION TIMELINE -->
+<rect class="ver" x="30" y="715" width="1140" height="170" rx="8"/>
+<text class="h" x="600" y="740" text-anchor="middle">Version Timeline</text>
+<text class="c" x="45" y="765" fill="#f0883e">NT 3.x</text><text class="c" x="140" y="765">Critical Section (original user-mode lock)</text>
+<text class="c" x="45" y="785" fill="#f0883e">Win 2000</text><text class="c" x="140" y="785">InitializeCriticalSectionAndSpinCount</text>
+<text class="c" x="45" y="805" fill="#f0883e">Vista</text><text class="c" x="140" y="805">SRW Lock + Condition Variable + InitOnce</text>
+<text class="c" x="45" y="825" fill="#f0883e">Win 7</text><text class="c" x="140" y="825">SRW slow path via KeyedEvent; reduced contention</text>
+<text class="c" x="600" y="765" fill="#f0883e">Win 8</text><text class="c" x="700" y="765">WaitOnAddress / WakeByAddress* public API</text>
+<text class="c" x="600" y="785" fill="#f0883e">Win 10 1607</text><text class="c" x="720" y="785">NtWaitForAlertByThreadId replaces KeyedEvent in SRW</text>
+<text class="c" x="600" y="805" fill="#f0883e">Win 10 1803</text><text class="c" x="720" y="805">Per-thread spin tuning for EnterCriticalSection</text>
+<text class="c" x="600" y="825" fill="#f0883e">Win 11</text><text class="c" x="700" y="825">Reduced cache-line ping-pong in WaitOnAddress slow path</text>
+<text class="c" x="45" y="860" fill="#8b949e">Key evolution: NT 3.x CS → Vista SRW → Win 8 WaitOnAddress → Win 10 NtWaitForAlertByThreadId</text>
+<text class="c" x="45" y="878" fill="#8b949e">Modern path: SRW → WaitOnAddress → NtWaitForAlertByThreadId syscall (only when contended)</text>
+
+<text class="cap" x="600" y="898" text-anchor="middle">Lesson 06 — Decision tree, WCT deadlock detection, EDR angles, 6 pitfalls, FAQ highlights, version timeline</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .atk{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .det{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .api{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .etw{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker>
+</defs>
+<rect width="1200" height="750" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Cross-Process Injection &amp; ETW Detection</text>
+<text class="cap" x="600" y="52" text-anchor="middle">VirtualAllocEx → WriteProcessMemory → CreateRemoteThread | ETW TI events | R→RX flip detection</text>
+
+<!-- INJECTION FLOW -->
+<rect class="atk" x="30" y="70" width="540" height="310" rx="8"/>
+<text class="h" x="300" y="95" text-anchor="middle" fill="#f85149">Classic DLL Injection Flow</text>
+
+<rect class="api" x="50" y="110" width="500" height="35" rx="5"/>
+<text class="c" x="300" y="133" text-anchor="middle">1. OpenProcess(VM_OPERATION | VM_WRITE | CREATE_THREAD)</text>
+
+<rect class="api" x="50" y="155" width="500" height="35" rx="5"/>
+<text class="c" x="300" y="178" text-anchor="middle">2. VirtualAllocEx(hProc, RW) → remote VAD created</text>
+
+<rect class="api" x="50" y="200" width="500" height="35" rx="5"/>
+<text class="c" x="300" y="223" text-anchor="middle">3. WriteProcessMemory(hProc, DLL path) → demand-zero faults</text>
+
+<rect class="atk" x="50" y="245" width="500" height="35" rx="5"/>
+<text class="c" x="300" y="268" text-anchor="middle" fill="#f85149">4. CreateRemoteThread(LoadLibraryA, remote) → DLL loaded</text>
+
+<text class="c" x="60" y="305" fill="#e6edf3">Variant (shellcode): alloc RWX instead of RW</text>
+<text class="c" x="60" y="323" fill="#e6edf3">Stealthier: alloc RW → write → VirtualProtectEx(RX)</text>
+<text class="c" x="60" y="341" fill="#f85149">RWX is the LOUDEST pattern — skip LoadLibrary entirely</text>
+<text class="c" x="60" y="363" fill="#8b949e">Process rights needed: VM_OPERATION + VM_WRITE + CREATE_THREAD</text>
+
+<!-- ETW DETECTION -->
+<rect class="etw" x="30" y="400" width="540" height="195" rx="8"/>
+<text class="h" x="300" y="425" text-anchor="middle" fill="#f0883e">ETW: Microsoft-Windows-Threat-Intelligence</text>
+
+<rect x="50" y="438" width="500" height="25" rx="3" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="60" y="456">Event 1: NtAllocateVirtualMemory with PAGE_EXECUTE_*</text>
+
+<rect x="50" y="468" width="500" height="25" rx="3" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="60" y="486">Event 2: NtProtectVirtualMemory upgrading to executable</text>
+
+<rect x="50" y="498" width="500" height="25" rx="3" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="60" y="516" fill="#f85149">Event 3: Cross-process NtAllocateVirtualMemoryEx</text>
+
+<rect x="50" y="528" width="500" height="25" rx="3" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="60" y="546">Event 4: NtMapViewOfSection with executable</text>
+
+<text class="c" x="60" y="573" fill="#f0883e">Fields: ProcessId, ThreadId, BaseAddress, Size, Protect</text>
+<text class="c" x="60" y="591" fill="#f0883e">Event 2 adds: OldProtect → NewProtect (the R→RX flip)</text>
+
+<!-- DETECTION PATTERNS -->
+<rect class="det" x="600" y="70" width="570" height="220" rx="8"/>
+<text class="h" x="885" y="95" text-anchor="middle" fill="#3fb950">Detection Rules &amp; Countermeasures</text>
+
+<text class="c" x="615" y="120" fill="#f85149">R → RX flip: matches Cobalt Strike, Sliver, Metasploit</text>
+<text class="c" x="615" y="142" fill="#f85149">  alloc RW → write shellcode → VirtualProtect(RX)</text>
+<text class="c" x="615" y="162" fill="#f85149">  = loudest pattern after direct RWX alloc</text>
+
+<text class="c" x="615" y="188" fill="#3fb950">EDR countermeasure: stack-walk on NtProtectVirtualMemory</text>
+<text class="c" x="615" y="206" fill="#3fb950">  → flag callers outside known image bases</text>
+<text class="c" x="615" y="224" fill="#3fb950">  → cross-correlate alloc + protect + remote thread</text>
+
+<text class="c" x="615" y="250" fill="#d2a8ff">Evasion: hollowed-DLL trick (exec from image-backed page)</text>
+<text class="c" x="615" y="268" fill="#d2a8ff">  → never allocates RWX or flips protection</text>
+<text class="c" x="615" y="286" fill="#d2a8ff">  → but still detectable via MEM_IMAGE + dirty PTE</text>
+
+<!-- VERSION + API TABLE -->
+<rect class="info" x="600" y="310" width="570" height="140" rx="8"/>
+<text class="h" x="885" y="335" text-anchor="middle" fill="#58a6ff">VirtualAlloc2 &amp; Placeholders (Win 10 1803+)</text>
+<text class="c" x="615" y="358">VirtualAlloc2: MEM_EXTENDED_PARAMETER array</text>
+<text class="c" x="615" y="376">  → AddressRequirements (align/min/max VA)</text>
+<text class="c" x="615" y="394">  → NumaNode, PartitionHandle, ImageMachine</text>
+<text class="c" x="615" y="418">MEM_RESERVE_PLACEHOLDER: atomic split/coalesce VADs</text>
+<text class="c" x="615" y="436">  → MapViewOfFile3 + MEM_REPLACE_PLACEHOLDER</text>
+<text class="c" x="615" y="454" fill="#8b949e">  Used by mimalloc, Arrow Plasma, libfabric</text>
+
+<!-- CROSS-PROCESS SECURITY -->
+<rect class="info" x="600" y="470" width="570" height="125" rx="8"/>
+<text class="h" x="885" y="495" text-anchor="middle" fill="#f85149">Cross-Process Security Checks</text>
+<text class="c" x="615" y="518">ObReferenceObjectByHandle → integrity level check</text>
+<text class="c" x="615" y="536">  AppContainer cannot open Medium-IL process</text>
+<text class="c" x="615" y="554">  Low-IL cannot VirtualAllocEx into Medium-IL</text>
+<text class="c" x="615" y="576">VirtualProtectEx needs PROCESS_VM_OPERATION</text>
+<text class="c" x="615" y="594" fill="#8b949e">Check handle access mask before attempting cross-process ops</text>
+
+<!-- VERSIONS -->
+<rect class="info" x="30" y="610" width="540" height="55" rx="8"/>
+<text class="h" x="300" y="633" text-anchor="middle" fill="#7ee787">Version Highlights</text>
+<text class="c" x="45" y="653">Win 7: VirtualAlloc/Ex only | Win 10 1803: VirtualAlloc2 + placeholders</text>
+<text class="c" x="45" y="671" fill="#8b949e">Win 11: MemExtendedParameterImageMachine (ARM64EC) | Per-partition alloc (1809+)</text>
+
+<!-- FAQ STRIP -->
+<rect class="info" x="600" y="610" width="570" height="55" rx="8"/>
+<text class="h" x="885" y="633" text-anchor="middle" fill="#f0883e">FAQ Highlights</text>
+<text class="c" x="615" y="653">AddressCreationLock serializes all VirtualAlloc calls</text>
+<text class="c" x="615" y="671" fill="#8b949e">VirtualAlloc(1 byte) = full 4KB page | MEM_WRITE_WATCH for .NET GC</text>
+
+<!-- WINDBG -->
+<rect class="info" x="30" y="680" width="1140" height="55" rx="8"/>
+<text class="h" x="600" y="703" text-anchor="middle" fill="#e6edf3">WinDbg Quick Reference</text>
+<text class="c" x="45" y="723">!address | !vad | bp nt!NtAllocateVirtualMemory | bp nt!NtProtectVirtualMemory | bp nt!MiInsertVad</text>
+
+<text class="cap" x="600" y="745" text-anchor="middle">Lesson 05 — Supplementary: Injection flow, ETW TI detection events, VirtualAlloc2, placeholders, cross-process security</text>
+</svg>

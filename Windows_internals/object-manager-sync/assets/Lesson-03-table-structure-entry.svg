@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="1200" height="850">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h2{font:600 13px "Segoe UI",sans-serif;fill:#8b949e}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .lvl{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .ent{fill:#1f3a2a;stroke:#7ee787;stroke-width:1.5}
+    .w7{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .w8{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .free{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+</defs>
+<rect width="1200" height="850" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Handle Table Structure, Entry Encoding &amp; Free List</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Three-level indirection | Handle value decomposition | Win 7 vs Win 8+ entry | Pointer reconstruction | Free list LIFO</text>
+
+<!-- LEVEL 0 -->
+<rect class="lvl" x="30" y="70" width="360" height="160" rx="8"/>
+<text class="h" x="210" y="95" text-anchor="middle" fill="#58a6ff">Level 0 — Direct (TableCode &amp; 3 == 0)</text>
+<text class="c" x="45" y="120">TableCode (aligned) → page of 256 entries</text>
+<text class="c" x="45" y="140">Max handles: 256</text>
+<text class="c" x="45" y="160">Handle values: 4, 8, 12, ..., 1020</text>
+<text class="c" x="45" y="185" fill="#58a6ff">index = (Handle &gt;&gt; 2) &amp; 0xFF</text>
+<rect fill="#1f3a5f" stroke="#58a6ff" x="50" y="195" width="20" height="15" rx="2"/>
+<rect fill="#1f3a5f" stroke="#58a6ff" x="75" y="195" width="20" height="15" rx="2"/>
+<rect fill="#1f3a5f" stroke="#58a6ff" x="100" y="195" width="20" height="15" rx="2"/>
+<text class="c" x="130" y="207">... 256 × _HANDLE_TABLE_ENTRY</text>
+<rect fill="#1f3a5f" stroke="#58a6ff" x="320" y="195" width="20" height="15" rx="2"/>
+<rect fill="#1f3a5f" stroke="#58a6ff" x="345" y="195" width="20" height="15" rx="2"/>
+
+<!-- LEVEL 1 -->
+<rect class="lvl" x="410" y="70" width="370" height="160" rx="8"/>
+<text class="h" x="595" y="95" text-anchor="middle" fill="#58a6ff">Level 1 — One Indirection (TableCode &amp; 3 == 1)</text>
+<text class="c" x="425" y="120">TableCode → 1024 PVOID pointers</text>
+<text class="c" x="425" y="140">Each → page of 256 entries</text>
+<text class="c" x="425" y="160">Max: 1024 × 256 = 262,144 handles</text>
+<text class="c" x="425" y="185" fill="#58a6ff">midIdx = (H &gt;&gt; 10) &amp; 0x3FF</text>
+<text class="c" x="425" y="200" fill="#58a6ff">subIdx = (H &gt;&gt;  2) &amp; 0xFF</text>
+<line x1="580" y1="215" x2="580" y2="225" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+
+<!-- LEVEL 2 -->
+<rect class="lvl" x="800" y="70" width="370" height="160" rx="8"/>
+<text class="h" x="985" y="95" text-anchor="middle" fill="#58a6ff">Level 2 — Two Indirections (TableCode &amp; 3 == 2)</text>
+<text class="c" x="815" y="120">TableCode → 1024 ptrs → 1024 ptrs</text>
+<text class="c" x="815" y="140">Each bottom → 256 entries</text>
+<text class="c" x="815" y="160">Max: 16,777,216 handles</text>
+<text class="c" x="815" y="185" fill="#58a6ff">topIdx = (H &gt;&gt; 20) &amp; 0xFF</text>
+<text class="c" x="815" y="200" fill="#58a6ff">midIdx = (H &gt;&gt; 10) &amp; 0x3FF</text>
+<text class="c" x="815" y="215" fill="#58a6ff">subIdx = (H &gt;&gt;  2) &amp; 0xFF</text>
+
+<!-- HANDLE VALUE DECOMPOSITION -->
+<rect class="info" x="30" y="245" width="1140" height="90" rx="8"/>
+<text class="h" x="600" y="270" text-anchor="middle">Handle Value Bit Decomposition (x64)</text>
+<text class="c" x="45" y="295" fill="#58a6ff">Handle bits: [63 ........... 20|19 ........... 10|9 .... 2|1  0]</text>
+<text class="c" x="45" y="315" fill="#8b949e">                 L2: topIdx      L1/L2: midIdx     subIdx  tags</text>
+<text class="c" x="700" y="295">Handle alignment = 4 bytes</text>
+<text class="c" x="700" y="315">Bits 0-1 reserved: protect-from-close hint + kernel/user tag</text>
+
+<!-- WIN 7 ENTRY -->
+<rect class="w7" x="30" y="350" width="560" height="200" rx="8"/>
+<text class="h" x="310" y="375" text-anchor="middle" fill="#f0883e">Windows 7 / Server 2008 R2 — _HANDLE_TABLE_ENTRY</text>
+<text class="c" x="45" y="400">union {</text>
+<text class="c" x="45" y="418">  struct {</text>
+<text class="c" x="45" y="436" fill="#f0883e">    PVOID Object;            // 8 bytes, low 3 bits = attributes</text>
+<text class="c" x="45" y="454">    ULONG GrantedAccess;     // 4 bytes</text>
+<text class="c" x="45" y="472">    ULONG CreatorBackTraceIndex : 20;</text>
+<text class="c" x="45" y="490">  };</text>
+<text class="c" x="45" y="508">  LONGLONG Value;</text>
+<text class="c" x="45" y="526">};</text>
+<text class="c" x="45" y="544" fill="#f0883e">Pointer reconstruction: (PVOID)(Object &amp; ~7)</text>
+
+<!-- WIN 8+ ENTRY -->
+<rect class="w8" x="610" y="350" width="560" height="200" rx="8"/>
+<text class="h" x="890" y="375" text-anchor="middle" fill="#d2a8ff">Windows 8+ / 10 / 11 — _HANDLE_TABLE_ENTRY</text>
+<text class="c" x="625" y="400">union {</text>
+<text class="c" x="625" y="418" fill="#d2a8ff">  Unlocked          :  1   // per-entry CAS spinlock</text>
+<text class="c" x="625" y="436" fill="#d2a8ff">  RefCnt            : 16   // lock-free ref count (fast path)</text>
+<text class="c" x="625" y="454" fill="#d2a8ff">  Attributes        :  3   // OBJ_INHERIT, Protect, Audit</text>
+<text class="c" x="625" y="472" fill="#d2a8ff">  ObjectPointerBits : 44   // pointer &gt;&gt; 4</text>
+<text class="c" x="625" y="490">};</text>
+<text class="c" x="625" y="508">GrantedAccessBits : 25;    // access mask</text>
+<text class="c" x="625" y="526">NoRightsUpgrade   :  1;</text>
+<text class="c" x="625" y="544" fill="#d2a8ff">Pointer: ((LONG_PTR)LowValue &gt;&gt; 16) &lt;&lt; 4  (sign-ext)</text>
+
+<!-- KEY CHANGES -->
+<rect class="ent" x="30" y="565" width="560" height="120" rx="8"/>
+<text class="h" x="310" y="590" text-anchor="middle" fill="#7ee787">Win 8+ Key Changes</text>
+<text class="c" x="45" y="613" fill="#7ee787">Unlocked bit:</text>
+<text class="c" x="155" y="613">Per-entry CAS spinlock (lock cmpxchg)</text>
+<text class="c" x="45" y="633" fill="#7ee787">RefCnt (16-bit):</text>
+<text class="c" x="155" y="633">Lock-free fast path for ObReferenceObjectByHandle</text>
+<text class="c" x="45" y="653" fill="#7ee787">Attributes:</text>
+<text class="c" x="155" y="653">Separated from pointer (no longer aliased in low bits)</text>
+<text class="c" x="45" y="673" fill="#7ee787">Pointer compression:</text>
+<text class="c" x="185" y="673">44-bit storage halves table footprint on busy servers</text>
+
+<!-- FREE LIST -->
+<rect class="free" x="610" y="565" width="560" height="120" rx="8"/>
+<text class="h" x="890" y="590" text-anchor="middle" fill="#f85149">Free List &amp; Slot Reuse (LIFO)</text>
+<text class="c" x="625" y="613" fill="#f85149">Close:</text>
+<text class="c" x="680" y="613">ExpFreeHandleTableEntry → push to FirstFreeHandle head</text>
+<text class="c" x="625" y="633" fill="#f85149">Alloc:</text>
+<text class="c" x="680" y="633">ExpAllocateHandleTableEntry → pop from head</text>
+<text class="c" x="625" y="653" fill="#f85149">Reuse:</text>
+<text class="c" x="680" y="653">Tight Create/Close loop → same handle value repeatedly</text>
+<text class="c" x="625" y="673" fill="#8b949e">Fingerprint: varying values = leak; same value = diligent close</text>
+
+<!-- ExpLookupHandleTableEntry -->
+<rect class="info" x="30" y="700" width="1140" height="135" rx="8"/>
+<text class="h" x="600" y="725" text-anchor="middle">ExpLookupHandleTableEntry — Inner Loop of Every Syscall</text>
+<text class="c" x="45" y="750" fill="#58a6ff">1. idx = ((ULONG_PTR)Handle) &gt;&gt; 2          // strip 2-bit tag</text>
+<text class="c" x="45" y="768" fill="#58a6ff">2. lvl = TableCode &amp; 3                     // read level</text>
+<text class="c" x="45" y="786" fill="#58a6ff">3. base = TableCode &amp; ~3                   // aligned pointer</text>
+<text class="c" x="45" y="804" fill="#58a6ff">4. 1/2/3 pointer dereferences based on lvl // non-blocking lookup</text>
+<text class="c" x="45" y="822" fill="#8b949e">No lock acquired; per-entry CAS (Unlocked bit) serializes concurrent slot access</text>
+<text class="c" x="700" y="750">Level 0: base[idx]</text>
+<text class="c" x="700" y="768">Level 1: base[idx&gt;&gt;8][idx&amp;0xFF]</text>
+<text class="c" x="700" y="786">Level 2: base[idx&gt;&gt;18][(idx&gt;&gt;8)&amp;0x3FF][idx&amp;0xFF]</text>
+<text class="c" x="700" y="804" fill="#8b949e">NULL slot = no entry (closed/reclaimed)</text>
+
+<text class="cap" x="600" y="845" text-anchor="middle">Lesson 03 — Supplementary: Three-level table structure, handle value decomposition, Win 7 vs Win 8+ entry encoding, free list LIFO, ExpLookupHandleTableEntry</text>
+</svg>

@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" font-family="Consolas, monospace">
+  <rect width="1200" height="780" fill="#0d1117"/>
+  <text x="600" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="bold">Boost Lifecycle &amp; Priority Decay — Event Wake + Keyboard IRP</text>
+  <text x="600" y="48" text-anchor="middle" fill="#7d8590" font-size="10">NORMAL_PRIORITY_CLASS (Base=8) | EVENT_INCREMENT=1 | IO_KEYBOARD_INCREMENT=6 | Decay: -1/quantum</text>
+
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker>
+  </defs>
+
+  <!-- EVENT WAKE TIMELINE -->
+  <rect x="30" y="65" width="1140" height="280" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="600" y="90" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">EVENT WAKE — Boost +1 (EVENT_INCREMENT)</text>
+  <line x1="40" y1="98" x2="1160" y2="98" stroke="#58a6ff" stroke-width="0.5"/>
+
+  <!-- 10-step flow -->
+  <rect x="50" y="110" width="155" height="44" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="127" y="128" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">1. Pre-wake</text>
+  <text x="127" y="144" text-anchor="middle" fill="#7d8590" font-size="7">Pri=8, Base=8, Waiting</text>
+
+  <line x1="205" y1="132" x2="220" y2="132" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+
+  <rect x="222" y="110" width="155" height="44" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="299" y="128" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">2. SetEvent</text>
+  <text x="299" y="144" text-anchor="middle" fill="#7d8590" font-size="7">KeSetEvent(EVENT_INC=1)</text>
+
+  <line x1="377" y1="132" x2="392" y2="132" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+
+  <rect x="394" y="110" width="155" height="44" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="471" y="128" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">3-5. KiUnwaitThread</text>
+  <text x="471" y="144" text-anchor="middle" fill="#7d8590" font-size="7">Pri = max(8+1,8) = 9</text>
+
+  <line x1="549" y1="132" x2="564" y2="132" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+
+  <rect x="566" y="110" width="155" height="44" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1"/>
+  <text x="643" y="128" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">6-7. Ready[9]</text>
+  <text x="643" y="144" text-anchor="middle" fill="#7d8590" font-size="7">DeferredReady → Ready</text>
+
+  <line x1="721" y1="132" x2="736" y2="132" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+
+  <rect x="738" y="110" width="155" height="44" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="815" y="128" text-anchor="middle" fill="#58a6ff" font-size="8" font-weight="bold">8. Running</text>
+  <text x="815" y="144" text-anchor="middle" fill="#e6edf3" font-size="7">Priority = 9 (boosted)</text>
+
+  <line x1="893" y1="132" x2="908" y2="132" stroke="#f85149" stroke-width="1" marker-end="url(#ar)"/>
+
+  <rect x="910" y="110" width="155" height="44" rx="4" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+  <text x="987" y="128" text-anchor="middle" fill="#f85149" font-size="8" font-weight="bold">9. Quantum End</text>
+  <text x="987" y="144" text-anchor="middle" fill="#e6edf3" font-size="7">Decay: 9 → 8 (base)</text>
+
+  <!-- Priority timeline chart for event -->
+  <text x="50" y="185" fill="#7d8590" font-size="8">Priority</text>
+  <text x="50" y="200" fill="#58a6ff" font-size="10" font-weight="bold">9 ─</text>
+  <text x="50" y="230" fill="#7d8590" font-size="10">8 ─</text>
+
+  <line x1="90" y1="225" x2="400" y2="225" stroke="#7d8590" stroke-width="0.5" stroke-dasharray="4"/>
+  <line x1="90" y1="195" x2="400" y2="195" stroke="#58a6ff" stroke-width="0.5" stroke-dasharray="4"/>
+
+  <!-- Event boost: flat at 9 for 1 quantum, then drops to 8 -->
+  <line x1="100" y1="225" x2="160" y2="225" stroke="#7d8590" stroke-width="2"/>
+  <text x="130" y="245" text-anchor="middle" fill="#7d8590" font-size="7">Waiting</text>
+  <line x1="160" y1="225" x2="160" y2="195" stroke="#3fb950" stroke-width="2"/>
+  <text x="170" y="190" fill="#3fb950" font-size="7">+1</text>
+  <line x1="160" y1="195" x2="280" y2="195" stroke="#58a6ff" stroke-width="2"/>
+  <text x="220" y="190" text-anchor="middle" fill="#58a6ff" font-size="7">~30ms (1 quantum)</text>
+  <line x1="280" y1="195" x2="280" y2="225" stroke="#f85149" stroke-width="2"/>
+  <text x="290" y="215" fill="#f85149" font-size="7">-1</text>
+  <line x1="280" y1="225" x2="400" y2="225" stroke="#7d8590" stroke-width="2"/>
+  <text x="340" y="245" text-anchor="middle" fill="#7d8590" font-size="7">Base (stable)</text>
+
+  <!-- KPRIORITY_BOOST table -->
+  <rect x="430" y="170" width="730" height="165" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="795" y="192" text-anchor="middle" fill="#e6edf3" font-size="10" font-weight="bold">KPRIORITY_BOOST Sources (wdm.h)</text>
+  <line x1="440" y1="200" x2="1150" y2="200" stroke="#30363d" stroke-width="0.5"/>
+
+  <text x="450" y="216" fill="#f85149" font-size="7">IO_KEYBOARD_INCREMENT  +6  Keyboard</text>
+  <text x="450" y="232" fill="#f85149" font-size="7">IO_MOUSE_INCREMENT     +6  Mouse</text>
+  <text x="450" y="248" fill="#f0883e" font-size="7">IO_SOUND_INCREMENT     +8  Audio</text>
+  <text x="450" y="264" fill="#58a6ff" font-size="7">IO_NETWORK_INCREMENT   +2  Network</text>
+  <text x="450" y="280" fill="#58a6ff" font-size="7">IO_NAMED_PIPE_INCREMENT+2  Named pipe</text>
+  <text x="450" y="296" fill="#7d8590" font-size="7">IO_DISK_INCREMENT      +1  Disk</text>
+  <text x="450" y="312" fill="#7d8590" font-size="7">IO_NO_INCREMENT        +0  Timer/generic</text>
+
+  <text x="790" y="216" fill="#3fb950" font-size="7">EVENT_INCREMENT        +1  KeSetEvent</text>
+  <text x="790" y="232" fill="#3fb950" font-size="7">MUTANT_INCREMENT       +1  Mutex release</text>
+  <text x="790" y="248" fill="#3fb950" font-size="7">SEMAPHORE_INCREMENT    +1  Semaphore</text>
+  <text x="790" y="264" fill="#d2a8ff" font-size="7">LPC_BOOST              +2  ALPC server</text>
+  <text x="790" y="280" fill="#d2a8ff" font-size="7">Foreground boost       +2  FG process</text>
+  <text x="790" y="296" fill="#f0883e" font-size="7">BalanceSetManager      →15 Starvation(4s+)</text>
+  <text x="790" y="312" fill="#f0883e" font-size="7">AutoBoost              →waiter CritSec/SRW</text>
+
+  <!-- KEYBOARD IRP TIMELINE -->
+  <rect x="30" y="355" width="1140" height="200" rx="8" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="600" y="380" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">KEYBOARD IRP WAKE — Boost +6 (IO_KEYBOARD_INCREMENT)</text>
+  <line x1="40" y1="388" x2="1160" y2="388" stroke="#f85149" stroke-width="0.5"/>
+
+  <!-- Priority decay chart for keyboard -->
+  <text x="50" y="415" fill="#7d8590" font-size="8">Priority</text>
+  <text x="48" y="430" fill="#f85149" font-size="8">14 ─</text>
+  <text x="48" y="442" fill="#f0883e" font-size="8">13 ─</text>
+  <text x="48" y="454" fill="#f0883e" font-size="8">12 ─</text>
+  <text x="48" y="466" fill="#58a6ff" font-size="8">11 ─</text>
+  <text x="48" y="478" fill="#58a6ff" font-size="8">10 ─</text>
+  <text x="52" y="490" fill="#58a6ff" font-size="8">9 ─</text>
+  <text x="52" y="502" fill="#7d8590" font-size="8">8 ─</text>
+
+  <!-- Staircase decay: 14→13→12→11→10→9→8 -->
+  <line x1="90" y1="500" x2="130" y2="500" stroke="#7d8590" stroke-width="2"/>
+  <line x1="130" y1="500" x2="130" y2="425" stroke="#3fb950" stroke-width="2"/>
+  <text x="140" y="420" fill="#3fb950" font-size="7">+6</text>
+
+  <line x1="130" y1="425" x2="250" y2="425" stroke="#f85149" stroke-width="2"/>
+  <line x1="250" y1="425" x2="250" y2="437" stroke="#f85149" stroke-width="1.5"/>
+  <line x1="250" y1="437" x2="370" y2="437" stroke="#f0883e" stroke-width="2"/>
+  <line x1="370" y1="437" x2="370" y2="449" stroke="#f0883e" stroke-width="1.5"/>
+  <line x1="370" y1="449" x2="490" y2="449" stroke="#f0883e" stroke-width="2"/>
+  <line x1="490" y1="449" x2="490" y2="461" stroke="#58a6ff" stroke-width="1.5"/>
+  <line x1="490" y1="461" x2="610" y2="461" stroke="#58a6ff" stroke-width="2"/>
+  <line x1="610" y1="461" x2="610" y2="473" stroke="#58a6ff" stroke-width="1.5"/>
+  <line x1="610" y1="473" x2="730" y2="473" stroke="#58a6ff" stroke-width="2"/>
+  <line x1="730" y1="473" x2="730" y2="485" stroke="#58a6ff" stroke-width="1.5"/>
+  <line x1="730" y1="485" x2="850" y2="485" stroke="#58a6ff" stroke-width="2"/>
+  <line x1="850" y1="485" x2="850" y2="500" stroke="#7d8590" stroke-width="1.5"/>
+  <line x1="850" y1="500" x2="1050" y2="500" stroke="#7d8590" stroke-width="2"/>
+
+  <!-- Quantum labels -->
+  <text x="190" y="418" text-anchor="middle" fill="#f85149" font-size="6">Q1: 14</text>
+  <text x="310" y="430" text-anchor="middle" fill="#f0883e" font-size="6">Q2: 13</text>
+  <text x="430" y="442" text-anchor="middle" fill="#f0883e" font-size="6">Q3: 12</text>
+  <text x="550" y="454" text-anchor="middle" fill="#58a6ff" font-size="6">Q4: 11</text>
+  <text x="670" y="466" text-anchor="middle" fill="#58a6ff" font-size="6">Q5: 10</text>
+  <text x="790" y="478" text-anchor="middle" fill="#58a6ff" font-size="6">Q6: 9</text>
+  <text x="950" y="510" text-anchor="middle" fill="#7d8590" font-size="7">Base=8 (stable)</text>
+
+  <text x="600" y="540" text-anchor="middle" fill="#f0883e" font-size="9" font-weight="bold">6 quanta to decay = ~180-200ms of boosted responsiveness</text>
+
+  <!-- AUTOBOOST + SATURATION -->
+  <rect x="30" y="570" width="555" height="190" rx="8" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+  <text x="307" y="595" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">AutoBoost — Lock Chain (Win 8+)</text>
+  <line x1="40" y1="603" x2="575" y2="603" stroke="#d2a8ff" stroke-width="0.5"/>
+
+  <rect x="50" y="615" width="100" height="35" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+  <text x="100" y="630" text-anchor="middle" fill="#58a6ff" font-size="8" font-weight="bold">Thread B</text>
+  <text x="100" y="644" text-anchor="middle" fill="#7d8590" font-size="7">Pri=13 (HIGH)</text>
+
+  <line x1="150" y1="632" x2="185" y2="632" stroke="#d2a8ff" stroke-width="1" marker-end="url(#ao)"/>
+  <text x="167" y="625" fill="#d2a8ff" font-size="6">waits</text>
+
+  <rect x="187" y="615" width="100" height="35" rx="4" fill="#3a2f1f" stroke="#f0883e" stroke-width="1"/>
+  <text x="237" y="630" text-anchor="middle" fill="#f0883e" font-size="8" font-weight="bold">Lock X</text>
+  <text x="237" y="644" text-anchor="middle" fill="#7d8590" font-size="7">CritSec/SRW</text>
+
+  <line x1="287" y1="632" x2="322" y2="632" stroke="#d2a8ff" stroke-width="1" marker-end="url(#ao)"/>
+  <text x="304" y="625" fill="#d2a8ff" font-size="6">held by</text>
+
+  <rect x="324" y="615" width="100" height="35" rx="4" fill="#1f3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="374" y="630" text-anchor="middle" fill="#3fb950" font-size="8" font-weight="bold">Thread A</text>
+  <text x="374" y="644" text-anchor="middle" fill="#7d8590" font-size="7">Pri=8→13</text>
+
+  <text x="440" y="630" fill="#3fb950" font-size="7">← boosted!</text>
+
+  <text x="50" y="675" fill="#7d8590" font-size="7">Chain: A holds X, B waits X → A boosted to B's priority</text>
+  <text x="50" y="693" fill="#7d8590" font-size="7">Extended: A holds X, B waits X, A waits Y held by C → C also boosted</text>
+  <text x="50" y="711" fill="#7d8590" font-size="7">Cap: 8 floor entries per owner; covers CritSec, SRW, ERESOURCE, KeyedEvent(24H2)</text>
+  <text x="50" y="729" fill="#d2a8ff" font-size="7">NOT same as POSIX PTHREAD_PRIO_INHERIT — Windows Mutant has NO inheritance, only +1 wake boost</text>
+  <text x="50" y="747" fill="#f85149" font-size="7">Detection: _KTHREAD.Priority > BasePriority + 2 on a non-I/O thread → possible AutoBoost side-channel</text>
+
+  <!-- SATURATION BOX -->
+  <rect x="605" y="570" width="565" height="190" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="887" y="595" text-anchor="middle" fill="#f0883e" font-size="11" font-weight="bold">Saturation &amp; Effective Priority</text>
+  <line x1="615" y1="603" x2="1160" y2="603" stroke="#f0883e" stroke-width="0.5"/>
+
+  <text x="625" y="625" fill="#e6edf3" font-size="8">Saturation +1: Priority pinned to CLASS MAX</text>
+  <text x="625" y="643" fill="#e6edf3" font-size="8">Saturation -1: Priority pinned to CLASS MIN</text>
+  <text x="625" y="661" fill="#e6edf3" font-size="8">Saturation  0: Normal boost/decay applies</text>
+
+  <line x1="625" y1="672" x2="1150" y2="672" stroke="#30363d" stroke-width="0.5"/>
+  <text x="625" y="692" fill="#3fb950" font-size="8" font-weight="bold">Effective Priority Formula:</text>
+  <text x="625" y="710" fill="#e6edf3" font-size="8">Final = clamp(BasePriority + Boost)</text>
+  <text x="625" y="728" fill="#7d8590" font-size="7">Dynamic cap: 15 | RT cap: 31</text>
+  <text x="625" y="746" fill="#7d8590" font-size="7">BasePriority = clamp(ProcessClassBase + ThreadOffset)</text>
+
+  <text x="920" y="692" fill="#f85149" font-size="8" font-weight="bold">Decay (KiQuantumEnd):</text>
+  <text x="920" y="710" fill="#e6edf3" font-size="8">if Sat==0 &amp;&amp; Pri>Base &amp;&amp; Base&lt;16:</text>
+  <text x="920" y="728" fill="#e6edf3" font-size="8">   Pri = max(Pri-1, Base)</text>
+  <text x="920" y="746" fill="#f85149" font-size="7">Blocks before quantum end → keeps boost!</text>
+</svg>

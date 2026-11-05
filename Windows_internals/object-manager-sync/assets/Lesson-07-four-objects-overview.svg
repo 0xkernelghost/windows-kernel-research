@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .mut{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .evt{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .sem{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .tmr{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+    .acc{fill:#1f2d3a;stroke:#388bfd;stroke-width:1}
+  </style>
+</defs>
+<rect width="1200" height="900" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">Four Classical Kernel Dispatcher Objects</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Mutex (Mutant) | Event | Semaphore | Waitable Timer — structs, use cases, access masks</text>
+
+<!-- MUTEX -->
+<rect class="mut" x="30" y="65" width="280" height="280" rx="8"/>
+<text class="h" x="170" y="90" text-anchor="middle" fill="#f85149">Mutex (KMUTANT) — 0x30 bytes</text>
+<text class="c" x="45" y="115">+0x00 Header      : DISPATCHER_HEADER</text>
+<text class="c" x="45" y="133">      Type = 2 (MutantObject)</text>
+<text class="c" x="45" y="153">+0x10 MutantListEntry : LIST_ENTRY</text>
+<text class="c" x="45" y="171">+0x20 OwnerThread    : KTHREAD *</text>
+<text class="c" x="45" y="189">+0x28 Abandoned:1    : bit flag</text>
+<text class="c" x="45" y="207">+0x29 ApcDisable     : kernel only</text>
+<text class="c" x="45" y="232" fill="#f85149">SignalState:</text>
+<text class="c" x="45" y="250"> 1 = free, 0 = owned once</text>
+<text class="c" x="45" y="268">-N = recursion depth N</text>
+<text class="c" x="45" y="293" fill="#8b949e">Cross-process ✓  Recursive ✓</text>
+<text class="c" x="45" y="311" fill="#8b949e">Abandonment detection ✓</text>
+<text class="c" x="45" y="329" fill="#8b949e">~200 ns uncontended (syscall)</text>
+
+<!-- EVENT -->
+<rect class="evt" x="330" y="65" width="280" height="280" rx="8"/>
+<text class="h" x="470" y="90" text-anchor="middle" fill="#3fb950">Event (KEVENT) — 0x10 bytes</text>
+<text class="c" x="345" y="115">+0x00 Header : DISPATCHER_HEADER</text>
+<text class="c" x="345" y="133">      Type = 0 or 1</text>
+<text class="c" x="345" y="158" fill="#3fb950">Manual-Reset (Type=0):</text>
+<text class="c" x="345" y="176">  SetEvent → all waiters wake</text>
+<text class="c" x="345" y="194">  Stays signaled until ResetEvent</text>
+<text class="c" x="345" y="217" fill="#3fb950">Auto-Reset (Type=1):</text>
+<text class="c" x="345" y="235">  SetEvent → ONE waiter passes</text>
+<text class="c" x="345" y="253">  Auto-returns to non-signaled</text>
+<text class="c" x="345" y="278" fill="#f0883e">PulseEvent: DEPRECATED</text>
+<text class="c" x="345" y="296" fill="#f0883e">  Race-prone — misses late waiters</text>
+<text class="c" x="345" y="321" fill="#8b949e">Simplest dispatcher object</text>
+<text class="c" x="345" y="339" fill="#8b949e">~150 ns uncontended (syscall)</text>
+
+<!-- SEMAPHORE -->
+<rect class="sem" x="630" y="65" width="280" height="280" rx="8"/>
+<text class="h" x="770" y="90" text-anchor="middle" fill="#58a6ff">Semaphore (KSEMAPHORE) — 0x18</text>
+<text class="c" x="645" y="115">+0x00 Header : DISPATCHER_HEADER</text>
+<text class="c" x="645" y="133">      Type = 5 (SemaphoreObject)</text>
+<text class="c" x="645" y="153">+0x10 Limit  : LONG (max count)</text>
+<text class="c" x="645" y="178" fill="#58a6ff">SignalState = current free count</text>
+<text class="c" x="645" y="196">Signaled when count ≥ 1</text>
+<text class="c" x="645" y="214">Wait decrements, Release increments</text>
+<text class="c" x="645" y="239" fill="#f0883e">Release is ALL-OR-NOTHING:</text>
+<text class="c" x="645" y="257">  count+N > Limit → FAIL entirely</text>
+<text class="c" x="645" y="275">  ERROR_TOO_MANY_POSTS</text>
+<text class="c" x="645" y="300" fill="#8b949e">Use: throttle, bounded queue,</text>
+<text class="c" x="645" y="318" fill="#8b949e">  resource pool (connections)</text>
+<text class="c" x="645" y="339" fill="#8b949e">~150 ns uncontended (syscall)</text>
+
+<!-- TIMER -->
+<rect class="tmr" x="930" y="65" width="240" height="280" rx="8"/>
+<text class="h" x="1050" y="90" text-anchor="middle" fill="#d2a8ff">Timer (KTIMER) — 0x40</text>
+<text class="c" x="945" y="115">+0x00 Header : DISP_HDR</text>
+<text class="c" x="945" y="133">      Type = 8 or 9</text>
+<text class="c" x="945" y="153">+0x10 DueTime  : ULARGE_INT</text>
+<text class="c" x="945" y="171">+0x18 ListEntry: LIST_ENTRY</text>
+<text class="c" x="945" y="189">+0x28 Dpc     : KDPC *</text>
+<text class="c" x="945" y="207">+0x30 Processor: USHORT</text>
+<text class="c" x="945" y="225">+0x34 Period  : ULONG (ms)</text>
+<text class="c" x="945" y="250" fill="#d2a8ff">100-ns tick units</text>
+<text class="c" x="945" y="268" fill="#d2a8ff">Negative = relative</text>
+<text class="c" x="945" y="286" fill="#d2a8ff">Positive = absolute</text>
+<text class="c" x="945" y="311" fill="#f0883e">HRT flag (1803+):</text>
+<text class="c" x="945" y="329" fill="#f0883e">  sub-ms accuracy</text>
+<text class="c" x="945" y="339" fill="#8b949e">APC callback support</text>
+
+<!-- ACCESS MASKS -->
+<rect class="acc" x="30" y="360" width="560" height="220" rx="8"/>
+<text class="h" x="310" y="385" text-anchor="middle" fill="#388bfd">Access Masks — Common Pattern</text>
+<text class="c" x="45" y="410" fill="#388bfd">         QUERY  MODIFY  SYNCHRONIZE  ALL_ACCESS</text>
+<text class="c" x="45" y="432" fill="#f85149">Mutex:   0x0001 0x0001  0x00100000   0x1F0001</text>
+<text class="c" x="45" y="452" fill="#3fb950">Event:   0x0001 0x0002  0x00100000   0x1F0003</text>
+<text class="c" x="45" y="472" fill="#58a6ff">Semaph:  0x0001 0x0002  0x00100000   0x1F0003</text>
+<text class="c" x="45" y="492" fill="#d2a8ff">Timer:   0x0001 0x0002  0x00100000   0x1F0003</text>
+<text class="c" x="45" y="522" fill="#e6edf3">QUERY_STATE  → read-only inspection (NtQuery*)</text>
+<text class="c" x="45" y="540" fill="#e6edf3">MODIFY_STATE → state-change (Set/Reset/Release)</text>
+<text class="c" x="45" y="558" fill="#e6edf3">SYNCHRONIZE  → right to WaitFor* on the handle</text>
+<text class="c" x="45" y="572" fill="#f0883e">No SYNCHRONIZE → STATUS_ACCESS_DENIED on Wait</text>
+
+<!-- USE CASES -->
+<rect class="info" x="610" y="360" width="560" height="220" rx="8"/>
+<text class="h" x="890" y="385" text-anchor="middle">Use Case Decision Matrix</text>
+<text class="c" x="625" y="410" fill="#f85149">Cross-process mutual exclusion?</text>
+<text class="c" x="900" y="410">→ MUTEX</text>
+<text class="c" x="625" y="432" fill="#f85149">Single-instance app check?</text>
+<text class="c" x="900" y="432">→ MUTEX + ERROR_ALREADY_EXISTS</text>
+<text class="c" x="625" y="457" fill="#3fb950">1:1 producer/consumer signal?</text>
+<text class="c" x="900" y="457">→ EVENT (auto-reset)</text>
+<text class="c" x="625" y="477" fill="#3fb950">Broadcast "ready" notification?</text>
+<text class="c" x="900" y="477">→ EVENT (manual-reset)</text>
+<text class="c" x="625" y="502" fill="#58a6ff">Max N concurrent operations?</text>
+<text class="c" x="900" y="502">→ SEMAPHORE</text>
+<text class="c" x="625" y="522" fill="#58a6ff">Bounded resource pool?</text>
+<text class="c" x="900" y="522">→ SEMAPHORE</text>
+<text class="c" x="625" y="547" fill="#d2a8ff">Fire after delay or at time?</text>
+<text class="c" x="900" y="547">→ WAITABLE TIMER</text>
+<text class="c" x="625" y="567" fill="#d2a8ff">Periodic callback (audio/video)?</text>
+<text class="c" x="900" y="567">→ WAITABLE TIMER + HRT</text>
+
+<!-- MEMORY FOOTPRINT -->
+<rect class="info" x="30" y="595" width="1140" height="120" rx="8"/>
+<text class="h" x="600" y="620" text-anchor="middle">Memory Footprint per Named Object</text>
+<text class="c" x="45" y="645">OBJECT_HEADER + optional sub-headers: ~80 bytes | Hash bucket entry: ~24 bytes | Name string: 30-60 bytes</text>
+<text class="c" x="45" y="665">HANDLE_TABLE_ENTRY per holder: 16 bytes each</text>
+<text class="c" x="45" y="690" fill="#f85149">KEVENT body: 16 B</text>
+<text class="c" x="230" y="690" fill="#58a6ff">KSEMAPHORE: 24 B</text>
+<text class="c" x="430" y="690" fill="#f85149">KMUTANT: 48 B</text>
+<text class="c" x="600" y="690" fill="#d2a8ff">KTIMER: 64 B</text>
+<text class="c" x="45" y="708" fill="#8b949e">Total per named event: ~150-200 bytes | 100K named events → ~20 MB pool + hash degradation (chain depth ~30)</text>
+
+<!-- NAMING CONVENTION -->
+<rect class="info" x="30" y="730" width="1140" height="155" rx="8"/>
+<text class="h" x="600" y="755" text-anchor="middle">Naming &amp; Security</text>
+<text class="c" x="45" y="780" fill="#3fb950">Name format: Global\CompanyName_AppName_Purpose_v1_{GUID}</text>
+<text class="c" x="45" y="800">Avoid short generic names — squatting risk: attacker creates name first → legit app operates on attacker's object</text>
+<text class="c" x="45" y="825" fill="#388bfd">DACL pattern (SDDL):</text>
+<text class="c" x="45" y="843">D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x100000;;;AU)</text>
+<text class="c" x="45" y="861">  SYSTEM → GENERIC_ALL | Admins → GENERIC_ALL | AuthUsers → SYNCHRONIZE only (wait, no modify)</text>
+<text class="c" x="45" y="880" fill="#f0883e">Squat defense: check ERROR_ALREADY_EXISTS after CreateMutex/CreateEvent → refuse handle if unexpected</text>
+
+<text class="cap" x="600" y="898" text-anchor="middle">Lesson 07 — Four objects: structs, access masks, use cases, memory footprint, naming &amp; DACL security</text>
+</svg>
