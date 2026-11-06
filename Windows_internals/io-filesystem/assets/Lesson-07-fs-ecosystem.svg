@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" width="1100" height="720">
+<defs>
+<style>
+.t{font:700 21px "Segoe UI",sans-serif;fill:#e6edf3}
+.h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+.c{font:11px Consolas,monospace;fill:#e6edf3}
+.cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+</style>
+<marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#e6edf3"/></marker>
+<marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#7ee787"/></marker>
+<marker id="ab" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#58a6ff"/></marker>
+</defs>
+<rect width="1100" height="720" fill="#0d1117"/>
+<text class="t" x="550" y="28" text-anchor="middle">Windows File System Ecosystem — Drivers &amp; Dispatch</text>
+<text class="cap" x="550" y="46" text-anchor="middle">I/O Manager dispatches IRPs to the FS driver mounted on each volume's VPB.DeviceObject</text>
+
+<!-- User-mode API layer -->
+<rect x="30" y="65" width="1040" height="50" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="h" x="550" y="87" text-anchor="middle" fill="#58a6ff">User-Mode APIs: CreateFile / ReadFile / WriteFile / DeviceIoControl (FS-agnostic)</text>
+<text class="c" x="550" y="104" text-anchor="middle" fill="#8b949e">Same API surface for ALL file systems — FS choice is transparent to most apps</text>
+
+<line x1="550" y1="115" x2="550" y2="135" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<!-- I/O Manager + FltMgr -->
+<rect x="30" y="138" width="1040" height="45" rx="6" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+<text class="h" x="550" y="160" text-anchor="middle" fill="#d2a8ff">I/O Manager → FltMgr (minifilters) → VPB.DeviceObject dispatch to mounted FS driver</text>
+<text class="c" x="550" y="176" text-anchor="middle" fill="#8b949e">GetVolumeInformationW queries FileFsAttributeInformation → reports FS name + capability flags</text>
+
+<!-- FS Drivers Row -->
+<line x1="120" y1="183" x2="120" y2="208" stroke="#7ee787" stroke-width="1" marker-end="url(#ag)"/>
+<line x1="310" y1="183" x2="310" y2="208" stroke="#58a6ff" stroke-width="1" marker-end="url(#ab)"/>
+<line x1="500" y1="183" x2="500" y2="208" stroke="#f0883e" stroke-width="1"/>
+<line x1="660" y1="183" x2="660" y2="208" stroke="#f0883e" stroke-width="1"/>
+<line x1="810" y1="183" x2="810" y2="208" stroke="#8b949e" stroke-width="1"/>
+<line x1="970" y1="183" x2="970" y2="208" stroke="#d2a8ff" stroke-width="1"/>
+
+<!-- NTFS -->
+<rect x="30" y="210" width="180" height="200" rx="6" fill="#161b22" stroke="#7ee787" stroke-width="1.5"/>
+<text class="h" x="120" y="230" text-anchor="middle" fill="#7ee787">ntfs.sys</text>
+<text class="c" x="40" y="250">NTFS 3.1</text>
+<text class="c" x="40" y="266" fill="#7ee787">✓ Boot/system</text>
+<text class="c" x="40" y="282" fill="#7ee787">✓ ADS, EFS</text>
+<text class="c" x="40" y="298" fill="#7ee787">✓ Compression</text>
+<text class="c" x="40" y="314" fill="#7ee787">✓ Hardlinks</text>
+<text class="c" x="40" y="330" fill="#7ee787">✓ USN Journal</text>
+<text class="c" x="40" y="346" fill="#7ee787">✓ Reparse pts</text>
+<text class="c" x="40" y="362" fill="#8b949e">MFT + attributes</text>
+<text class="c" x="40" y="378" fill="#8b949e">$LogFile journal</text>
+<text class="c" x="40" y="394" fill="#f0883e">Max: 256 TB</text>
+
+<!-- ReFS -->
+<rect x="220" y="210" width="180" height="200" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="h" x="310" y="230" text-anchor="middle" fill="#58a6ff">refs.sys</text>
+<text class="c" x="230" y="250">ReFS v3.x</text>
+<text class="c" x="230" y="266" fill="#f85149">✗ Boot (mostly)</text>
+<text class="c" x="230" y="282" fill="#f85149">✗ ADS, EFS</text>
+<text class="c" x="230" y="298" fill="#58a6ff">✓ Block clone</text>
+<text class="c" x="230" y="314" fill="#58a6ff">✓ Integrity CRC</text>
+<text class="c" x="230" y="330" fill="#58a6ff">✓ CoW metadata</text>
+<text class="c" x="230" y="346" fill="#58a6ff">✓ Mirror heal</text>
+<text class="c" x="230" y="362" fill="#8b949e">Minstore B+ trees</text>
+<text class="c" x="230" y="378" fill="#8b949e">No $LogFile needed</text>
+<text class="c" x="230" y="394" fill="#f0883e">Max: 35 PB</text>
+
+<!-- FAT32 -->
+<rect x="410" y="210" width="170" height="200" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text class="h" x="495" y="230" text-anchor="middle" fill="#f0883e">fastfat.sys</text>
+<text class="c" x="420" y="250">FAT32</text>
+<text class="c" x="420" y="266" fill="#f0883e">UEFI ESP only</text>
+<text class="c" x="420" y="282" fill="#f85149">✗ No journaling</text>
+<text class="c" x="420" y="298" fill="#f85149">✗ No ADS/reparse</text>
+<text class="c" x="420" y="314" fill="#8b949e">28-bit FAT entries</text>
+<text class="c" x="420" y="330" fill="#8b949e">8.3 + LFN names</text>
+<text class="c" x="420" y="346" fill="#8b949e">2 FAT copies</text>
+<text class="c" x="420" y="362" fill="#f85149">4 GB file limit!</text>
+<text class="c" x="420" y="378" fill="#8b949e">Cross-OS compat</text>
+<text class="c" x="420" y="394" fill="#f0883e">Max: 2 TB</text>
+
+<!-- exFAT -->
+<rect x="590" y="210" width="155" height="200" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text class="h" x="667" y="230" text-anchor="middle" fill="#f0883e">exfat.sys</text>
+<text class="c" x="600" y="250">exFAT (2006)</text>
+<text class="c" x="600" y="266" fill="#f0883e">Flash media</text>
+<text class="c" x="600" y="282" fill="#f85149">✗ No journaling</text>
+<text class="c" x="600" y="298" fill="#7ee787">64-bit file size</text>
+<text class="c" x="600" y="314" fill="#8b949e">Cluster bitmap</text>
+<text class="c" x="600" y="330" fill="#8b949e">10ms timestamps</text>
+<text class="c" x="600" y="346" fill="#8b949e">Royalty-free '19</text>
+<text class="c" x="600" y="362" fill="#8b949e">Linux/macOS ok</text>
+<text class="c" x="600" y="378" fill="#8b949e">SD cards, USB</text>
+<text class="c" x="600" y="394" fill="#f0883e">Max: 128 PB</text>
+
+<!-- CDFS/UDF -->
+<rect x="755" y="210" width="140" height="200" rx="6" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+<text class="h" x="825" y="230" text-anchor="middle" fill="#8b949e">cdfs/udfs.sys</text>
+<text class="c" x="765" y="250">ISO 9660 / UDF</text>
+<text class="c" x="765" y="266" fill="#8b949e">CD-ROM, DVD</text>
+<text class="c" x="765" y="282" fill="#8b949e">Blu-ray</text>
+<text class="c" x="765" y="298" fill="#8b949e">Read-only/mostly</text>
+<text class="c" x="765" y="314" fill="#8b949e">Joliet ext (LFN)</text>
+<text class="c" x="765" y="330" fill="#8b949e">UDF 1.02-2.60</text>
+<text class="c" x="765" y="346" fill="#8b949e">Packet writing</text>
+<text class="c" x="765" y="362" fill="#8b949e">DRIVE_CDROM</text>
+
+<!-- SMB -->
+<rect x="905" y="210" width="165" height="200" rx="6" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+<text class="h" x="987" y="230" text-anchor="middle" fill="#d2a8ff">mrxsmb20.sys</text>
+<text class="c" x="915" y="250">SMB / Network</text>
+<text class="c" x="915" y="266" fill="#d2a8ff">\\server\share</text>
+<text class="c" x="915" y="282" fill="#8b949e">mup.sys routes</text>
+<text class="c" x="915" y="298" fill="#8b949e">UNC path → redir</text>
+<text class="c" x="915" y="314" fill="#8b949e">NET USE Z:</text>
+<text class="c" x="915" y="330" fill="#8b949e">Reports as</text>
+<text class="c" x="915" y="346" fill="#8b949e">LanmanRedirector</text>
+<text class="c" x="915" y="362" fill="#8b949e">IRP → tcpip → NIC</text>
+<text class="c" x="915" y="378" fill="#d2a8ff">Transparent to app</text>
+
+<!-- Volume Identity -->
+<rect x="30" y="430" width="1040" height="130" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text class="h" x="550" y="453" text-anchor="middle" fill="#f0883e">Volume Identity — How Windows Identifies Volumes</text>
+
+<text class="c" x="50" y="478">Volume Serial (32-bit)  — from $Volume (NTFS) / BPB (FAT) / GUID hash (ReFS). Mutable.</text>
+<text class="c" x="50" y="496">Volume GUID             — \\?\Volume{...}\ assigned by MountManager at format. Survives letter changes.</text>
+<text class="c" x="50" y="514">Drive Letter (A:-Z:)    — MountManager + \DosDevices. Remembered in HKLM\SYSTEM\MountedDevices.</text>
+<text class="c" x="50" y="532">Mount Point             — NTFS reparse point → GUID. SetVolumeMountPointW.</text>
+<text class="c" x="50" y="550" fill="#7ee787">Robust code: always use Volume GUID (GetVolumeNameForVolumeMountPointW), not drive letters.</text>
+
+<!-- Detection / Security -->
+<rect x="30" y="580" width="1040" height="130" rx="6" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+<text class="h" x="550" y="603" text-anchor="middle" fill="#f85149">Detection / EDR Angle — FS-Specific Concerns</text>
+
+<text class="c" x="50" y="625" fill="#f85149">NTFS: ADS payloads, Zone.Identifier stripping, USN journal deletion, timestomping</text>
+<text class="c" x="50" y="643" fill="#58a6ff">ReFS: Dev Drive may skip Defender scans — verify policy is intentional, not abused</text>
+<text class="c" x="50" y="661" fill="#f0883e">exFAT/FAT32: no journaling → power loss = corrupt FAT. No ADS/MOTW = no zone tracking</text>
+<text class="c" x="50" y="679" fill="#d2a8ff">SMB: minifilters intercept UNC IRPs — AV scans over-the-wire. Watch for \\? pass-through evasion</text>
+<text class="c" x="50" y="697" fill="#8b949e">GetVolumeInformationW flags: FILE_NAMED_STREAMS, FILE_SUPPORTS_REPARSE_POINTS distinguish FS at runtime</text>
+</svg>

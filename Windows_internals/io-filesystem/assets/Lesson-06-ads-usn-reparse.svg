@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" width="1100" height="720">
+<defs>
+<style>
+.t{font:700 21px "Segoe UI",sans-serif;fill:#e6edf3}
+.h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+.c{font:11px Consolas,monospace;fill:#e6edf3}
+.cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+</style>
+<marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#e6edf3"/></marker>
+<marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#7ee787"/></marker>
+<marker id="ab" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#58a6ff"/></marker>
+<marker id="ao" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f0883e"/></marker>
+</defs>
+<rect width="1100" height="720" fill="#0d1117"/>
+<text class="t" x="550" y="28" text-anchor="middle">ADS, USN Journal &amp; Reparse Points</text>
+<text class="cap" x="550" y="46" text-anchor="middle">Three NTFS features critical for forensics, security, and file system extensibility.</text>
+
+<!-- ADS Section -->
+<rect x="30" y="65" width="520" height="230" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text class="h" x="290" y="88" text-anchor="middle" fill="#f0883e">Alternate Data Streams (ADS)</text>
+
+<rect x="50" y="100" width="200" height="28" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="150" y="118" text-anchor="middle">$DATA (unnamed)</text>
+<text class="c" x="260" y="118" fill="#8b949e">← file content</text>
+
+<rect x="50" y="136" width="200" height="28" rx="4" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="150" y="154" text-anchor="middle">$DATA:secret</text>
+<text class="c" x="260" y="154" fill="#f0883e">← hidden ADS</text>
+
+<rect x="50" y="172" width="200" height="28" rx="4" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="150" y="190" text-anchor="middle">$DATA:Zone.Identifier</text>
+<text class="c" x="260" y="190" fill="#f0883e">← MOTW (browser)</text>
+
+<text class="c" x="50" y="220" fill="#8b949e">Same FILE record, multiple named $DATA attributes.</text>
+<text class="c" x="50" y="236" fill="#8b949e">dir /R shows ADS | FindFirstStreamW enumerates.</text>
+<text class="c" x="50" y="252">echo hidden > file.txt:secret</text>
+<text class="c" x="50" y="268">CreateFileW(L"file.txt:hidden", ...)</text>
+<text class="c" x="50" y="284" fill="#f85149">Malware hides payloads in ADS; AV must scan them.</text>
+
+<!-- Zone.Identifier detail -->
+<rect x="580" y="65" width="490" height="230" rx="6" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+<text class="h" x="825" y="88" text-anchor="middle" fill="#f85149">Zone.Identifier — Mark of the Web (MOTW)</text>
+
+<text class="c" x="600" y="112">[ZoneTransfer]</text>
+<text class="c" x="600" y="128">ZoneId=3</text>
+<text class="c" x="600" y="144">ReferrerUrl=https://example.com/...</text>
+<text class="c" x="600" y="160">HostUrl=https://example.com/file.exe</text>
+
+<text class="c" x="600" y="186" fill="#f0883e">ZoneId: 0=local 1=intranet 2=trusted 3=internet 4=untrusted</text>
+<text class="c" x="600" y="206" fill="#8b949e">Office → Protected View if ZoneId ≥ 3</text>
+<text class="c" x="600" y="222" fill="#8b949e">SmartScreen warns on EXE launch</text>
+<text class="c" x="600" y="238" fill="#8b949e">WDAC policies can block scripts by zone</text>
+
+<text class="c" x="600" y="262" fill="#f85149">MOTW bypass: WSL cp, archive extraction,</text>
+<text class="c" x="600" y="278" fill="#f85149">cut+paste. Microsoft tightening since 2022.</text>
+
+<!-- USN Journal Section -->
+<rect x="30" y="315" width="1040" height="200" rx="6" fill="#161b22" stroke="#7ee787" stroke-width="1.5"/>
+<text class="h" x="550" y="338" text-anchor="middle" fill="#7ee787">USN Change Journal ($UsnJrnl:$J)</text>
+
+<text class="c" x="50" y="360" fill="#7ee787">Append-only log of EVERY file/directory change on the volume.</text>
+
+<rect x="50" y="375" width="180" height="24" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="140" y="391" text-anchor="middle">FILE_CREATE</text>
+<line x1="230" y1="387" x2="260" y2="387" stroke="#7ee787" stroke-width="1" marker-end="url(#ag)"/>
+
+<rect x="265" y="375" width="180" height="24" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="355" y="391" text-anchor="middle">DATA_OVERWRITE</text>
+<line x1="445" y1="387" x2="475" y2="387" stroke="#7ee787" stroke-width="1" marker-end="url(#ag)"/>
+
+<rect x="480" y="375" width="150" height="24" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="555" y="391" text-anchor="middle">RENAME</text>
+<line x1="630" y1="387" x2="660" y2="387" stroke="#7ee787" stroke-width="1" marker-end="url(#ag)"/>
+
+<rect x="665" y="375" width="150" height="24" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="740" y="391" text-anchor="middle">CLOSE</text>
+<line x1="815" y1="387" x2="845" y2="387" stroke="#7ee787" stroke-width="1" marker-end="url(#ag)"/>
+
+<rect x="850" y="375" width="60" height="24" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="880" y="391" text-anchor="middle">...</text>
+
+<text class="c" x="50" y="422">USN_RECORD_V2: FileRef | ParentRef | USN | Timestamp | Reason | FileName</text>
+<text class="c" x="50" y="440" fill="#8b949e">API: FSCTL_QUERY_USN_JOURNAL (info) | FSCTL_READ_USN_JOURNAL (entries)</text>
+
+<text class="c" x="50" y="465" fill="#58a6ff">Used by: OneDrive (sync), AV (incremental scan), Backup (incremental),</text>
+<text class="c" x="50" y="481" fill="#58a6ff">         DFSR (replication), Forensics (timeline of all changes)</text>
+
+<text class="c" x="600" y="465" fill="#f85149">EDR watches: FSCTL_DELETE_USN_JOURNAL (evidence destruction)</text>
+<text class="c" x="600" y="481" fill="#f85149">fsutil usn deletejournal /D — removes forensic evidence</text>
+<text class="c" x="600" y="497" fill="#f0883e">USN_REASON_NAMED_DATA_OVERWRITE on EXE/DLL → MOTW stripping indicator</text>
+
+<!-- Reparse Points Section -->
+<rect x="30" y="535" width="1040" height="170" rx="6" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+<text class="h" x="550" y="558" text-anchor="middle" fill="#d2a8ff">Reparse Points ($REPARSE_POINT attribute)</text>
+
+<text class="c" x="50" y="580">File/directory with $REPARSE_POINT → tag determines handler:</text>
+
+<rect x="50" y="592" width="230" height="24" rx="3" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1"/>
+<text class="c" x="165" y="608" text-anchor="middle">IO_REPARSE_TAG_SYMLINK</text>
+
+<rect x="290" y="592" width="240" height="24" rx="3" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1"/>
+<text class="c" x="410" y="608" text-anchor="middle">IO_REPARSE_TAG_MOUNT_POINT</text>
+
+<rect x="540" y="592" width="200" height="24" rx="3" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1"/>
+<text class="c" x="640" y="608" text-anchor="middle">IO_REPARSE_TAG_DEDUP</text>
+
+<rect x="750" y="592" width="230" height="24" rx="3" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1"/>
+<text class="c" x="865" y="608" text-anchor="middle">IO_REPARSE_TAG_APPEXECLINK</text>
+
+<text class="c" x="50" y="640">IO_REPARSE_TAG_CLOUD_* → OneDrive Files On-Demand (placeholders)</text>
+<text class="c" x="50" y="660" fill="#8b949e">CreateFile with FILE_FLAG_OPEN_REPARSE_POINT → raw reparse data (no handler dispatch)</text>
+<text class="c" x="50" y="676" fill="#8b949e">Without flag → FltMgr dispatches to appropriate filter driver / handler</text>
+<text class="c" x="50" y="692" fill="#f0883e">FSCTL_GET_REPARSE_POINT reads | FSCTL_SET_REPARSE_POINT writes | FSCTL_DELETE removes</text>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920" width="1200" height="920">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .mj{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .api{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .pit{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .faq{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .dbg{fill:#1f3a3a;stroke:#56d4dd;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+  </style>
+</defs>
+<rect width="1200" height="920" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">IRP_MJ_* Reference, Pitfalls, WinDbg &amp; FAQ</text>
+<text class="cap" x="600" y="52" text-anchor="middle">28 major function codes | 5 fast-I/O | 7 pitfalls | 6 FAQ | 11 WinDbg commands</text>
+
+<!-- IRP_MJ_* CORE -->
+<rect class="mj" x="30" y="65" width="560" height="300" rx="8"/>
+<text class="h" x="310" y="90" text-anchor="middle" fill="#58a6ff">IRP_MJ_* Major Function Codes (0x00–0x1B)</text>
+<text class="c" x="45" y="113" fill="#58a6ff">0x00</text><text class="c" x="90" y="113">CREATE              open file/device/pipe</text>
+<text class="c" x="45" y="131" fill="#58a6ff">0x01</text><text class="c" x="90" y="131">CREATE_NAMED_PIPE   npfs only</text>
+<text class="c" x="45" y="149" fill="#58a6ff">0x02</text><text class="c" x="90" y="149">CLOSE               last FO ref dropped</text>
+<text class="c" x="45" y="167" fill="#3fb950">0x03</text><text class="c" x="90" y="167">READ                ReadFile / ReadFileEx</text>
+<text class="c" x="45" y="185" fill="#3fb950">0x04</text><text class="c" x="90" y="185">WRITE               WriteFile / WriteFileEx</text>
+<text class="c" x="45" y="203" fill="#58a6ff">0x05</text><text class="c" x="90" y="203">QUERY_INFORMATION   GetFileInfoByHandle</text>
+<text class="c" x="45" y="221" fill="#58a6ff">0x06</text><text class="c" x="90" y="221">SET_INFORMATION     rename, delete, EOF</text>
+<text class="c" x="45" y="239" fill="#8b949e">0x07</text><text class="c" x="90" y="239">QUERY_EA / 0x08 SET_EA</text>
+<text class="c" x="45" y="257" fill="#58a6ff">0x09</text><text class="c" x="90" y="257">FLUSH_BUFFERS       FlushFileBuffers</text>
+<text class="c" x="45" y="275" fill="#58a6ff">0x0A</text><text class="c" x="90" y="275">QUERY_VOLUME_INFO   GetVolumeInformation</text>
+<text class="c" x="45" y="293" fill="#58a6ff">0x0C</text><text class="c" x="90" y="293">DIRECTORY_CONTROL   FindFirstFile, notify</text>
+<text class="c" x="45" y="311" fill="#f0883e">0x0E</text><text class="c" x="90" y="311">DEVICE_CONTROL      DeviceIoControl</text>
+<text class="c" x="45" y="329" fill="#f0883e">0x0F</text><text class="c" x="90" y="329">INTERNAL_DEVICE_CTL driver-to-driver IOCTL</text>
+<text class="c" x="45" y="347" fill="#58a6ff">0x12</text><text class="c" x="90" y="347">CLEANUP  last HANDLE closed (FO refs may remain)</text>
+<text class="c" x="45" y="358" fill="#d2a8ff">0x16 POWER | 0x17 SYSTEM_CONTROL | 0x1B PNP</text>
+
+<!-- IRP_MJ_* EXTENDED + FAST_IO -->
+<rect class="mj" x="610" y="65" width="560" height="145" rx="8"/>
+<text class="h" x="890" y="90" text-anchor="middle" fill="#58a6ff">Extended &amp; Fast-I/O Codes</text>
+<text class="c" x="625" y="113" fill="#8b949e">0x0D FILE_SYSTEM_CONTROL   mount, FSCTL_*</text>
+<text class="c" x="625" y="131" fill="#8b949e">0x10 SHUTDOWN               system shutdown</text>
+<text class="c" x="625" y="149" fill="#8b949e">0x11 LOCK_CONTROL           byte-range locks</text>
+<text class="c" x="625" y="167" fill="#8b949e">0x13 CREATE_MAILSLOT | 0x14-0x15 SECURITY</text>
+<text class="c" x="625" y="190" fill="#d2a8ff">Fast-I/O (FAST_IO_DISPATCH, not real IRPs):</text>
+<text class="c" x="625" y="205" fill="#d2a8ff">ACQUIRE/RELEASE_FOR_SECTION_SYNC, CC_FLUSH, NETWORK_QUERY_OPEN</text>
+
+<!-- KEY APIs -->
+<rect class="api" x="610" y="225" width="560" height="140" rx="8"/>
+<text class="h" x="890" y="250" text-anchor="middle" fill="#3fb950">Key Io* APIs (top 12)</text>
+<text class="c" x="625" y="273" fill="#3fb950">IoCreateDevice / IoCreateDeviceSecure</text><text class="c" x="940" y="273">Create device</text>
+<text class="c" x="625" y="291" fill="#3fb950">IoCallDriver / IofCallDriver</text><text class="c" x="940" y="291">Send IRP down</text>
+<text class="c" x="625" y="309" fill="#3fb950">IoCompleteRequest</text><text class="c" x="940" y="309">Complete, up</text>
+<text class="c" x="625" y="327" fill="#3fb950">IoAllocateIrp / IoFreeIrp</text><text class="c" x="940" y="327">Manual IRP</text>
+<text class="c" x="625" y="345" fill="#3fb950">IoSetCompletionRoutine(Ex)</text><text class="c" x="940" y="345">Register cb</text>
+<text class="c" x="625" y="358" fill="#3fb950">IoMarkIrpPending / IoCancelIrp / IoAttachDeviceToDeviceStack</text>
+
+<!-- PITFALLS -->
+<rect class="pit" x="30" y="380" width="1140" height="195" rx="8"/>
+<text class="h" x="600" y="405" text-anchor="middle" fill="#f0883e">Pitfalls (7)</text>
+<text class="c" x="45" y="430" fill="#f0883e">1.</text><text class="c" x="65" y="430">IoCompleteRequest twice → MULTIPLE_IRP_COMPLETE_REQUESTS (bugcheck 0x44)</text>
+<text class="c" x="45" y="450" fill="#f0883e">2.</text><text class="c" x="65" y="450">Forward IRP without IoSkipCurrentIrpStackLocation / IoCopyCurrentIrpStackLocationToNext → pool corrupt</text>
+<text class="c" x="45" y="470" fill="#f0883e">3.</text><text class="c" x="65" y="470">IoCallDriver at DISPATCH_LEVEL: only legal if dispatch documented for that IRQL; FS needs PASSIVE_LEVEL</text>
+<text class="c" x="45" y="490" fill="#f0883e">4.</text><text class="c" x="65" y="490">IoAllocateIrp(StackSize, ChargeQuota=TRUE) from DPC without thread context → fail</text>
+<text class="c" x="45" y="510" fill="#f0883e">5.</text><text class="c" x="65" y="510">Return from dispatch without completing or marking pending → IRP leak, caller stalls until reboot</text>
+<text class="c" x="45" y="530" fill="#f0883e">6.</text><text class="c" x="65" y="530">STATUS_MORE_PROCESSING_REQUIRED from completion without completing yourself → permanent IRP leak</text>
+<text class="c" x="45" y="550" fill="#f0883e">7.</text><text class="c" x="65" y="550">Accessing Irp-&gt;UserBuffer at DISPATCH_LEVEL from METHOD_NEITHER IOCTL → invalid user VA in DPC context</text>
+<text class="c" x="45" y="568" fill="#8b949e">Fix: ProbeForRead/Write at PASSIVE_LEVEL and capture, or use METHOD_BUFFERED</text>
+
+<!-- FAQ -->
+<rect class="faq" x="30" y="590" width="1140" height="190" rx="8"/>
+<text class="h" x="600" y="615" text-anchor="middle" fill="#d2a8ff">FAQ (6)</text>
+<text class="c" x="45" y="638" fill="#d2a8ff">Q: How is StackSize decided with dynamic filter attach?</text>
+<text class="c" x="45" y="656" fill="#8b949e">A: IoAttachDeviceToDeviceStack sets new top = old_top + 1. Old IRPs keep old count (past attach point).</text>
+<text class="c" x="45" y="678" fill="#d2a8ff">Q: IRP_MJ_CLEANUP vs IRP_MJ_CLOSE?</text>
+<text class="c" x="45" y="696" fill="#8b949e">A: CLEANUP = last user handle closed (kernel refs may remain). CLOSE = FO refcount reaches zero.</text>
+<text class="c" x="45" y="718" fill="#d2a8ff">Q: Where does the IRP live?</text>
+<text class="c" x="45" y="736" fill="#8b949e">A: Non-paged pool, per-CPU lookaside. IRP header + IO_STACK_LOCATION[] contiguous.</text>
+<text class="c" x="45" y="758" fill="#d2a8ff">Q: Can I avoid IRP allocation overhead?</text>
+<text class="c" x="45" y="773" fill="#8b949e">A: Preallocate with IoAllocateIrp + private free-list, reset with IoInitializeIrp between uses.</text>
+
+<!-- WINDBG -->
+<rect class="dbg" x="30" y="795" width="1140" height="110" rx="8"/>
+<text class="h" x="600" y="820" text-anchor="middle" fill="#56d4dd">WinDbg Commands (11)</text>
+<text class="c" x="45" y="843" fill="#56d4dd">!irpfind</text><text class="c" x="200" y="843">All in-flight IRPs</text>
+<text class="c" x="400" y="843" fill="#56d4dd">!irp &lt;addr&gt;</text><text class="c" x="550" y="843">One IRP detail</text>
+<text class="c" x="750" y="843" fill="#56d4dd">!devstack &lt;dev&gt;</text><text class="c" x="920" y="843">Device stack</text>
+<text class="c" x="45" y="863" fill="#56d4dd">!devobj &lt;dev&gt;</text><text class="c" x="200" y="863">Device details</text>
+<text class="c" x="400" y="863" fill="#56d4dd">!drvobj &lt;n&gt; 7</text><text class="c" x="550" y="863">Driver + MajorFunction</text>
+<text class="c" x="750" y="863" fill="#56d4dd">!devnode 0 1</text><text class="c" x="920" y="863">PnP device tree</text>
+<text class="c" x="45" y="883" fill="#56d4dd">!fileobj &lt;fo&gt;</text><text class="c" x="200" y="883">FILE_OBJECT details</text>
+<text class="c" x="400" y="883" fill="#56d4dd">!vpb &lt;vpb&gt;</text><text class="c" x="550" y="883">Volume param block</text>
+<text class="c" x="750" y="883" fill="#56d4dd">!object \Device</text><text class="c" x="920" y="883">Device namespace</text>
+<text class="c" x="45" y="898" fill="#56d4dd">!object \??</text><text class="c" x="200" y="898">Per-session DOS</text>
+<text class="c" x="400" y="898" fill="#56d4dd">!object \GLOBAL??</text><text class="c" x="550" y="898">Global DOS namespace</text>
+
+<text class="cap" x="600" y="915" text-anchor="middle">Lesson 01 — IRP_MJ_* reference, 7 pitfalls, 6 FAQ, 11 WinDbg commands</text>
+</svg>

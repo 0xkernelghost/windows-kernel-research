@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920" width="1200" height="920">
+<defs>
+  <style>
+    .t{font:700 22px "Segoe UI",sans-serif;fill:#e6edf3}
+    .h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+    .c{font:11px Consolas,monospace;fill:#e6edf3}
+    .cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+    .drv{fill:#1f3a5f;stroke:#58a6ff;stroke-width:1.5}
+    .dev{fill:#2a1f3a;stroke:#d2a8ff;stroke-width:1.5}
+    .fil{fill:#1f3a2a;stroke:#3fb950;stroke-width:1.5}
+    .irp{fill:#3a2f1f;stroke:#f0883e;stroke-width:1.5}
+    .call{fill:#3a1f1f;stroke:#f85149;stroke-width:1.5}
+    .info{fill:#161b22;stroke:#30363d;stroke-width:1}
+    .look{fill:#1f3a3a;stroke:#56d4dd;stroke-width:1.5}
+  </style>
+</defs>
+<rect width="1200" height="920" fill="#0d1117"/>
+<text class="t" x="600" y="32" text-anchor="middle">IRP Lifecycle, DRIVER/DEVICE/FILE Trinity &amp; Io*/Iop*</text>
+<text class="cap" x="600" y="52" text-anchor="middle">Trinity graph | IRP allocation sources | Lifecycle | Io*/Iop* call graph | IoCallDriver impl</text>
+
+<!-- DRIVER/DEVICE/FILE TRINITY -->
+<rect class="drv" x="30" y="65" width="250" height="100" rx="8"/>
+<text class="h" x="155" y="90" text-anchor="middle" fill="#58a6ff">DRIVER_OBJECT</text>
+<text class="c" x="45" y="112">One per loaded .sys</text>
+<text class="c" x="45" y="130">MajorFunction[28]</text>
+<text class="c" x="45" y="148">DriverStart / DriverSize</text>
+
+<rect class="dev" x="340" y="65" width="250" height="100" rx="8"/>
+<text class="h" x="465" y="90" text-anchor="middle" fill="#d2a8ff">DEVICE_OBJECT</text>
+<text class="c" x="355" y="112">One per instance</text>
+<text class="c" x="355" y="130">AttachedDevice (stack)</text>
+<text class="c" x="355" y="148">NextDevice (per-driver)</text>
+
+<rect class="fil" x="650" y="65" width="250" height="100" rx="8"/>
+<text class="h" x="775" y="90" text-anchor="middle" fill="#3fb950">FILE_OBJECT</text>
+<text class="c" x="665" y="112">One per successful open</text>
+<text class="c" x="665" y="130">DeviceObject → top of stack</text>
+<text class="c" x="665" y="148">FsContext / FsContext2</text>
+
+<!-- VPB -->
+<rect class="info" x="960" y="65" width="210" height="100" rx="8"/>
+<text class="h" x="1065" y="90" text-anchor="middle">VPB</text>
+<text class="c" x="975" y="112">Volume Parameter Block</text>
+<text class="c" x="975" y="130">Glues physical device</text>
+<text class="c" x="975" y="148">to mounted file system</text>
+
+<!-- Arrows between trinity -->
+<line x1="280" y1="115" x2="338" y2="115" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="c" x="290" y="108" fill="#58a6ff">owns</text>
+<line x1="590" y1="115" x2="648" y2="115" stroke="#3fb950" stroke-width="1.5"/>
+<text class="c" x="600" y="108" fill="#3fb950">targets</text>
+<line x1="590" y1="135" x2="648" y2="135" stroke="#3fb950" stroke-width="1" stroke-dasharray="4"/>
+
+<!-- IRP ALLOCATION SOURCES -->
+<rect class="look" x="30" y="185" width="560" height="130" rx="8"/>
+<text class="h" x="310" y="210" text-anchor="middle" fill="#56d4dd">IRP Allocation Sources</text>
+<text class="c" x="45" y="235" fill="#388bfd">Source                           When              Notes</text>
+<text class="c" x="45" y="255" fill="#56d4dd">Per-CPU IopSmallIrpLookasideList</text><text class="c" x="330" y="255">StackSize ≤ 9     Fast, no global lock</text>
+<text class="c" x="45" y="275" fill="#56d4dd">Global IopLargeIrpLookasideList</text><text class="c" x="330" y="275">StackSize &gt; 9     Per processor group</text>
+<text class="c" x="45" y="295" fill="#f85149">ExAllocatePoolWithTag('Irp ')</text><text class="c" x="330" y="295">Lookaside empty   General non-paged pool</text>
+<text class="c" x="45" y="308" fill="#8b949e">AllocationFlags: IRP_LOOKASIDE_ALLOCATION | IRP_QUOTA_CHARGED</text>
+
+<!-- IRP LIFECYCLE -->
+<rect class="irp" x="610" y="185" width="560" height="130" rx="8"/>
+<text class="h" x="890" y="210" text-anchor="middle" fill="#f0883e">IRP Lifetime</text>
+<text class="c" x="625" y="235" fill="#f0883e">1. IoAllocateIrp</text><text class="c" x="800" y="235">Pop from lookaside / pool</text>
+<text class="c" x="625" y="253" fill="#f0883e">2. Fill IO_STACK_LOCATION[top]</text><text class="c" x="800" y="253">Parameters.Read.Length etc.</text>
+<text class="c" x="625" y="271" fill="#f0883e">3. IoCallDriver → travels down</text><text class="c" x="800" y="271">CurrentLocation-- per layer</text>
+<text class="c" x="625" y="289" fill="#f0883e">4. IoCompleteRequest → walks up</text><text class="c" x="800" y="289">Completion routines fire</text>
+<text class="c" x="625" y="307" fill="#f0883e">5. APC → user wakes / IOCP posts</text><text class="c" x="800" y="307">IoFreeIrp back to lookaside</text>
+
+<!-- IoCallDriver IMPLEMENTATION -->
+<rect class="call" x="30" y="330" width="1140" height="120" rx="8"/>
+<text class="h" x="600" y="355" text-anchor="middle" fill="#f85149">IoCallDriver / IofCallDriver — The Entire Function</text>
+<text class="c" x="45" y="380" fill="#f85149">NTSTATUS IofCallDriver(PDEVICE_OBJECT Target, PIRP Irp) {</text>
+<text class="c" x="65" y="398">Irp-&gt;CurrentLocation--;                              // walk down one slot</text>
+<text class="c" x="65" y="416">Irp-&gt;Tail.Overlay.CurrentStackLocation--;             // pointer follows</text>
+<text class="c" x="65" y="434">PIO_STACK_LOCATION sl = IoGetCurrentIrpStackLocation(Irp);</text>
+<text class="c" x="65" y="440" fill="#3fb950">    return Target-&gt;DriverObject-&gt;MajorFunction[sl-&gt;MajorFunction](Target, Irp);</text>
+<text class="c" x="45" y="445" fill="#8b949e">}</text>
+
+<!-- Io* vs Iop* CALL GRAPH -->
+<rect class="info" x="30" y="465" width="560" height="260" rx="8"/>
+<text class="h" x="310" y="490" text-anchor="middle">Io*/Iop* Call Graph — NtCreateFile</text>
+<text class="c" x="45" y="515" fill="#58a6ff">NtCreateFile</text>
+<text class="c" x="65" y="533" fill="#d2a8ff">└── IopCreateFile</text><text class="c" x="280" y="533" fill="#8b949e">capture params, build IRP_MJ_CREATE</text>
+<text class="c" x="85" y="551" fill="#d2a8ff">└── IopParseDevice</text><text class="c" x="280" y="551" fill="#8b949e">Object Manager parse procedure</text>
+<text class="c" x="105" y="569" fill="#f0883e">├── IopAllocateIrpPrivate</text><text class="c" x="330" y="569" fill="#8b949e">lookaside slab alloc</text>
+<text class="c" x="105" y="587" fill="#f0883e">├── IopMountVolume</text><text class="c" x="330" y="587" fill="#8b949e">if VPB unmounted</text>
+<text class="c" x="105" y="605" fill="#3fb950">└── IofCallDriver</text><text class="c" x="330" y="605" fill="#8b949e">fast inlined IoCallDriver</text>
+<text class="c" x="125" y="623" fill="#3fb950">└── DRIVER-&gt;MajorFunction[IRP_MJ_CREATE]</text>
+
+<text class="c" x="45" y="650" fill="#58a6ff">IoCompleteRequest</text>
+<text class="c" x="65" y="668" fill="#d2a8ff">└── IopfCompleteRequest</text><text class="c" x="280" y="668" fill="#8b949e">invoke completion, unwind stack</text>
+<text class="c" x="85" y="686" fill="#f0883e">├── IopCompletePageWrite</text><text class="c" x="330" y="686" fill="#8b949e">paging-IO fast path</text>
+<text class="c" x="85" y="704" fill="#f0883e">├── IopDropIrp</text><text class="c" x="330" y="704" fill="#8b949e">free IRP to lookaside</text>
+<text class="c" x="85" y="718" fill="#f0883e">└── KeInsertQueueApc</text><text class="c" x="330" y="718" fill="#8b949e">post completion to user thread</text>
+
+<!-- NtReadFile DISPATCH -->
+<rect class="info" x="610" y="465" width="560" height="260" rx="8"/>
+<text class="h" x="890" y="490" text-anchor="middle">NtReadFile Dispatch Path</text>
+<text class="c" x="625" y="515" fill="#58a6ff">NtReadFile:</text>
+<text class="c" x="635" y="533">ObReferenceObjectByHandle → FILE_OBJECT</text>
+<text class="c" x="635" y="551">ProbeForWrite(Buffer, Length)</text>
+<text class="c" x="635" y="569" fill="#f0883e">if FO_SYNCHRONOUS_IO:</text>
+<text class="c" x="655" y="587">KeWaitForSingleObject(&amp;FO-&gt;Lock)</text>
+<text class="c" x="655" y="605">ByteOffset = FO-&gt;CurrentByteOffset</text>
+<text class="c" x="635" y="623" fill="#f0883e">else:</text>
+<text class="c" x="655" y="641">ByteOffset = *UserSpecifiedOffset</text>
+<text class="c" x="635" y="663">IoBuildAsynchronousFsdRequest(IRP_MJ_READ, ...)</text>
+<text class="c" x="635" y="681" fill="#3fb950">IofCallDriver(FO-&gt;DeviceObject, Irp)</text>
+<text class="c" x="635" y="699" fill="#f85149">if STATUS_PENDING &amp;&amp; sync:</text>
+<text class="c" x="655" y="717">KeWaitForSingleObject(Event)</text>
+
+<!-- SYNC vs ASYNC MATRIX -->
+<rect class="info" x="30" y="740" width="1140" height="165" rx="8"/>
+<text class="h" x="600" y="765" text-anchor="middle">Synchronous vs Asynchronous Behaviour Matrix</text>
+<text class="c" x="45" y="790" fill="#388bfd">Handle opened with          OVERLAPPED*   Kernel behaviour</text>
+<text class="c" x="45" y="810">no FILE_FLAG_OVERLAPPED     NULL          sync; KeWaitForSingleObject on per-FO event</text>
+<text class="c" x="45" y="830">no FILE_FLAG_OVERLAPPED     non-NULL      still sync (OVERLAPPED ignored beyond Offset)</text>
+<text class="c" x="45" y="850" fill="#f85149">FILE_FLAG_OVERLAPPED        NULL          UNDEFINED — may deadlock</text>
+<text class="c" x="45" y="870" fill="#3fb950">FILE_FLAG_OVERLAPPED        non-NULL      async; STATUS_PENDING, signal hEvent/IOCP/APC</text>
+<text class="c" x="45" y="895" fill="#8b949e">ReadFile vs ReadFileEx: both → NtReadFile. Difference: ApcRoutine param (ReadFileEx queues user APC)</text>
+
+<text class="cap" x="600" y="915" text-anchor="middle">Lesson 01 — IRP lifecycle, DRIVER/DEVICE/FILE trinity, Io*/Iop* call graph, sync vs async</text>
+</svg>

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" width="1100" height="760">
+<defs>
+<style>
+.t{font:700 21px "Segoe UI",sans-serif;fill:#e6edf3}
+.h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+.c{font:11px Consolas,monospace;fill:#e6edf3}
+.cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+</style>
+<marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#e6edf3"/></marker>
+<marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#7ee787"/></marker>
+<marker id="ab" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#58a6ff"/></marker>
+<marker id="ao" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f0883e"/></marker>
+</defs>
+<rect width="1100" height="760" fill="#0d1117"/>
+<text class="t" x="550" y="28" text-anchor="middle">I/O Completion Ports — Architecture &amp; _KQUEUE Internals</text>
+<text class="cap" x="550" y="46" text-anchor="middle">Handles associate with one IOCP (KQUEUE). Completions queue FIFO; workers wake LIFO for cache warmth.</text>
+
+<!-- LEFT: Associated Handles -->
+<rect x="20" y="65" width="250" height="280" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="h" x="145" y="88" text-anchor="middle">Associated Handles</text>
+
+<rect x="40" y="100" width="210" height="32" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="145" y="120" text-anchor="middle">SOCKET (WSARecv)</text>
+
+<rect x="40" y="142" width="210" height="32" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="145" y="162" text-anchor="middle">HANDLE — file (ReadFile)</text>
+
+<rect x="40" y="184" width="210" height="32" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="145" y="204" text-anchor="middle">HANDLE — pipe (ReadFile)</text>
+
+<rect x="40" y="226" width="210" height="32" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="145" y="246" text-anchor="middle">SOCKET (AcceptEx)</text>
+
+<text class="c" x="145" y="280" text-anchor="middle" fill="#8b949e">Each FILE_OBJECT has:</text>
+<text class="c" x="145" y="296" text-anchor="middle" fill="#f0883e">CompletionContext → Port + Key</text>
+<text class="c" x="145" y="312" text-anchor="middle" fill="#8b949e">set by NtSetInformationFile</text>
+<text class="c" x="145" y="328" text-anchor="middle" fill="#8b949e">(FileCompletionInformation)</text>
+
+<!-- Arrows from handles to KQUEUE -->
+<line x1="270" y1="116" x2="320" y2="200" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+<line x1="270" y1="158" x2="320" y2="200" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+<line x1="270" y1="200" x2="320" y2="200" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+<line x1="270" y1="242" x2="320" y2="200" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ab)"/>
+
+<!-- CENTER: _KQUEUE -->
+<rect x="325" y="65" width="430" height="340" rx="6" fill="#161b22" stroke="#7ee787" stroke-width="2"/>
+<text class="h" x="540" y="88" text-anchor="middle" fill="#7ee787">_KQUEUE (IOCP Kernel Object)</text>
+
+<rect x="345" y="100" width="190" height="28" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="440" y="118" text-anchor="middle">DISPATCHER_HEADER</text>
+
+<rect x="345" y="138" width="390" height="72" rx="4" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="h" x="540" y="158" text-anchor="middle" fill="#f85149">EntryListHead — FIFO Packet Queue</text>
+<text class="c" x="365" y="178">[pkt1] → [pkt2] → [pkt3] → ...</text>
+<text class="c" x="365" y="195" fill="#8b949e">IO_COMPLETION_PACKET: Key, ApcCtx(ov*), IoStatus</text>
+
+<rect x="345" y="220" width="190" height="48" rx="4" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="440" y="240" text-anchor="middle" fill="#f0883e">CurrentCount: 2</text>
+<text class="c" x="440" y="256" text-anchor="middle" fill="#f0883e">MaximumCount: 4</text>
+
+<rect x="545" y="220" width="190" height="48" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="c" x="640" y="240" text-anchor="middle" fill="#8b949e">Current &lt; Max →</text>
+<text class="c" x="640" y="256" text-anchor="middle" fill="#7ee787">wake a parked thread</text>
+
+<rect x="345" y="278" width="390" height="72" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="h" x="540" y="298" text-anchor="middle" fill="#58a6ff">ThreadListHead — LIFO Parked Workers</text>
+<text class="c" x="365" y="318">[TID 5 (most recent)] → [TID 3] → [TID 1]</text>
+<text class="c" x="365" y="335" fill="#8b949e">LIFO = most-recently-blocked wakes first (hot cache)</text>
+
+<text class="c" x="540" y="380" text-anchor="middle" fill="#7ee787">KeInsertQueueEx enqueues packet + wakes LIFO thread</text>
+<text class="c" x="540" y="396" text-anchor="middle" fill="#8b949e">KeRemoveQueueEx parks thread + dequeues FIFO packet</text>
+
+<!-- RIGHT: Worker Threads -->
+<rect x="780" y="65" width="300" height="280" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="h" x="930" y="88" text-anchor="middle">Worker Threads</text>
+
+<rect x="800" y="100" width="120" height="32" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+<text class="c" x="860" y="120" text-anchor="middle" fill="#7ee787">TID 5 RUNNING</text>
+<rect x="800" y="142" width="120" height="32" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+<text class="c" x="860" y="162" text-anchor="middle" fill="#7ee787">TID 7 RUNNING</text>
+
+<rect x="800" y="190" width="120" height="32" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1" stroke-dasharray="4,3"/>
+<text class="c" x="860" y="210" text-anchor="middle" fill="#58a6ff">TID 3 PARKED</text>
+<rect x="800" y="232" width="120" height="32" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1" stroke-dasharray="4,3"/>
+<text class="c" x="860" y="252" text-anchor="middle" fill="#58a6ff">TID 1 PARKED</text>
+
+<text class="c" x="940" y="120" fill="#8b949e">← processing</text>
+<text class="c" x="940" y="162" fill="#8b949e">← processing</text>
+<text class="c" x="940" y="210" fill="#8b949e">← waiting</text>
+<text class="c" x="940" y="252" fill="#8b949e">← waiting</text>
+
+<text class="c" x="930" y="290" text-anchor="middle" fill="#f0883e">CurrentCount = 2 (running)</text>
+<text class="c" x="930" y="308" text-anchor="middle" fill="#8b949e">MaximumCount = 4 (cap)</text>
+<text class="c" x="930" y="326" text-anchor="middle" fill="#8b949e">2 slots free → next packet</text>
+<text class="c" x="930" y="340" text-anchor="middle" fill="#8b949e">wakes TID 3 (LIFO head)</text>
+
+<!-- Arrows KQUEUE to workers -->
+<line x1="755" y1="310" x2="795" y2="210" stroke="#7ee787" stroke-width="1.5" marker-end="url(#ag)"/>
+
+<!-- BOTTOM: Association + Completion flow -->
+<rect x="20" y="420" width="1060" height="140" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="h" x="550" y="443" text-anchor="middle">FILE_OBJECT.CompletionContext → IO_COMPLETION_CONTEXT</text>
+
+<text class="c" x="40" y="468">typedef struct _IO_COMPLETION_CONTEXT {</text>
+<text class="c" x="40" y="484">    PVOID        Port;    // → _KQUEUE (the IOCP kernel object)</text>
+<text class="c" x="40" y="500">    PVOID        Key;     // ULONG_PTR from CreateIoCompletionPort</text>
+<text class="c" x="40" y="516">} IO_COMPLETION_CONTEXT;</text>
+
+<text class="c" x="580" y="468">IopCompleteRequest checks this field:</text>
+<text class="c" x="580" y="484" fill="#7ee787">if (FileObject->CompletionContext != NULL)</text>
+<text class="c" x="580" y="500" fill="#f0883e">    → build IO_COMPLETION_PACKET</text>
+<text class="c" x="580" y="516" fill="#f0883e">    → KeInsertQueueEx(kqueue, packet)</text>
+<text class="c" x="580" y="536" fill="#8b949e">Packet carries: Key, ApcContext(=OVERLAPPED*), IoStatus, bytes</text>
+
+<!-- BOTTOM: IO_COMPLETION_PACKET -->
+<rect x="20" y="575" width="1060" height="170" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="h" x="550" y="598" text-anchor="middle">IO_COMPLETION_PACKET (queued onto KQUEUE.EntryListHead)</text>
+
+<text class="c" x="40" y="620">typedef struct _IO_COMPLETION_PACKET {</text>
+<text class="c" x="40" y="636">    LIST_ENTRY   ListEntry;            // links into EntryListHead</text>
+<text class="c" x="40" y="652">    PVOID        KeyContext;            // → ULONG_PTR completionKey    → GQCS.lpCompletionKey</text>
+<text class="c" x="40" y="668">    PVOID        ApcContext;            // → OVERLAPPED* pointer        → GQCS.lpOverlapped</text>
+<text class="c" x="40" y="684">    NTSTATUS     IoStatus;              // → OVERLAPPED.Internal        → error code</text>
+<text class="c" x="40" y="700">    ULONG_PTR    IoStatusInformation;   // → OVERLAPPED.InternalHigh    → GQCS.bytes</text>
+<text class="c" x="40" y="716">} IO_COMPLETION_PACKET;</text>
+
+<text class="c" x="700" y="730" fill="#8b949e">GetQueuedCompletionStatus = NtRemoveIoCompletion → KeRemoveQueueEx</text>
+</svg>

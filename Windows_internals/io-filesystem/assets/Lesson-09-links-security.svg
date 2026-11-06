@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 780" width="1100" height="780">
+<defs>
+<style>
+.t{font:700 21px "Segoe UI",sans-serif;fill:#e6edf3}
+.h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+.c{font:11px Consolas,monospace;fill:#e6edf3}
+.cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+</style>
+<marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#e6edf3"/></marker>
+<marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#7ee787"/></marker>
+<marker id="ao" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f0883e"/></marker>
+</defs>
+<rect width="1100" height="780" fill="#0d1117"/>
+<text class="t" x="550" y="28" text-anchor="middle">Link Types Comparison &amp; Symlink Attack Surface</text>
+<text class="cap" x="550" y="46" text-anchor="middle">Junction vs Symlink vs Hard Link — different mechanisms, different privileges, different attack vectors</text>
+
+<!-- Link types comparison -->
+<rect x="30" y="65" width="1040" height="245" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="h" x="550" y="88" text-anchor="middle" fill="#58a6ff">Link Types Comparison</text>
+
+<text class="c" x="50" y="112" fill="#58a6ff">Feature           Junction (mklink /J)        Symlink (mklink /mklink /D)   Hard Link (mklink /H)</text>
+<text class="c" x="50" y="130">Mechanism         $REPARSE_POINT attr          $REPARSE_POINT attr           Extra $FILE_NAME in MFT</text>
+<text class="c" x="50" y="148">Tag               IO_REPARSE_TAG_MOUNT_POINT   IO_REPARSE_TAG_SYMLINK        (no reparse tag)</text>
+<text class="c" x="50" y="166">Target type       Directory only               File or directory              File only</text>
+<text class="c" x="50" y="184">Cross-volume      Yes (via Volume GUID)        Yes                           NO (same volume only)</text>
+<text class="c" x="50" y="202">Relative target   NO (always absolute)         YES (SYMLINK_FLAG_RELATIVE)   N/A</text>
+<text class="c" x="50" y="220">Privilege          None (in writable dir)      SeCreateSymbolicLinkPrivilege  None</text>
+<text class="c" x="50" y="238" fill="#f85149">Security risk     HIGH — no privilege needed!  Medium — needs admin/DevMode   Low — same volume</text>
+<text class="c" x="50" y="256" fill="#8b949e">                  Attacker creates in any      Win10 DevMode: flag 0x2       Shares MFT record.</text>
+<text class="c" x="50" y="274" fill="#8b949e">                  writable directory            bypasses privilege check      Delete one, other stays.</text>
+<text class="c" x="50" y="292" fill="#f0883e">Creation          mklink /J link target         mklink link target             mklink /H link target</text>
+
+<!-- Symlink attack walkthrough -->
+<rect x="30" y="325" width="520" height="280" rx="6" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+<text class="h" x="290" y="348" text-anchor="middle" fill="#f85149">Symlink LPE Attack (Forshaw Pattern)</text>
+
+<text class="c" x="50" y="372" fill="#8b949e">1. SYSTEM service writes to:</text>
+<text class="c" x="50" y="388" fill="#58a6ff">   C:\ProgramData\App\debug.tmp</text>
+
+<text class="c" x="50" y="412" fill="#8b949e">2. Attacker (low-priv) deletes App\, replaces with:</text>
+<rect x="60" y="420" width="470" height="24" rx="3" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="295" y="436" text-anchor="middle" fill="#f85149">mklink /J C:\ProgramData\App C:\Windows\System32</text>
+
+<text class="c" x="50" y="462" fill="#8b949e">3. Service opens C:\ProgramData\App\debug.tmp</text>
+<text class="c" x="50" y="478" fill="#f85149">   → junction redirects to C:\Windows\System32\debug.tmp</text>
+
+<text class="c" x="50" y="502" fill="#8b949e">4. Can chain with NTFS symlink for exact file targeting:</text>
+<rect x="60" y="510" width="470" height="24" rx="3" fill="#3a1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="295" y="526" text-anchor="middle" fill="#f85149">debug.tmp → C:\Windows\System32\drivers\hijack.sys</text>
+
+<text class="c" x="50" y="552" fill="#f85149">5. File created/overwritten AS SYSTEM in attacker's</text>
+<text class="c" x="50" y="568" fill="#f85149">   chosen path. Classic LPE → arbitrary write.</text>
+
+<text class="c" x="50" y="592" fill="#f0883e">KEY: Junction creation needs NO privilege in writable dir!</text>
+
+<!-- Defenses -->
+<rect x="580" y="325" width="490" height="280" rx="6" fill="#161b22" stroke="#7ee787" stroke-width="1.5"/>
+<text class="h" x="825" y="348" text-anchor="middle" fill="#7ee787">Defenses Against Symlink LPE</text>
+
+<text class="c" x="600" y="375" fill="#7ee787">1. FILE_FLAG_OPEN_REPARSE_POINT</text>
+<text class="c" x="600" y="391" fill="#8b949e">   Open link itself, check canonical name</text>
+<text class="c" x="600" y="407" fill="#8b949e">   before proceeding to write</text>
+
+<text class="c" x="600" y="431" fill="#7ee787">2. OBJ_DONT_REPARSE (NT 10+)</text>
+<text class="c" x="600" y="447" fill="#8b949e">   Kernel refuses to follow reparse points</text>
+<text class="c" x="600" y="463" fill="#8b949e">   on the open path entirely</text>
+
+<text class="c" x="600" y="487" fill="#7ee787">3. PROCESS_MITIGATION_REDIRECTION_TRUST_POLICY</text>
+<text class="c" x="600" y="503" fill="#8b949e">   Refuse links created by lower-IL processes</text>
+
+<text class="c" x="600" y="527" fill="#7ee787">4. Verify NumberOfLinks == 1</text>
+<text class="c" x="600" y="543" fill="#8b949e">   FileStandardInformation check (beware ADS)</text>
+
+<text class="c" x="600" y="567" fill="#7ee787">5. GetFinalPathNameByHandleW</text>
+<text class="c" x="600" y="583" fill="#8b949e">   Resolve to canonical path, reject unexpected</text>
+
+<!-- Detection / EDR -->
+<rect x="30" y="620" width="1040" height="150" rx="6" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+<text class="h" x="550" y="643" text-anchor="middle" fill="#f85149">Detection / EDR Angle</text>
+
+<text class="c" x="50" y="665" fill="#f85149">Junction in writable system path (C:\ProgramData\*) = high-fidelity LPE staging signal</text>
+<text class="c" x="50" y="683" fill="#f85149">CreateSymbolicLinkW from non-elevated, non-DevMode process = fail-fast anomaly</text>
+<text class="c" x="50" y="701" fill="#f0883e">Reparse tag set/unset on files under C:\Windows without installer txn = suspicious</text>
+<text class="c" x="50" y="719" fill="#f0883e">Mass CLOUD_* tag conversion outside OneDrive's PID = "fake cloud" denial-of-access</text>
+<text class="c" x="50" y="737" fill="#d2a8ff">WSL LX_SYMLINK pointing outside WSL prefix = WSL escape pattern</text>
+<text class="c" x="50" y="755" fill="#8b949e">Sysmon Event 11 (FileCreate) + Event 26 (FileDelete) carry reparse data when applicable</text>
+</svg>

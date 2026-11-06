@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 780" width="1100" height="780">
+<defs>
+<style>
+.t{font:700 21px "Segoe UI",sans-serif;fill:#e6edf3}
+.h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+.c{font:11px Consolas,monospace;fill:#e6edf3}
+.cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+</style>
+<marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#e6edf3"/></marker>
+<marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#7ee787"/></marker>
+<marker id="ab" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#58a6ff"/></marker>
+</defs>
+<rect width="1100" height="780" fill="#0d1117"/>
+<text class="t" x="550" y="28" text-anchor="middle">FILE Record Layout — Header, Attributes &amp; Data Runs</text>
+<text class="cap" x="550" y="46" text-anchor="middle">1024-byte record: fixed header + variable-length attribute chain. USA protects against torn writes.</text>
+
+<!-- FILE Record Header -->
+<rect x="30" y="65" width="520" height="310" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="h" x="290" y="88" text-anchor="middle" fill="#58a6ff">FILE_RECORD_SEGMENT_HEADER (1024 bytes)</text>
+
+<rect x="50" y="100" width="120" height="24" rx="3" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="110" y="116" text-anchor="middle">+0x00 "FILE"</text>
+
+<rect x="180" y="100" width="160" height="24" rx="3" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="260" y="116" text-anchor="middle">+0x04 USA offset/cnt</text>
+
+<rect x="350" y="100" width="180" height="24" rx="3" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="440" y="116" text-anchor="middle">+0x08 LSN ($LogFile)</text>
+
+<rect x="50" y="132" width="140" height="24" rx="3" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="120" y="148" text-anchor="middle">+0x10 SeqNumber</text>
+
+<rect x="200" y="132" width="140" height="24" rx="3" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="270" y="148" text-anchor="middle">+0x12 HardLinkCnt</text>
+
+<rect x="350" y="132" width="180" height="24" rx="3" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="440" y="148" text-anchor="middle">+0x14 FirstAttrOffset</text>
+
+<rect x="50" y="164" width="140" height="24" rx="3" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="120" y="180" text-anchor="middle">+0x16 Flags</text>
+
+<rect x="200" y="164" width="140" height="24" rx="3" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="270" y="180" text-anchor="middle">+0x18 UsedSize</text>
+
+<rect x="350" y="164" width="180" height="24" rx="3" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="440" y="180" text-anchor="middle">+0x1C AllocatedSize</text>
+
+<rect x="50" y="196" width="240" height="24" rx="3" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1"/>
+<text class="c" x="170" y="212" text-anchor="middle">+0x20 BaseFileRecordRef</text>
+
+<rect x="300" y="196" width="230" height="24" rx="3" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1"/>
+<text class="c" x="415" y="212" text-anchor="middle">+0x28 NextAttrId | +0x2C Self</text>
+
+<text class="c" x="50" y="242" fill="#8b949e">Flags: 0x01=in-use  0x02=directory  0x04=quota  0x08=view-index</text>
+<text class="c" x="50" y="258" fill="#f0883e">File Reference = low 48 bits (MFT index) | high 16 bits (sequence #)</text>
+<text class="c" x="50" y="274" fill="#8b949e">Stale ref (seq mismatch) → dangling pointer detected, not dereferenced</text>
+
+<text class="c" x="50" y="296" fill="#58a6ff">Update Sequence Array (USA):</text>
+<text class="c" x="50" y="312" fill="#8b949e">Last 2 bytes of every 512-byte sector replaced with USN value on disk.</text>
+<text class="c" x="50" y="328" fill="#8b949e">On read: verify all match header USN → patch originals back from USA.</text>
+<text class="c" x="50" y="344" fill="#f85149">Mismatch = torn write → recovery from $LogFile (redo/undo).</text>
+<text class="c" x="50" y="362" fill="#8b949e">Raw MFT read MUST apply USA patching before parsing attributes.</text>
+
+<!-- Attribute Chain -->
+<rect x="580" y="65" width="490" height="310" rx="6" fill="#161b22" stroke="#7ee787" stroke-width="1.5"/>
+<text class="h" x="825" y="88" text-anchor="middle" fill="#7ee787">Attribute Chain (after header, at FirstAttrOffset)</text>
+
+<rect x="600" y="100" width="220" height="28" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="710" y="118" text-anchor="middle">0x10 $STANDARD_INFORMATION</text>
+
+<rect x="600" y="136" width="220" height="28" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="710" y="154" text-anchor="middle">0x30 $FILE_NAME</text>
+
+<rect x="600" y="172" width="220" height="28" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="710" y="190" text-anchor="middle">0x80 $DATA (unnamed)</text>
+
+<rect x="600" y="208" width="220" height="28" rx="4" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="710" y="226" text-anchor="middle">0x80 $DATA:secret (ADS)</text>
+
+<rect x="600" y="244" width="220" height="28" rx="4" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="710" y="262" text-anchor="middle">0xFFFFFFFF END marker</text>
+
+<text class="c" x="840" y="118" fill="#8b949e">← resident (inline)</text>
+<text class="c" x="840" y="154" fill="#8b949e">← resident (inline)</text>
+<text class="c" x="840" y="190" fill="#7ee787">← depends on size</text>
+<text class="c" x="840" y="226" fill="#f0883e">← named $DATA = ADS</text>
+
+<text class="h" x="825" y="296" text-anchor="middle">ATTRIBUTE_RECORD_HEADER</text>
+<text class="c" x="600" y="316">TypeCode(4) | RecordLen(4) | FormCode(1)</text>
+<text class="c" x="600" y="332">NameLen(1) | NameOffset(2) | Flags(2) | Instance(2)</text>
+<text class="c" x="600" y="348" fill="#7ee787">FormCode=0: Resident → ValueLength + ValueOffset</text>
+<text class="c" x="600" y="364" fill="#58a6ff">FormCode=1: NonResident → data runs at MappingPairsOffset</text>
+
+<!-- Resident vs Non-Resident -->
+<rect x="30" y="395" width="520" height="160" rx="6" fill="#161b22" stroke="#7ee787" stroke-width="1.5"/>
+<text class="h" x="290" y="418" text-anchor="middle" fill="#7ee787">Resident Attribute (FormCode = 0)</text>
+<text class="c" x="50" y="440">Data fits inline within the 1024-byte FILE record.</text>
+<text class="c" x="50" y="458">$STANDARD_INFORMATION, $FILE_NAME always resident.</text>
+<text class="c" x="50" y="476">Small $DATA (few hundred bytes) → resident too.</text>
+<rect x="50" y="492" width="480" height="48" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="60" y="510">[AttrHeader] [ValueLength=200] [ValueOffset=0x18]</text>
+<text class="c" x="60" y="526" fill="#7ee787">[..........actual file content inline...........] </text>
+
+<rect x="580" y="395" width="490" height="160" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="h" x="825" y="418" text-anchor="middle" fill="#58a6ff">Non-Resident Attribute (FormCode = 1)</text>
+<text class="c" x="600" y="440">Data too large → stored in clusters on disk.</text>
+<text class="c" x="600" y="458">Header has: LowestVcn, HighestVcn, FileSize, VDL</text>
+<text class="c" x="600" y="476">MappingPairsOffset → data runs (extents)</text>
+<rect x="600" y="492" width="450" height="48" rx="4" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="610" y="510">[AttrHeader] [MappingPairs → data runs]</text>
+<text class="c" x="610" y="526" fill="#58a6ff">Runs: [LCN=1000,len=8] [LCN=2050,len=4] [0x00=end]</text>
+
+<!-- Data Runs Encoding -->
+<rect x="30" y="575" width="1040" height="90" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text class="h" x="550" y="598" text-anchor="middle" fill="#f0883e">Data Runs Encoding (MappingPairs)</text>
+<text class="c" x="50" y="620">Header byte 0xXY: X = bytes for signed LCN delta, Y = bytes for unsigned run length</text>
+<text class="c" x="50" y="638">Example: 0x31 0x08 0xE8 0x03 0x00 → length=8 clusters, LCN delta=+1000 (0x3E8)</text>
+<text class="c" x="50" y="656" fill="#8b949e">Run with offset=0 → sparse hole (zeroes). Header 0x00 → end of runs. Sequential decode → extent table.</text>
+
+<!-- File Reference -->
+<rect x="30" y="680" width="1040" height="85" rx="6" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+<text class="h" x="550" y="703" text-anchor="middle" fill="#d2a8ff">64-bit File Reference (MFT_SEGMENT_REFERENCE)</text>
+<text class="c" x="50" y="725">| bits 0..47: MFT record index (up to 281 trillion records) |</text>
+<text class="c" x="50" y="741">| bits 48..63: sequence number (increments on record reuse) |</text>
+<text class="c" x="600" y="725" fill="#8b949e">Stale sequence → dangling pointer</text>
+<text class="c" x="600" y="741" fill="#8b949e">Used in $INDEX entries, USN records, parent refs</text>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620">
+<defs>
+<style>
+.t{font:700 21px "Segoe UI",sans-serif;fill:#e6edf3}
+.h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+.c{font:11px Consolas,monospace;fill:#e6edf3}
+.cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+</style>
+<marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#e6edf3"/></marker>
+<marker id="ab" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#58a6ff"/></marker>
+<marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#7ee787"/></marker>
+</defs>
+<rect width="1100" height="620" fill="#0d1117"/>
+<text class="t" x="550" y="30" text-anchor="middle">File Open Path — CreateFileW → IRP_MJ_CREATE</text>
+<text class="cap" x="550" y="48" text-anchor="middle">Object Manager parses the path, resolves symlinks, then IopParseDevice builds the IRP and FILE_OBJECT.</text>
+
+<!-- Step 1: User mode -->
+<rect x="30" y="70" width="240" height="55" rx="6" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="h" x="150" y="92" text-anchor="middle">User Mode</text>
+<text class="c" x="150" y="110" text-anchor="middle">CreateFileW("C:\\test.txt")</text>
+
+<line x1="270" y1="97" x2="320" y2="97" stroke="#e6edf3" stroke-width="2" marker-end="url(#ar)"/>
+
+<!-- Step 2: ntdll transition -->
+<rect x="325" y="70" width="200" height="55" rx="6" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1.5"/>
+<text class="h" x="425" y="92" text-anchor="middle" fill="#d2a8ff">ntdll!NtCreateFile</text>
+<text class="c" x="425" y="110" text-anchor="middle">syscall → kernel</text>
+
+<line x1="525" y1="97" x2="575" y2="97" stroke="#e6edf3" stroke-width="2" marker-end="url(#ar)"/>
+
+<!-- Step 3: Object Manager parse -->
+<rect x="580" y="65" width="490" height="68" rx="6" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+<text class="h" x="825" y="87" text-anchor="middle">Object Manager — ObOpenObjectByName</text>
+<text class="c" x="600" y="107">\??\C: → symlink → \Device\HarddiskVolume3</text>
+<text class="c" x="600" y="122">ObpParseSymbolicLink → IopParseDevice(remainder="\test.txt")</text>
+
+<line x1="825" y1="133" x2="825" y2="160" stroke="#7ee787" stroke-width="2" marker-end="url(#ag)"/>
+
+<!-- Step 4: IopParseDevice -->
+<rect x="580" y="164" width="490" height="68" rx="6" fill="#1f3a2a" stroke="#7ee787" stroke-width="1.5"/>
+<text class="h" x="825" y="186" text-anchor="middle">IopParseDevice</text>
+<text class="c" x="600" y="205">1. Allocate FILE_OBJECT → FO.DeviceObject = top of stack</text>
+<text class="c" x="600" y="220">2. Build IRP_MJ_CREATE → IoCallDriver(top of HarddiskVolume3)</text>
+
+<line x1="825" y1="232" x2="825" y2="260" stroke="#7ee787" stroke-width="2" marker-end="url(#ag)"/>
+
+<!-- Step 5: Driver stack -->
+<rect x="30" y="264" width="1040" height="130" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="h" x="550" y="286" text-anchor="middle">IRP_MJ_CREATE travels through device stack (top → bottom)</text>
+
+<rect x="50" y="300" width="110" height="36" rx="4" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="105" y="322" text-anchor="middle">FltMgr</text>
+<line x1="160" y1="318" x2="180" y2="318" stroke="#e6edf3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="185" y="300" width="95" height="36" rx="4" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="232" y="322" text-anchor="middle">minifilters</text>
+<line x1="280" y1="318" x2="300" y2="318" stroke="#e6edf3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="305" y="300" width="80" height="36" rx="4" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="345" y="322" text-anchor="middle">NTFS</text>
+<line x1="385" y1="318" x2="405" y2="318" stroke="#e6edf3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="410" y="300" width="85" height="36" rx="4" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="452" y="322" text-anchor="middle">volsnap</text>
+<line x1="495" y1="318" x2="515" y2="318" stroke="#e6edf3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="520" y="300" width="80" height="36" rx="4" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="560" y="322" text-anchor="middle">volmgr</text>
+<line x1="600" y1="318" x2="620" y2="318" stroke="#e6edf3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="625" y="300" width="85" height="36" rx="4" fill="#3b1f1f" stroke="#f85149" stroke-width="1"/>
+<text class="c" x="667" y="322" text-anchor="middle">partmgr</text>
+<line x1="710" y1="318" x2="730" y2="318" stroke="#e6edf3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="735" y="300" width="70" height="36" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="770" y="322" text-anchor="middle">disk</text>
+<line x1="805" y1="318" x2="825" y2="318" stroke="#e6edf3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="830" y="300" width="85" height="36" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="872" y="322" text-anchor="middle">storport</text>
+<line x1="915" y1="318" x2="935" y2="318" stroke="#e6edf3" stroke-width="1.5" marker-end="url(#ar)"/>
+
+<rect x="940" y="300" width="70" height="36" rx="4" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="975" y="322" text-anchor="middle">NVMe</text>
+
+<text class="c" x="550" y="370" text-anchor="middle" fill="#7ee787">← IoCompleteRequest unwinds back (bottom → top) →</text>
+<text class="c" x="550" y="385" text-anchor="middle" fill="#8b949e">Each driver fills its IO_STACK_LOCATION | Bottom completes IRP</text>
+
+<!-- Step 6: Result -->
+<line x1="550" y1="394" x2="550" y2="418" stroke="#7ee787" stroke-width="2" marker-end="url(#ag)"/>
+
+<rect x="330" y="422" width="440" height="55" rx="6" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="h" x="550" y="444" text-anchor="middle">Result — Handle to FILE_OBJECT returned</text>
+<text class="c" x="550" y="462" text-anchor="middle">FO.FsContext=FCB | FO.FsContext2=CCB | FO.FileName="\test.txt"</text>
+
+<!-- Namespace resolution detail -->
+<rect x="30" y="498" width="1040" height="108" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text class="h" x="550" y="520" text-anchor="middle">DOS Device Namespace Resolution</text>
+<text class="c" x="50" y="542">\??\C: = \Sessions\&lt;id&gt;\DosDevices\&lt;luid&gt;\C:  (per-session, per-logon)</text>
+<text class="c" x="50" y="558">\GLOBAL??\C: = system-wide symlink   (SYSTEM/services see this)</text>
+<text class="c" x="50" y="574">\\?\C:\file.txt = skip Win32 path parsing (no MAX_PATH cap, no ".." resolution)</text>
+<text class="c" x="50" y="590">\\.\PhysicalDrive0 = raw device access (bypasses FS entirely)</text>
+</svg>

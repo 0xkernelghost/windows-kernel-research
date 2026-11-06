@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 820" width="1100" height="820">
+<defs>
+<style>
+.t{font:700 21px "Segoe UI",sans-serif;fill:#e6edf3}
+.h{font:600 13px "Segoe UI",sans-serif;fill:#e6edf3}
+.c{font:11px Consolas,monospace;fill:#e6edf3}
+.cap{font:italic 11px "Segoe UI",sans-serif;fill:#8b949e}
+</style>
+<marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#e6edf3"/></marker>
+<marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#7ee787"/></marker>
+<marker id="ab" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#58a6ff"/></marker>
+<marker id="ao" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f0883e"/></marker>
+</defs>
+<rect width="1100" height="820" fill="#0d1117"/>
+<text class="t" x="550" y="28" text-anchor="middle">Reparse Point Mechanism — IopParseDevice Flow</text>
+<text class="cap" x="550" y="46" text-anchor="middle">$REPARSE_POINT attribute → STATUS_REPARSE → tag-based dispatch → path rewrite or handler call</text>
+
+<!-- Left: IopParseDevice flow -->
+<rect x="30" y="65" width="520" height="440" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text class="h" x="290" y="88" text-anchor="middle" fill="#58a6ff">IopParseDevice Reparse Handling</text>
+
+<rect x="50" y="105" width="250" height="24" rx="3" fill="#1f3a5f" stroke="#58a6ff" stroke-width="1"/>
+<text class="c" x="175" y="121" text-anchor="middle">CreateFileW(L"C:\\link\\file.txt")</text>
+<line x1="175" y1="129" x2="175" y2="147" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<rect x="50" y="150" width="250" height="24" rx="3" fill="#2d1f3a" stroke="#d2a8ff" stroke-width="1"/>
+<text class="c" x="175" y="166" text-anchor="middle">nt!IopParseDevice → IopCreateFile</text>
+<line x1="175" y1="174" x2="175" y2="192" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<rect x="50" y="195" width="250" height="24" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="175" y="211" text-anchor="middle">Ntfs!NtfsCommonCreate</text>
+<line x1="175" y1="219" x2="175" y2="237" stroke="#f0883e" stroke-width="1" marker-end="url(#ao)"/>
+
+<rect x="50" y="240" width="250" height="28" rx="3" fill="#3a2a1f" stroke="#f0883e" stroke-width="1.5"/>
+<text class="c" x="175" y="258" text-anchor="middle">FILE_ATTRIBUTE_REPARSE_POINT!</text>
+<text class="c" x="315" y="258" fill="#f0883e">← found in MFT</text>
+<line x1="175" y1="268" x2="175" y2="286" stroke="#f85149" stroke-width="1.5"/>
+
+<rect x="50" y="289" width="250" height="28" rx="3" fill="#3a1f1f" stroke="#f85149" stroke-width="1.5"/>
+<text class="c" x="175" y="307" text-anchor="middle">IRP completed: STATUS_REPARSE</text>
+<text class="c" x="315" y="307" fill="#f85149">← tag + buffer in IO_STATUS</text>
+<line x1="175" y1="317" x2="175" y2="335" stroke="#e6edf3" stroke-width="1" marker-end="url(#ar)"/>
+
+<text class="h" x="175" y="352" text-anchor="middle" fill="#d2a8ff">IopParseDevice checks tag bits:</text>
+
+<rect x="50" y="362" width="220" height="28" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="160" y="380" text-anchor="middle" fill="#7ee787">Name surrogate bit set?</text>
+<text class="c" x="280" y="380" fill="#8b949e">bit 30</text>
+
+<line x1="100" y1="390" x2="100" y2="408" stroke="#7ee787" stroke-width="1" marker-end="url(#ag)"/>
+<text class="c" x="110" y="404" fill="#7ee787">YES</text>
+
+<rect x="50" y="410" width="200" height="28" rx="3" fill="#1f3a2a" stroke="#7ee787" stroke-width="1"/>
+<text class="c" x="150" y="428" text-anchor="middle">Rewrite path + reissue</text>
+<text class="c" x="260" y="428" fill="#8b949e">goto retry</text>
+
+<line x1="220" y1="390" x2="220" y2="408" stroke="#f0883e" stroke-width="1" marker-end="url(#ao)"/>
+<text class="c" x="230" y="404" fill="#f0883e">NO</text>
+
+<rect x="200" y="410" width="200" height="28" rx="3" fill="#3a2a1f" stroke="#f0883e" stroke-width="1"/>
+<text class="c" x="300" y="428" text-anchor="middle">Dispatch to handler</text>
+<text class="c" x="410" y="428" fill="#8b949e">cldflt, dedup...</text>
+
+<text class="c" x="50" y="465" fill="#f85149">hopCount++ → max 63 hops</text>
+<text class="c" x="50" y="483" fill="#f85149">Exceeded → STATUS_REPARSE_POINT_NOT_RESOLVED</text>
+<text class="c" x="50" y="499" fill="#8b949e">Each hop = fresh IRP → full FltMgr re-entry</text>
+
+<!-- Right: Tag bitfield -->
+<rect x="580" y="65" width="490" height="200" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text class="h" x="825" y="88" text-anchor="middle" fill="#f0883e">Reparse Tag Bitfield (32-bit)</text>
+
+<text class="c" x="600" y="115" fill="#f0883e">[31]   M = Microsoft owned (IO_REPARSE_TAG_MICROSOFT)</text>
+<text class="c" x="600" y="133" fill="#7ee787">[30]   N = Name surrogate (transparent reparse)</text>
+<text class="c" x="600" y="151" fill="#8b949e">[29]   R = Reserved</text>
+<text class="c" x="600" y="169" fill="#8b949e">[28..16] Reserved (must be 0)</text>
+<text class="c" x="600" y="187" fill="#58a6ff">[15..0]  Tag identifier</text>
+
+<text class="c" x="600" y="215" fill="#f0883e">IO_REPARSE_TAG_MICROSOFT    = 0x80000000</text>
+<text class="c" x="600" y="233" fill="#7ee787">IO_REPARSE_TAG_NAME_SURROGATE = 0x20000000</text>
+<text class="c" x="600" y="251" fill="#8b949e">Surrogate: SYMLINK, MOUNT_POINT, WCI_LINK, NFS</text>
+<text class="c" x="600" y="265" fill="#8b949e">Non-surrogate: CLOUD_*, DEDUP, WOF, APPEXECLINK</text>
+
+<!-- Right: Tag catalog -->
+<rect x="580" y="280" width="490" height="225" rx="6" fill="#161b22" stroke="#d2a8ff" stroke-width="1.5"/>
+<text class="h" x="825" y="303" text-anchor="middle" fill="#d2a8ff">Reparse Tag Catalog (Selected)</text>
+
+<text class="c" x="600" y="325" fill="#7ee787">0xA0000003 MOUNT_POINT    IopParseDevice  junction</text>
+<text class="c" x="600" y="341" fill="#7ee787">0xA000000C SYMLINK        IopParseDevice  symlink</text>
+<text class="c" x="600" y="357" fill="#58a6ff">0x80000013 DEDUP          dedup.sys       dedup chunks</text>
+<text class="c" x="600" y="373" fill="#58a6ff">0x80000017 WOF            wof.sys         compression</text>
+<text class="c" x="600" y="389" fill="#58a6ff">0x80000018 WCI            wcifs.sys       container</text>
+<text class="c" x="600" y="405" fill="#f0883e">0x9000001A CLOUD          cldflt.sys      OneDrive</text>
+<text class="c" x="600" y="421" fill="#f0883e">0x8000001B APPEXECLINK    appexec         UWP alias</text>
+<text class="c" x="600" y="437" fill="#d2a8ff">0x9000001C PROJFS         prjflt.sys      Git VFS</text>
+<text class="c" x="600" y="453" fill="#d2a8ff">0xA000001D LX_SYMLINK     lxss            WSL symlink</text>
+<text class="c" x="600" y="469" fill="#8b949e">0x80000023 AF_UNIX        lxss            WSL socket</text>
+<text class="c" x="600" y="485" fill="#8b949e">0x80000024-26 LX_FIFO/CHR/BLK  lxss       WSL devices</text>
+
+<!-- Bottom: REPARSE_DATA_BUFFER -->
+<rect x="30" y="525" width="1040" height="280" rx="6" fill="#161b22" stroke="#7ee787" stroke-width="1.5"/>
+<text class="h" x="550" y="548" text-anchor="middle" fill="#7ee787">REPARSE_DATA_BUFFER — On-Disk &amp; IOCTL Layout</text>
+
+<text class="c" x="50" y="572" fill="#7ee787">typedef struct _REPARSE_DATA_BUFFER {</text>
+<text class="c" x="50" y="588" fill="#f0883e">  ULONG  ReparseTag;            // IO_REPARSE_TAG_*</text>
+<text class="c" x="50" y="604" fill="#f0883e">  USHORT ReparseDataLength;     // payload size</text>
+<text class="c" x="50" y="620" fill="#8b949e">  USHORT Reserved;</text>
+<text class="c" x="50" y="636" fill="#58a6ff">  union {</text>
+<text class="c" x="50" y="652" fill="#58a6ff">    SymbolicLinkReparseBuffer {  // tag 0xA000000C</text>
+<text class="c" x="50" y="668" fill="#8b949e">      SubstituteNameOffset/Len, PrintNameOffset/Len,</text>
+<text class="c" x="50" y="684" fill="#d2a8ff">      Flags (SYMLINK_FLAG_RELATIVE = 0x1),</text>
+<text class="c" x="50" y="700" fill="#8b949e">      PathBuffer[1]  // \??\C:\target (absolute)</text>
+<text class="c" x="50" y="716" fill="#58a6ff">    }</text>
+
+<text class="c" x="550" y="636" fill="#58a6ff">    MountPointReparseBuffer {   // tag 0xA0000003</text>
+<text class="c" x="550" y="652" fill="#8b949e">      SubstituteNameOffset/Len, PrintNameOffset/Len,</text>
+<text class="c" x="550" y="668" fill="#8b949e">      PathBuffer[1]  // always absolute, no Flags</text>
+<text class="c" x="550" y="684" fill="#58a6ff">    }</text>
+<text class="c" x="550" y="700" fill="#58a6ff">    GenericReparseBuffer {      // third-party</text>
+<text class="c" x="550" y="716" fill="#8b949e">      DataBuffer[1]  // opaque bytes</text>
+<text class="c" x="550" y="732" fill="#58a6ff">    }</text>
+
+<text class="c" x="50" y="745" fill="#f85149">Max: MAXIMUM_REPARSE_DATA_BUFFER_SIZE = 16384 bytes</text>
+<text class="c" x="550" y="745" fill="#8b949e">SubstituteName = NT path (\??\C:\...). PrintName = friendly form.</text>
+
+<text class="c" x="50" y="775" fill="#7ee787">FSCTL_GET_REPARSE_POINT reads | FSCTL_SET_REPARSE_POINT writes | FSCTL_DELETE removes</text>
+<text class="c" x="50" y="793" fill="#f85149">FILE_FLAG_OPEN_REPARSE_POINT → handle to link itself, bypasses transparent reparse</text>
+</svg>
