@@ -625,3 +625,7 @@ Get-CimInstance Win32_Thread | Where-Object { $_.PriorityBase -ge 16 } | Select-
 | 22 | MMCSS | AvSetMmThreadCharacteristics — prefer over raw REALTIME class |
 | 23 | Priority inheritance | Windows has none for Mutant; AutoBoost is the substitute |
 | 24 | Zero-page thread | Level 0, MmZeroPageThread, one per LP, preempted by anything |
+
+![Boost Lifecycle](assets/Lesson-04-boost-lifecycle.svg)
+
+![Detection & Pitfalls](assets/Lesson-04-detection-pitfalls.svg)

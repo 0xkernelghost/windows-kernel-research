@@ -541,3 +541,5 @@ int wmain(void) {
 ```
 
 Expected order: **ntdll, your EXE, kernel32, kernelbase, …** (load order). The loader maps ntdll first — that is why it appears before the EXE.
+
+![Kernel Components & API Layers](assets/Lesson-03-kernel-components.svg)

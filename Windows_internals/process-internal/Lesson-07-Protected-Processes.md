@@ -552,3 +552,5 @@ bp ci!CiValidateImageHeader                 ; catch Code Integrity validation
 | `PspCheckForInvalidAccessByProtection` | Kernel function that enforces the dominance lattice |
 | `CiValidateImageHeader` | Code Integrity bottleneck — catalogs, Authenticode, page hashes, EKU |
 | PP origin | Vista DRM (audiodg.exe) → Win8.1 PPL for security |
+
+![Dominance Lattice](assets/Lesson-07-dominance-lattice.svg)

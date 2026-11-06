@@ -576,3 +576,7 @@ The output cleanly distinguishes three states: API missing (24H2), API present b
 | 22 | Legacy dump detection | `dx` LINQ for non-NULL `UmsContext` |
 | 23 | Closing notes | Never call UMS in new code; learn the M:N tensions for modern runtimes |
 | 24 | `ums_self_test.cpp` | 3-state one-shot: API missing, NULL (normal), non-NULL (UMS worker) |
+
+![UMS Architecture & Kernel](assets/Lesson-09-ums-architecture-kernel.svg)
+
+![UMS Detection, Pitfalls & Timeline](assets/Lesson-09-ums-detection-pitfalls-timeline.svg)

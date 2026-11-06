@@ -619,3 +619,7 @@ GetFiberData()          // reads _FIBER.Parameter
 | 22 | FLS callback timing | DeleteFiber=yes, thread exit=current fiber only, FlsFree=no |
 | 23 | Fibers in 2025 | Pure-C, deep stacks, legacy engines, Boost.Context backend |
 | 24 | Fiber flags | `FIBER_FLAG_FLOAT_SWITCH` — only flag, no-op on Vista+ (always saves FPU) |
+
+![SwitchToFiber Internals](assets/Lesson-08-switchtofiber-internals.svg)
+
+![Detection, Pitfalls & Versions](assets/Lesson-08-detection-pitfalls-versions.svg)

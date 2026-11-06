@@ -603,3 +603,9 @@ A: They should, but `VadCount` is denormalized and can drift if a driver corrupt
 | 22 | ReferenceCount race | Ref bumped during page fault; VirtualFree waits for ref=0; MEM_RESERVE_PLACEHOLDER is the fix |
 | 23 | Pitfalls | 7: max protection, no merge, MEM_RELEASE size=0, depth→latency, reserve≠commit, type immutable, WoW64 separate tree |
 | 24 | FAQ | 5: AVL vs B-tree/hash, push-lock concurrency, user-mode access, fork/clone, VadCount drift |
+
+![VAD Tree Architecture](assets/Lesson-02-vad-tree.svg)
+
+![VAD AVL Tree Internals](assets/Lesson-02-vad-avl-internals.svg)
+
+![VAD Detection & Security](assets/Lesson-02-vad-detection-security.svg)

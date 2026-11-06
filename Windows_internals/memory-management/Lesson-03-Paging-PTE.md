@@ -673,3 +673,9 @@ A: Roughly 100 cycles locally, plus ~1000 cycles per remote core for the IPI rou
 | 25 | Version table | KPTI, self-map KASLR, LA57, INVPCID, shadow stack PTE bit, speculation barriers |
 | 26 | Pitfalls | 6: forgot INVLPG, large/small mix, Meltdown, self-map leak, TLB storms, Dirty sticky |
 | 27 | FAQ | 4: Accessed clearing (aging), COW always faults, user can't read PTEs, INVLPG cost ~100 cycles |
+
+![Paging & PTE Architecture](assets/Lesson-03-paging-pte.svg)
+
+![PTE Software States](assets/Lesson-03-pte-software-states.svg)
+
+![Page Fault & TLB](assets/Lesson-03-page-fault-tlb.svg)

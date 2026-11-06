@@ -617,3 +617,9 @@ Compression is enabled by default; disable with `Disable-MMAgent -MemoryCompress
 | 25 | Priority manipulation | SetProcessInformation(ProcessPagePriority); malware Priority=7 detection |
 | 26 | Memory compression | MemCompression process; XPRESS_HUFF; ~10 µs CPU vs 0 I/O; compressed PTE encoding |
 | 27 | Version continued | WS quota unlimited (Win10+); per-NUMA+partition writers; compression default on |
+
+![Working Set & Page Frames](assets/Lesson-04-working-set-page-frames.svg)
+
+![PFN State Machine](assets/Lesson-04-pfn-state-machine.svg)
+
+![Working Set Detection](assets/Lesson-04-working-set-detection.svg)

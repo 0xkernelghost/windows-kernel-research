@@ -618,3 +618,9 @@ The kernel half is unaffected because the kernel PML4 entries are identical acro
 | 27 | ASLR entropy | Per-region bits: EXE 17-19, DLL 19 (per-boot!), heap 5, stack 14, kernel 17-19 |
 | 28 | CR3 swap | KiSwapContext → MOV CR3; PCID avoids TLB flush; KPTI dual CR3 |
 | 29 | Win32 API table | 8 APIs: GetSystemInfo, GlobalMemoryStatusEx, VirtualQueryEx, etc. |
+
+![Virtual Address Space Overview](assets/Lesson-01-virtual-address-space.svg)
+
+![Paging & KASLR](assets/Lesson-01-vas-paging-kaslr.svg)
+
+![VAS Regions & Allocation](assets/Lesson-01-vas-regions-allocation.svg)

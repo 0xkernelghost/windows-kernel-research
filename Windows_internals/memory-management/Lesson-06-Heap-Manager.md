@@ -653,3 +653,7 @@ A growing `PrivateUsage` while `WorkingSetSize` stays flat is a classic "leak in
 | 26 | Per-thread arena | SH LFH: per-CPU _HEAP_LFH_AFFINITY_SLOT; cross-thread free → deferred SLIST |
 | 27 | PEB compat flags | HeapTracingEnabled → ETW Microsoft-Windows-Kernel-Memory; IFEO GlobalFlag bitmap; ~3x cost |
 | 28 | Memory accounting | PROCESS_MEMORY_COUNTERS_EX: PrivateUsage vs WorkingSetSize; growing private + flat WS = leak |
+
+![Heap Architecture](assets/Lesson-06-heap-architecture.svg)
+
+![Heap Exploitation & Detection](assets/Lesson-06-heap-exploitation-detection.svg)

@@ -603,3 +603,7 @@ A: Yes — AppContainer integrity prevents opening handles to processes outside 
 | 20 | Detection | ETW TI events 1-4; R→RX flip matches Cobalt Strike/Sliver; stack-walk countermeasure |
 | 21 | Pitfalls | 7: decommit≠release, PAGE_GUARD single-shot, alignment rounding, MEM_TOP_DOWN O(n) |
 | 22 | FAQ | 12: ASLR randomization, AddressCreationLock serialization, MEM_PHYSICAL vs LARGE_PAGES, write-watch, placeholders coalesce |
+
+![VirtualAlloc Call Graph](assets/Lesson-05-virtualalloc-call-graph.svg)
+
+![Injection & Detection](assets/Lesson-05-injection-detection.svg)

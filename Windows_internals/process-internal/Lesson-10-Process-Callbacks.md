@@ -629,3 +629,5 @@ lm m WdFilter                                  ; check if Defender's filter driv
 | Thread callback | Catches `CreateRemoteThread` — `StartAddress` for injection detect |
 | Sysmon | Reference EDR-lite; Event 1 = process, Event 7 = image, Event 8 = thread |
 | `!callbacks` | WinDbg command to dump all registered kernel callbacks |
+
+![ETW-Ti & Ob Callbacks](assets/Lesson-10-etwti-ob-callbacks.svg)

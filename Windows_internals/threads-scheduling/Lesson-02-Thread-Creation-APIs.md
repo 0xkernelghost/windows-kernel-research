@@ -574,6 +574,6 @@ dx Debugger.Sessions.First().Processes.SelectMany(p => p.Threads).Where(t => t.K
 
 ---
 
-*Diagrams:*
-- [`assets/Lesson-02-thread-creation-pipeline.svg`](assets/Lesson-02-thread-creation-pipeline.svg) — Full lifecycle from CreateThread through kernel to user code entry
-- [`assets/Lesson-02-flags-detection-crossproc.svg`](assets/Lesson-02-flags-detection-crossproc.svg) — THREAD_CREATE_FLAGS enum, cross-process machinery, detection signals, suspend mechanics
+![Thread Creation Pipeline](assets/Lesson-02-thread-creation-pipeline.svg)
+
+![Flags, Detection & Cross-Process](assets/Lesson-02-flags-detection-crossproc.svg)

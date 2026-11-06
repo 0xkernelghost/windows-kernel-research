@@ -680,3 +680,7 @@ bp nt!PspCreateSilo                         ; catch silo creation
 | LPAC | `S-1-15-3-1024-...` — constrained capabilities, default deny |
 | `vmcompute.exe` | Host Compute Service — orchestrates container lifecycle |
 | `CpuRate` units | 0.01% — 5000 = 50%, not 50 |
+
+![AppContainer Token Flow](assets/Lesson-08-appcontainer-token-flow.svg)
+
+![Job Nesting & Limits](assets/Lesson-08-job-nesting-limits.svg)

@@ -609,3 +609,7 @@ dps nt!KeServiceDescriptorTableShadow           ; SSDT shadow (win32k)
 | `KPRCB.ReadyListHead[32]` | Per-CPU priority-indexed ready queues; `ReadySummary` bitmask |
 | Win 7 scheduler | Split `KiDispatcherLock` into per-CPU, per-thread, per-object locks |
 | `!thread` / `!teb` | Primary WinDbg inspection commands |
+
+![Thread State Machine](assets/Lesson-01-thread-state-machine.svg)
+
+![TEB & TLS Internals](assets/Lesson-01-teb-tls-internals.svg)

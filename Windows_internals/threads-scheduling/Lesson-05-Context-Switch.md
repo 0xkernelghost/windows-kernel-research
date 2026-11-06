@@ -639,3 +639,7 @@ Get-Counter '\Processor(*)\% Interrupt Time'
 | 21 | ARM64 | x19-x30, q8-q15, TTBR0/1, TPIDR_EL1; similar cost ballpark |
 | 22 | Per-LP counters | KPRCB.ContextSwitches, InterruptCount, DpcCount; !cpuinfo |
 | 23 | Scheduler call graph | KeWaitForXxx/KiQuantumEnd/KiDispatchInterrupt → KiSwapThread → KiSelectNextThread → KiSwapContext |
+
+![SwapContext Steps](assets/Lesson-05-swap-context-steps.svg)
+
+![Call Graph & Detection](assets/Lesson-05-call-graph-detection.svg)

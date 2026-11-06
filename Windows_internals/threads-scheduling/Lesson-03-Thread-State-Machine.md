@@ -618,7 +618,6 @@ dt nt!_KPRCB <prcb_addr> NextThread CurrentThread ReadySummary
 
 ---
 
-*Diagrams:*
-- [`assets/Lesson-03-thread-states.svg`](assets/Lesson-03-thread-states.svg) — Doc SVG: state machine with wait reasons
-- [`assets/Lesson-03-scheduler-call-graph.svg`](assets/Lesson-03-scheduler-call-graph.svg) — Scheduler call graph: KiCommitThreadWait → KiUnwaitThread → KiDeferredReadyThread → KiSwapContext
-- [`assets/Lesson-03-wait-diagnostics.svg`](assets/Lesson-03-wait-diagnostics.svg) — KWAIT_BLOCK chain, KWAIT_REASON highlights, diagnostic checklist, detection heuristics
+![Scheduler Call Graph](assets/Lesson-03-scheduler-call-graph.svg)
+
+![Wait Diagnostics](assets/Lesson-03-wait-diagnostics.svg)

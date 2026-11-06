@@ -676,3 +676,9 @@ A: It calls `LdrpFindOrMapDll` which builds an `OBJECT_ATTRIBUTES` for the DLL's
 | 25 | Version differences | MapViewOfFile3/placeholders = Win 10 1803+; HVCI signing = Win 10+; cross-partition = 1809+ |
 | 26 | Pitfalls | 8: UnmapViewOfFile≠CloseHandle, 64 KB alignment, SEC_IMAGE needs FILE_EXECUTE, FlushViewOfFile≠disk sync |
 | 27 | FAQ | 6: proto PTE = Vad->FirstPrototypePte + offset; lazy mapping; COW = private copies; Global\ vs session |
+
+![Section Mapping Architecture](assets/Lesson-07-section-mapping.svg)
+
+![Prototype PTE & Copy-on-Write](assets/Lesson-07-prototype-pte-cow.svg)
+
+![MmCreateSection & Detection](assets/Lesson-07-mmcreatesection-detection.svg)

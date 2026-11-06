@@ -792,4 +792,8 @@ fffff803`72b56503  mov     gs:[10h],rsp
 
 ---
 
-*Assets: [syscall-transition.svg](assets/Lesson-07-syscall-transition.svg) · [ssdt-dispatch.svg](assets/Lesson-07-ssdt-dispatch.svg) · [kpti-msr.svg](assets/Lesson-07-kpti-msr.svg)*
+![Syscall Transition](assets/Lesson-07-syscall-transition.svg)
+
+![SSDT Dispatch](assets/Lesson-07-ssdt-dispatch.svg)
+
+![KPTI & MSR](assets/Lesson-07-kpti-msr.svg)

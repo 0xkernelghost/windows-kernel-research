@@ -666,3 +666,7 @@ Expected output: after phase 1, `count == 0` (classical APC never fired because 
 | 26 | Version differences | 10 entries: XP classical → 24H2 `ProcessUserApcInformation` mitigation |
 | 27 | `special_apc.cpp` | Proves special APC fires on non-alertable thread; classical APC does not |
 | 28 | Detection signals | 6 signals: ETW-Ti event 21, `ObRegisterCallbacks`, RWX memory, EarlyBird hook, `ProcessUserApcInformation`, kernel DTrace |
+
+![APC Architecture & Dispatch](assets/Lesson-10-apc-architecture-dispatch.svg)
+
+![APC Injection & Detection](assets/Lesson-10-apc-injection-detection.svg)

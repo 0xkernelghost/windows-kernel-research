@@ -654,3 +654,7 @@ Controlling parking is via **power-plan settings** (`powercfg /setacvalueindex` 
 | 27 | SMT siblings | `RelationProcessorCore` + `LTP_PC_SMT` flag; spread vs sibling pin |
 | 28 | Core parking | `KPRCB.IsLogicallyParked`; unpark latency 50–100 µs; `powercfg` control |
 | 29 | Quick recipes | 7-row table: LP restrict, group pin, NUMA alloc, ideal hint, EcoQoS |
+
+![Affinity, Groups & NUMA Overview](assets/Lesson-07-affinity-groups-numa-overview.svg)
+
+![Detection, Versions & Recipes](assets/Lesson-07-detection-versions-recipes.svg)

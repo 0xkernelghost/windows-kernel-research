@@ -585,3 +585,5 @@ bp nt!PspExitProcess                           ; catch process exit
 | Volatility `psxview` | Multi-vector comparison for rootkit detection |
 | Hell's Gate / Halo's Gate | Direct syscall to bypass user-mode hooks |
 | `WrLpcReceive` | Thread waiting on ALPC port — normal for csrss/lsass |
+
+![Thread Injection Detection](assets/Lesson-09-thread-injection-detect.svg)

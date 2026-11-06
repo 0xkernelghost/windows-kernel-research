@@ -639,3 +639,5 @@ bp nt!SepDuplicateToken               ; catch token duplication
 | TokenFlags | 20 bits — `TOKEN_IS_RESTRICTED`, `TOKEN_LOWBOX`, `TOKEN_IS_FILTERED` |
 | Token call graph | `NtCreateToken` → `SepDuplicateToken` → hash build → logon session ref |
 | Present vs Enabled | SYSTEM has `SeDebug` in Present but NOT in Enabled by default |
+
+![Token Call Graph](assets/Lesson-06-token-call-graph.svg)
